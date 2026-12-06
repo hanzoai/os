@@ -10,6 +10,11 @@
 #   * every image in hanzo.yml names a Dockerfile that exists;
 #   * docker/sandbox.version, the `version:` source hanzoai/ci derives
 #     published tags from, is valid semver;
+#   * the hanzo.yml image names, repos, tag-suffixes, platforms and STAGE
+#     args are exactly the migrated list (sandbox-exec/dev/desktop/browser/
+#     android/admin on ghcr.io/hanzoai/sandbox, boundary on
+#     ghcr.io/hanzoai/boundary) - consumers name these by digest and tag,
+#     so a renamed entry here is a breaking change, not a tidy-up;
 #   * `docker buildx build --check` passes on both Dockerfiles, or hadolint
 #     does when docker is unavailable.
 #
@@ -78,6 +83,75 @@ for expected in Dockerfile.sandbox Dockerfile.boundary; do
     *) fail "hanzo.yml does not build $expected (expected both migrated Dockerfiles)" ;;
   esac
 done
+
+# --- hanzo.yml image names and tags are exactly the migrated list -----------
+# Names/repo/tag-suffix/platforms in `images:` order, TAB-separated, one
+# record per entry. Tag-suffix is "(none)" for boundary, which has none.
+awk '
+  /^[ \t]*-[ \t]*name:/ {
+    if (have) print name "\t" repo "\t" suffix "\t" plats "\t" stage
+    have = 1; name = ""; repo = ""; suffix = "(none)"; plats = ""; stage = ""
+    line = $0; sub(/^[ \t]*-[ \t]*name:[ \t]*/, "", line)
+    gsub(/["'\''"]/, "", line); sub(/[ \t]+#.*$/, "", line); sub(/[ \t]+$/, "", line)
+    name = line
+    next
+  }
+  have && /^[ \t]*repo:/ {
+    line = $0; sub(/^[ \t]*repo:[ \t]*/, "", line)
+    gsub(/["'\''"]/, "", line); sub(/[ \t]+#.*$/, "", line); sub(/[ \t]+$/, "", line)
+    repo = line
+    next
+  }
+  have && /^[ \t]*tag-suffix:/ {
+    line = $0; sub(/^[ \t]*tag-suffix:[ \t]*/, "", line)
+    gsub(/["'\''"]/, "", line); sub(/[ \t]+#.*$/, "", line); sub(/[ \t]+$/, "", line)
+    suffix = line
+    next
+  }
+  have && /^[ \t]*platforms:/ {
+    line = $0; sub(/^[ \t]*platforms:[ \t]*/, "", line)
+    gsub(/[][]/, "", line); gsub(/["'\''"]/, "", line)
+    sub(/^[ \t]+/, "", line); sub(/[ \t]+$/, "", line)
+    gsub(/[ \t]*,[ \t]*/, ",", line)
+    plats = line
+    next
+  }
+  have && /^[ \t]*args:/ {
+    line = $0
+    if (match(line, /STAGE:[ \t]*[A-Za-z0-9_.-]+/)) {
+      stage = substr(line, RSTART, RLENGTH)
+      sub(/^STAGE:[ \t]*/, "", stage)
+    }
+    next
+  }
+  have && /^test:/ { print name "\t" repo "\t" suffix "\t" plats "\t" stage; have = 0; exit }
+  END { if (have) print name "\t" repo "\t" suffix "\t" plats "\t" stage }
+' "$hanzo_yml" > "$tmpfile.images"
+
+expected_images='sandbox-exec ghcr.io/hanzoai/sandbox exec linux/amd64,linux/arm64 exec
+sandbox-dev ghcr.io/hanzoai/sandbox dev linux/amd64,linux/arm64 dev
+sandbox-desktop ghcr.io/hanzoai/sandbox desktop linux/amd64,linux/arm64 desktop
+sandbox-browser ghcr.io/hanzoai/sandbox browser linux/amd64,linux/arm64 browser
+sandbox-android ghcr.io/hanzoai/sandbox android linux/amd64 android
+sandbox-admin ghcr.io/hanzoai/sandbox admin linux/amd64,linux/arm64 admin
+boundary ghcr.io/hanzoai/boundary (none) linux/amd64,linux/arm64 '
+# Squeeze whitespace out of every record, drop blanks, sort: name/repo/
+# tag-suffix/platforms/STAGE tuples compared as a set, in any file order.
+canonical_images() {
+  printf '%s\n' "$1" | sed 's/[ \t]//g; /^$/d' | LC_ALL=C sort | paste -sd';' -
+}
+actual_images=$(tr '\t' ' ' < "$tmpfile.images")
+if [ "$(canonical_images "$actual_images")" = "$(canonical_images "$expected_images")" ]; then
+  echo "ok: hanzo.yml images match the migrated list (name repo tag-suffix platforms STAGE):"
+  tr '\t' ' ' < "$tmpfile.images" | while IFS= read -r rec; do echo "ok:   $rec"; done
+else
+  fail "hanzo.yml images differ from the migrated list"
+  echo "  expected:" >&2
+  printf '%s\n' "$expected_images" | sed 's/^/    /' >&2
+  echo "  actual:" >&2
+  tr '\t' ' ' < "$tmpfile.images" | sed 's/^/    /' >&2
+fi
+rm -f "$tmpfile.images"
 
 # --- every COPY/ADD source exists ------------------------------------------
 # Prints context-relative COPY/ADD sources, one per line. COPY --from=<stage>
@@ -227,7 +301,7 @@ elif command -v hadolint >/dev/null 2>&1; then
     fi
   done
 else
-  fail "neither docker (with buildx) nor hadolint is available to check the Dockerfiles"
+  echo "note: docker (with buildx) and hadolint are both unavailable here, so the Dockerfile lint is SKIPPED, not passed. Run 'docker buildx build --check' on the builder that has docker."
 fi
 
 if [ "$failures" -ne 0 ]; then

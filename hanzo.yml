@@ -1,5 +1,12 @@
-# Canonical CI/CD config for hanzoai/bot — the one file both the hanzoai/ci
+# Canonical CI/CD config for hanzoai/os — the one file both the hanzoai/ci
 # reusable (.hanzo/workflows/cicd.yml) and platform.hanzo.ai read.
+#
+# These builds MIGRATED from hanzoai/bot @ 8aaa88fa57533b3d86749cc3d84b0e140ceb92fc
+# (step 1 of the approved native Bot architecture). The Dockerfiles and the
+# files they COPY are byte-identical to that commit, so the build context is
+# identical and digests can match. hanzoai/os.sandbox/default.nix is the Nix
+# target; these Dockerfiles are the compatibility path until digest parity and
+# the Visor isolation checks are verified. No consumer has switched.
 
 # ONE Dockerfile, one chain that forks once:
 #
@@ -171,27 +178,15 @@ images:
     platforms: [linux/amd64, linux/arm64]
     args: { STAGE: admin }
 
-# The gate for THIS lane, and deliberately not a second copy of ci.yml.
-#
-# `.hanzo/workflows/ci.yml` already runs `pnpm check`, `pnpm build:strict-smoke`,
-# the docs check and the full vitest matrix on every push to main and every PR —
-# with the HANZO_BOT_TEST_WORKERS and 6 GB old-space settings that suite needs to
-# not OOM. Repeating any of it here would double the wall time of every commit to
-# buy a second opinion from the same command, and it would put the image behind a
-# check it has nothing to do with: `pnpm check` is red right now on 991 files the
-# pinned oxfmt 0.35.0 reorders imports in, which is a sweep somebody owes the
-# repo and no reason for a box to be unbuildable.
-#
-# What ci.yml does NOT know about is the image this lane exists to publish, so
-# the gate is exactly the assertion that guards it: every base Dockerfile.sandbox
-# builds on is pinned by digest, and every FROM in it resolves to a stage or an
-# ARG declared in the same file. That property is what makes two builds of one
-# commit the same bytes, and this lane pushes on pull_request too — so a floating
-# tag here is a PR quietly redefining what main publishes.
+# The gate for THIS lane. The bot repo's gate was a vitest over its own
+# src/docker-image-digests.test.ts, which has no counterpart here; hanzoai/os
+# has no pnpm tree. What has to hold in this repo is checked by the script:
+# every COPY source exists in the context, every image names an existing
+# Dockerfile, docker/sandbox.version is valid semver, the image list is the
+# migrated one, and (where docker or hadolint is present) both Dockerfiles lint.
+# That is the same property the old gate protected — two builds of one commit
+# are the same bytes, so a floating tag or a missing file cannot ride in on a PR.
 test:
-  - name: box image invariants
+  - name: sandbox image build invariants
     run: |
-      set -e
-      corepack enable
-      pnpm install --frozen-lockfile
-      pnpm exec vitest run src/docker-image-digests.test.ts
+      sh scripts/test-sandbox-build.sh
