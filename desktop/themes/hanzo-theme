@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# hanzo-theme — Switch active Hanzo OS desktop theme across Hyprland, Quickshell, and terminals.
+# License: MIT OR Apache-2.0
+set -euo pipefail
+
+THEMES=("obsidian" "vantablack" "light")
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+
+# Resolve theme source directory (Home Manager install, Nix share dir, or local repo)
+resolve_themes_dir() {
+  if [[ -n "${HANZO_THEMES_DIR:-}" && -d "$HANZO_THEMES_DIR" ]]; then
+    printf '%s\n' "$HANZO_THEMES_DIR"
+  elif [[ -d "$CONFIG_HOME/hanzo/themes" ]]; then
+    printf '%s\n' "$CONFIG_HOME/hanzo/themes"
+  elif [[ -d "$(dirname "$(readlink -f "$0")")/obsidian" ]]; then
+    dirname "$(readlink -f "$0")"
+  else
+    echo "hanzo-theme: unable to locate themes directory" >&2
+    exit 1
+  fi
+}
+
+current_theme() {
+  if [[ -f "$CONFIG_HOME/hanzo/theme/current" ]]; then
+    cat "$CONFIG_HOME/hanzo/theme/current"
+  else
+    printf 'obsidian\n'
+  fi
+}
+
+apply_theme() {
+  local target="$1"
+  local themes_dir
+  themes_dir="$(resolve_themes_dir)"
+  local src="$themes_dir/$target"
+
+  if [[ ! -d "$src" ]]; then
+    echo "hanzo-theme: unknown theme '$target' (available: ${THEMES[*]})" >&2
+    exit 1
+  fi
+
+  mkdir -p \
+    "$CONFIG_HOME/hanzo/theme" \
+    "$CONFIG_HOME/hypr" \
+    "$CONFIG_HOME/foot" \
+    "$CONFIG_HOME/alacritty" \
+    "$CONFIG_HOME/ghostty" \
+    "$CACHE_HOME/hanzo"
+
+  printf '%s\n' "$target" > "$CONFIG_HOME/hanzo/theme/current"
+  ln -sfn "$src/palette.json"   "$CONFIG_HOME/hanzo/theme/palette.json"
+  ln -sfn "$src/Theme.qml"      "$CONFIG_HOME/hanzo/theme/Theme.qml"
+  ln -sfn "$src/hyprland.conf"  "$CONFIG_HOME/hypr/theme.conf"
+  ln -sfn "$src/foot.ini"       "$CONFIG_HOME/foot/hanzo-theme.ini"
+  ln -sfn "$src/alacritty.toml" "$CONFIG_HOME/alacritty/hanzo-theme.toml"
+  ln -sfn "$src/ghostty.conf"   "$CONFIG_HOME/ghostty/hanzo-theme.conf"
+
+  # Signal live Hyprland compositor if running
+  if command -v hyprctl >/dev/null 2>&1 && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+    hyprctl reload >/dev/null 2>&1 || true
+  fi
+
+  # Signal live Quickshell to re-read palette.json
+  printf 'reload-theme:%s:%s\n' "$target" "$(date +%s%N)" > "$CACHE_HOME/hanzo/shell-cmd"
+
+  echo "hanzo-theme: applied '$target'"
+}
+
+cycle_theme() {
+  local cur
+  cur="$(current_theme)"
+  local idx=0
+  for i in "${!THEMES[@]}"; do
+    if [[ "${THEMES[$i]}" == "$cur" ]]; then
+      idx=$(( (i + 1) % ${#THEMES[@]} ))
+      break
+    fi
+  done
+  apply_theme "${THEMES[$idx]}"
+}
+
+usage() {
+  cat <<'EOF'
+Usage: hanzo-theme <command>
+
+Commands:
+  set <obsidian|vantablack|light>   Apply a specific Hanzo desktop theme
+  cycle                             Cycle to the next theme
+  current                           Print the currently active theme name
+  list                              List available themes
+EOF
+}
+
+cmd="${1:-current}"
+case "$cmd" in
+  set)
+    [[ $# -ge 2 ]] || { usage >&2; exit 2; }
+    apply_theme "$2"
+    ;;
+  cycle)
+    cycle_theme
+    ;;
+  current)
+    current_theme
+    ;;
+  list)
+    printf '%s\n' "${THEMES[@]}"
+    ;;
+  obsidian|vantablack|light)
+    apply_theme "$cmd"
+    ;;
+  -h|--help|help)
+    usage
+    ;;
+  *)
+    echo "hanzo-theme: unknown command '$cmd'" >&2
+    usage >&2
+    exit 2
+    ;;
+esac

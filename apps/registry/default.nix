@@ -1,0 +1,127 @@
+# Pure-Nix bridge for the canonical Hanzo 99-app catalog (hanzo-inc/app#779).
+# Generates open-source .desktop launchers, Quickshell apps-registry.json, and hanzo-desktop-open.
+# Paid access is strictly enforced by IAM + Entitlement service + hanzod + Cloud ingress.
+# License: MIT OR Apache-2.0
+{ pkgs }:
+
+let
+  inherit (pkgs) lib;
+  catalog = builtins.fromJSON (builtins.readFile ./app-catalog.json);
+  apps = catalog.apps;
+
+  normalizedApps = map (app: {
+    inherit (app) id name url status;
+    suite = app.suite or "Hanzo";
+    tier = app.tier or "free";
+    hip = app.hip or "";
+    number = app.number or 0;
+    workspaceRoute = app.workspaceRoute or "/${app.id}";
+    embedMode = app.embedMode or "redirect";
+    desktopFile = "hanzo-app-${app.id}.desktop";
+  }) apps;
+
+  appsRegistryJson = pkgs.writeText "hanzo-apps-registry.json" (builtins.toJSON {
+    version = catalog.version or "1.0.0";
+    source = catalog.source or "https://hanzo.app/.well-known/app-catalog.json";
+    entitlementOwner = "iam+entitlement-service+hanzod+cloud-ingress";
+    count = builtins.length normalizedApps;
+    apps = normalizedApps;
+  });
+
+  # Opens a Hanzo app via local hanzod (/apps/<id>/) when locally installed AND entitled,
+  # otherwise routes to https://hanzo.app/<id> where Cloud IAM + Entitlement ingress gates access.
+  # NEVER bypasses paid gating.
+  hanzoDesktopOpen = pkgs.writeShellApplication {
+    name = "hanzo-desktop-open";
+    runtimeInputs = [ pkgs.curl pkgs.jq pkgs.xdg-utils ];
+    text = ''
+      set -euo pipefail
+
+      if [[ $# -lt 1 ]]; then
+        echo "Usage: hanzo-desktop-open <app-id> [--print-url]" >&2
+        exit 2
+      fi
+
+      APP_ID="$1"
+      PRINT_ONLY="''${2:-}"
+      HANZOD_URL="''${HANZOD_URL:-http://127.0.0.1:3690}"
+      CATALOG_PATH="''${XDG_CONFIG_HOME:-$HOME/.config}/hanzo/apps-registry.json"
+      if [[ ! -f "$CATALOG_PATH" ]]; then
+        CATALOG_PATH="${appsRegistryJson}"
+      fi
+
+      APP_JSON="$(jq -ce --arg id "$APP_ID" '.apps[] | select(.id == $id)' "$CATALOG_PATH" 2>/dev/null || true)"
+      if [[ -z "$APP_JSON" ]]; then
+        echo "hanzo-desktop-open: unknown app id '$APP_ID'" >&2
+        exit 1
+      fi
+
+      TIER="$(printf '%s' "$APP_JSON" | jq -r '.tier // "founders"')"
+      ROUTE="$(printf '%s' "$APP_JSON" | jq -r '.workspaceRoute // ("/" + .id)')"
+      CLOUD_URL="https://hanzo.app''${ROUTE}"
+      TARGET_URL="$CLOUD_URL"
+
+      # Check local hanzod entitlement & local .zip app availability (fail-closed for paid tiers)
+      if ENT="$(curl -fsS --max-time 1 "''${HANZOD_URL}/v1/entitlements/check?app=''${APP_ID}" 2>/dev/null)"; then
+        ALLOWED="$(printf '%s' "$ENT" | jq -r '.allowed // false')"
+        LOCAL_INSTALLED="$(printf '%s' "$ENT" | jq -r '.local_installed // false')"
+        if [[ "$ALLOWED" == "true" && "$LOCAL_INSTALLED" == "true" ]]; then
+          TARGET_URL="''${HANZOD_URL}/apps/''${APP_ID}/"
+        elif [[ "$TIER" != "free" && "$ALLOWED" != "true" ]]; then
+          # Cloud ingress presents the Founders / IAM unlock flow; never bypass locally.
+          TARGET_URL="$CLOUD_URL"
+        fi
+      fi
+
+      if [[ "$PRINT_ONLY" == "--print-url" ]]; then
+        printf '%s\n' "$TARGET_URL"
+        exit 0
+      fi
+
+      if [[ -n "''${DISPLAY:-}" || -n "''${WAYLAND_DISPLAY:-}" ]]; then
+        exec xdg-open "$TARGET_URL"
+      else
+        printf '%s\n' "$TARGET_URL"
+      fi
+    '';
+  };
+
+  makeDesktopFile = app:
+    let
+      suite = app.suite or "Hanzo";
+      tier = app.tier or "free";
+      hip = app.hip or "";
+      hipTag = lib.optionalString (hip != "") " [${hip}]";
+      keywords = lib.toLower (builtins.replaceStrings [ " " "&" ] [ ";" "" ] suite);
+    in
+    ''
+      [Desktop Entry]
+      Type=Application
+      Version=1.5
+      Name=${app.name}
+      GenericName=Hanzo ${suite}
+      Comment=${app.name} (${suite}, ${tier})${hipTag}
+      Exec=${hanzoDesktopOpen}/bin/hanzo-desktop-open ${app.id}
+      Terminal=false
+      Icon=applications-internet
+      Categories=Network;Hanzo;
+      Keywords=hanzo;${app.id};${keywords};${tier};
+      X-Hanzo-App-Id=${app.id}
+      X-Hanzo-Suite=${suite}
+      X-Hanzo-Tier=${tier}
+      X-Hanzo-Status=${app.status or "beta"}
+    '';
+
+  hanzoAppLaunchers = pkgs.runCommand "hanzo-app-launchers" { } ''
+    mkdir -p "$out/share/applications" "$out/share/hanzo"
+    cp ${appsRegistryJson} "$out/share/hanzo/apps-registry.json"
+    ${lib.concatMapStringsSep "\n" (app: ''
+      cat > "$out/share/applications/hanzo-app-${app.id}.desktop" <<'HANZO_DESKTOP_EOF'
+      ${makeDesktopFile app}
+      HANZO_DESKTOP_EOF
+    '') apps}
+  '';
+in
+{
+  inherit catalog apps appsRegistryJson hanzoDesktopOpen hanzoAppLaunchers;
+}

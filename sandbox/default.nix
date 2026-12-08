@@ -25,7 +25,7 @@ let
   toolchains = {
     exec = with pkgs; [ python3 nodejs_22 ];
     dev = with pkgs; [ python3 nodejs_22 go gcc gnumake pkg-config rustc cargo ];
-    desktop = with pkgs; [ python3 nodejs_22 go gcc gnumake xorg.xvfb ];
+    desktop = with pkgs; [ python3 nodejs_22 go gcc gnumake (if xorg ? xvfb then xorg.xvfb else xorg.xorgserver) ];
     admin = with pkgs; [ python3 nodejs_22 go kubectl kubernetes-helm ];
   };
 

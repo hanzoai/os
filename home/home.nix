@@ -1,7 +1,15 @@
-{ pkgs, ... }:
+# home/home.nix — Portable Home Manager entrypoint delegating to Hanzo Desktop.
+# License: MIT OR Apache-2.0
+{ config, lib, pkgs, ... }:
+
 {
-  home.username = "hanzo";
-  home.homeDirectory = "/home/hanzo";
-  home.stateVersion = "24.05";
-  home.packages = with pkgs; [ git neovim ];
+  imports = [
+    ../modules/home-manager/hanzo-desktop.nix
+  ];
+
+  home.username = lib.mkDefault "hanzo";
+  home.homeDirectory = lib.mkDefault "/home/${config.home.username}";
+  home.stateVersion = lib.mkDefault "24.05";
+
+  hanzo.desktop.enable = true;
 }

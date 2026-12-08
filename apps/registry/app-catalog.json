@@ -1,0 +1,1709 @@
+{
+  "version": "1.0.0",
+  "generated": "2026-11-29T23:35:35.198Z",
+  "source": "https://hanzo.app/.well-known/app-catalog.json",
+  "reference": "hanzo-inc/app#779",
+  "entitlementOwner": "iam+entitlement-service+hanzod+cloud-ingress",
+  "apps": [
+    {
+      "id": "chat",
+      "name": "Hanzo Chat",
+      "url": "https://hanzo.ai/chat",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/chat",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Intelligence",
+      "hip": "HIP-1419",
+      "tier": "free",
+      "number": 1,
+      "workspaceRoute": "/chat"
+    },
+    {
+      "id": "bot",
+      "name": "Hanzo Bot",
+      "url": "https://hanzo.ai/bot",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/bots",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Intelligence",
+      "hip": "HIP-1107",
+      "tier": "free",
+      "number": 2,
+      "workspaceRoute": "/bot"
+    },
+    {
+      "id": "agents",
+      "name": "Hanzo Agents",
+      "url": "https://hanzo.ai/agents",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/agents",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Intelligence",
+      "hip": "HIP-1210",
+      "tier": "founders",
+      "number": 3,
+      "workspaceRoute": "/agents"
+    },
+    {
+      "id": "models",
+      "name": "Hanzo Models",
+      "url": "https://hanzo.ai/models",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/models",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Intelligence",
+      "hip": "HIP-1211",
+      "tier": "founders",
+      "number": 4,
+      "workspaceRoute": "/models"
+    },
+    {
+      "id": "memory",
+      "name": "Hanzo Memory",
+      "url": "https://hanzo.ai/memory",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/memory",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Intelligence",
+      "hip": "HIP-0526",
+      "tier": "founders",
+      "number": 5,
+      "workspaceRoute": "/memory"
+    },
+    {
+      "id": "search",
+      "name": "Hanzo Search",
+      "url": "https://hanzo.ai/search",
+      "status": "live",
+      "owner": "quickwit-oss",
+      "probe": {
+        "url": "https://hanzo.app/search",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Intelligence",
+      "hip": "HIP-1147",
+      "tier": "founders",
+      "number": 6,
+      "workspaceRoute": "/search",
+      "embedMode": "redirect"
+    },
+    {
+      "id": "knowledge",
+      "name": "Hanzo Knowledge",
+      "url": "https://hanzo.ai/knowledge",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/knowledge",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Intelligence",
+      "hip": "HIP-1260",
+      "tier": "founders",
+      "number": 7,
+      "workspaceRoute": "/knowledge"
+    },
+    {
+      "id": "voice",
+      "name": "Hanzo Voice",
+      "url": "https://hanzo.ai/voice",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/voice",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Intelligence",
+      "hip": "HIP-1420",
+      "tier": "founders",
+      "number": 8,
+      "workspaceRoute": "/voice"
+    },
+    {
+      "id": "translate",
+      "name": "Hanzo Translate",
+      "url": "https://hanzo.ai/translate",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/translate",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Intelligence",
+      "hip": "HIP-0516",
+      "tier": "founders",
+      "number": 9,
+      "workspaceRoute": "/translate"
+    },
+    {
+      "id": "docs",
+      "name": "Hanzo Docs",
+      "url": "https://hanzo.ai/docs",
+      "status": "beta",
+      "owner": "openooxml",
+      "probe": {
+        "url": "https://hanzo.ai/docs",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Office",
+      "hip": "HIP-1421",
+      "tier": "founders",
+      "number": 10,
+      "workspaceRoute": "/docs"
+    },
+    {
+      "id": "sheets",
+      "name": "Hanzo Sheets",
+      "url": "https://hanzo.ai/sheets",
+      "status": "beta",
+      "owner": "openooxml",
+      "probe": {
+        "url": "https://hanzo.ai/sheets",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Office",
+      "hip": "HIP-1422",
+      "tier": "founders",
+      "number": 11,
+      "workspaceRoute": "/sheets"
+    },
+    {
+      "id": "slides",
+      "name": "Hanzo Slides",
+      "url": "https://hanzo.ai/slides",
+      "status": "beta",
+      "owner": "openooxml",
+      "probe": {
+        "url": "https://hanzo.ai/slides",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Office",
+      "hip": "HIP-1423",
+      "tier": "founders",
+      "number": 12,
+      "workspaceRoute": "/slides"
+    },
+    {
+      "id": "pdf",
+      "name": "Hanzo PDF",
+      "url": "https://hanzo.ai/pdf",
+      "status": "beta",
+      "owner": "storytold",
+      "probe": {
+        "url": "https://hanzo.ai/pdf",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Office",
+      "hip": "HIP-1424",
+      "tier": "founders",
+      "number": 13,
+      "workspaceRoute": "/pdf"
+    },
+    {
+      "id": "notes",
+      "name": "Hanzo Notes",
+      "url": "https://hanzo.ai/notes",
+      "status": "beta",
+      "owner": "loro-dev",
+      "probe": {
+        "url": "https://hanzo.ai/notes",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Office",
+      "hip": "HIP-1425",
+      "tier": "founders",
+      "number": 14,
+      "workspaceRoute": "/notes"
+    },
+    {
+      "id": "whiteboard",
+      "name": "Hanzo Whiteboard",
+      "url": "https://hanzo.ai/whiteboard",
+      "status": "beta",
+      "owner": "GraphiteEditor",
+      "probe": {
+        "url": "https://hanzo.ai/whiteboard",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Office",
+      "hip": "HIP-1426",
+      "tier": "founders",
+      "number": 15,
+      "workspaceRoute": "/whiteboard"
+    },
+    {
+      "id": "forms",
+      "name": "Hanzo Forms",
+      "url": "https://hanzo.ai/forms",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/forms",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Office",
+      "hip": "HIP-1427",
+      "tier": "founders",
+      "number": 16,
+      "workspaceRoute": "/forms"
+    },
+    {
+      "id": "publish",
+      "name": "Hanzo Publish",
+      "url": "https://hanzo.ai/publish",
+      "status": "beta",
+      "owner": "typst",
+      "probe": {
+        "url": "https://hanzo.ai/publish",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Office",
+      "hip": "HIP-1428",
+      "tier": "founders",
+      "number": 17,
+      "workspaceRoute": "/publish"
+    },
+    {
+      "id": "reader",
+      "name": "Hanzo Reader",
+      "url": "https://hanzo.ai/reader",
+      "status": "beta",
+      "owner": "LaurenzV",
+      "probe": {
+        "url": "https://hanzo.ai/reader",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Office",
+      "hip": "HIP-1429",
+      "tier": "founders",
+      "number": 18,
+      "workspaceRoute": "/reader"
+    },
+    {
+      "id": "mail",
+      "name": "Hanzo Mail",
+      "url": "https://hanzo.ai/mail",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/mail",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Personal",
+      "hip": "HIP-1430",
+      "tier": "founders",
+      "number": 19,
+      "workspaceRoute": "/mail"
+    },
+    {
+      "id": "calendar",
+      "name": "Hanzo Calendar",
+      "url": "https://hanzo.ai/calendar",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/calendar",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Personal",
+      "hip": "HIP-1431",
+      "tier": "founders",
+      "number": 20,
+      "workspaceRoute": "/calendar",
+      "embedMode": "redirect"
+    },
+    {
+      "id": "contacts",
+      "name": "Hanzo Contacts",
+      "url": "https://hanzo.ai/contacts",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/contacts",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Personal",
+      "hip": "HIP-1432",
+      "tier": "founders",
+      "number": 21,
+      "workspaceRoute": "/contacts"
+    },
+    {
+      "id": "tasks",
+      "name": "Hanzo Tasks",
+      "url": "https://hanzo.ai/tasks",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/tasks",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Personal",
+      "hip": "HIP-1160",
+      "tier": "founders",
+      "number": 22,
+      "workspaceRoute": "/tasks"
+    },
+    {
+      "id": "drive",
+      "name": "Hanzo Drive",
+      "url": "https://hanzo.ai/drive",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/drive",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Personal",
+      "hip": "HIP-1337",
+      "tier": "founders",
+      "number": 23,
+      "workspaceRoute": "/drive",
+      "embedMode": "redirect"
+    },
+    {
+      "id": "browser",
+      "name": "Hanzo Browser",
+      "url": "https://hanzo.ai/browser",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/browser",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Personal",
+      "hip": "HIP-1417",
+      "tier": "founders",
+      "number": 24,
+      "workspaceRoute": "/browser"
+    },
+    {
+      "id": "passwords",
+      "name": "Hanzo Passwords",
+      "url": "https://hanzo.ai/passwords",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/passwords",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Personal",
+      "hip": "HIP-1433",
+      "tier": "founders",
+      "number": 25,
+      "workspaceRoute": "/passwords",
+      "embedMode": "redirect"
+    },
+    {
+      "id": "journal",
+      "name": "Hanzo Journal",
+      "url": "https://hanzo.ai/journal",
+      "status": "beta",
+      "owner": "loro-dev",
+      "probe": {
+        "url": "https://hanzo.ai/journal",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Personal",
+      "hip": "HIP-1434",
+      "tier": "founders",
+      "number": 26,
+      "workspaceRoute": "/journal"
+    },
+    {
+      "id": "budget",
+      "name": "Hanzo Budget",
+      "url": "https://hanzo.ai/budget",
+      "status": "beta",
+      "owner": "ironcalc",
+      "probe": {
+        "url": "https://hanzo.ai/budget",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Personal",
+      "hip": "HIP-1435",
+      "tier": "founders",
+      "number": 27,
+      "workspaceRoute": "/budget"
+    },
+    {
+      "id": "studio",
+      "name": "Hanzo Studio",
+      "url": "https://hanzo.ai/studio",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/studio",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Design & Photography",
+      "hip": "HIP-0506",
+      "tier": "free",
+      "number": 28,
+      "workspaceRoute": "/studio"
+    },
+    {
+      "id": "design",
+      "name": "Hanzo Design",
+      "url": "https://hanzo.ai/design",
+      "status": "live",
+      "owner": "storytold",
+      "probe": {
+        "url": "https://hanzo.app/design",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Design & Photography",
+      "hip": "HIP-1416",
+      "tier": "free",
+      "number": 29,
+      "workspaceRoute": "/design"
+    },
+    {
+      "id": "image",
+      "name": "Hanzo Image",
+      "url": "https://hanzo.ai/image",
+      "status": "beta",
+      "owner": "storytold",
+      "probe": {
+        "url": "https://hanzo.ai/image",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Design & Photography",
+      "hip": "HIP-1407",
+      "tier": "founders",
+      "number": 30,
+      "workspaceRoute": "/image"
+    },
+    {
+      "id": "photo",
+      "name": "Hanzo Photo",
+      "url": "https://hanzo.ai/photo",
+      "status": "beta",
+      "owner": "storytold",
+      "probe": {
+        "url": "https://hanzo.ai/photo",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Design & Photography",
+      "hip": "HIP-1436",
+      "tier": "founders",
+      "number": 31,
+      "workspaceRoute": "/photo"
+    },
+    {
+      "id": "vector",
+      "name": "Hanzo Vector",
+      "url": "https://hanzo.ai/vector",
+      "status": "beta",
+      "owner": "storytold",
+      "probe": {
+        "url": "https://hanzo.ai/vector",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Design & Photography",
+      "hip": "HIP-1437",
+      "tier": "founders",
+      "number": 32,
+      "workspaceRoute": "/vector"
+    },
+    {
+      "id": "draw",
+      "name": "Hanzo Draw",
+      "url": "https://hanzo.ai/draw",
+      "status": "beta",
+      "owner": "linebender",
+      "probe": {
+        "url": "https://hanzo.ai/draw",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Design & Photography",
+      "hip": "HIP-1438",
+      "tier": "founders",
+      "number": 33,
+      "workspaceRoute": "/draw"
+    },
+    {
+      "id": "brand",
+      "name": "Hanzo Brand",
+      "url": "https://hanzo.ai/brand",
+      "status": "beta",
+      "owner": "storytold",
+      "probe": {
+        "url": "https://hanzo.ai/brand",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Design & Photography",
+      "hip": "HIP-1439",
+      "tier": "founders",
+      "number": 34,
+      "workspaceRoute": "/brand"
+    },
+    {
+      "id": "fonts",
+      "name": "Hanzo Fonts",
+      "url": "https://hanzo.ai/fonts",
+      "status": "beta",
+      "owner": "harfbuzz",
+      "probe": {
+        "url": "https://hanzo.ai/fonts",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Design & Photography",
+      "hip": "HIP-1440",
+      "tier": "founders",
+      "number": 35,
+      "workspaceRoute": "/fonts"
+    },
+    {
+      "id": "assets",
+      "name": "Hanzo Assets",
+      "url": "https://hanzo.ai/assets",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/assets",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Design & Photography",
+      "hip": "HIP-1441",
+      "tier": "founders",
+      "number": 36,
+      "workspaceRoute": "/assets"
+    },
+    {
+      "id": "film",
+      "name": "Hanzo Film",
+      "url": "https://hanzo.ai/film",
+      "status": "beta",
+      "owner": "storytold",
+      "probe": {
+        "url": "https://hanzo.ai/film",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Film & Music",
+      "hip": "HIP-1408",
+      "tier": "founders",
+      "number": 37,
+      "workspaceRoute": "/film"
+    },
+    {
+      "id": "effects",
+      "name": "Hanzo Effects",
+      "url": "https://hanzo.ai/effects",
+      "status": "beta",
+      "owner": "storytold",
+      "probe": {
+        "url": "https://hanzo.ai/effects",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Film & Music",
+      "hip": "HIP-1409",
+      "tier": "founders",
+      "number": 38,
+      "workspaceRoute": "/effects"
+    },
+    {
+      "id": "clips",
+      "name": "Hanzo Clips",
+      "url": "https://hanzo.ai/clips",
+      "status": "beta",
+      "owner": "1mrnewton",
+      "probe": {
+        "url": "https://hanzo.ai/clips",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Film & Music",
+      "hip": "HIP-1410",
+      "tier": "founders",
+      "number": 39,
+      "workspaceRoute": "/clips"
+    },
+    {
+      "id": "sound",
+      "name": "Hanzo Sound",
+      "url": "https://hanzo.ai/sound",
+      "status": "beta",
+      "owner": "storytold",
+      "probe": {
+        "url": "https://hanzo.ai/sound",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Film & Music",
+      "hip": "HIP-1411",
+      "tier": "founders",
+      "number": 40,
+      "workspaceRoute": "/sound"
+    },
+    {
+      "id": "dj",
+      "name": "Hanzo DJ",
+      "url": "https://hanzo.ai/dj",
+      "status": "beta",
+      "owner": "storytold",
+      "probe": {
+        "url": "https://hanzo.ai/dj",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Film & Music",
+      "hip": "HIP-1412",
+      "tier": "founders",
+      "number": 41,
+      "workspaceRoute": "/dj"
+    },
+    {
+      "id": "animate",
+      "name": "Hanzo Animate",
+      "url": "https://hanzo.ai/animate",
+      "status": "beta",
+      "owner": "storytold",
+      "probe": {
+        "url": "https://hanzo.ai/animate",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Film & Music",
+      "hip": "HIP-1442",
+      "tier": "founders",
+      "number": 42,
+      "workspaceRoute": "/animate"
+    },
+    {
+      "id": "podcast",
+      "name": "Hanzo Podcast",
+      "url": "https://hanzo.ai/podcast",
+      "status": "beta",
+      "owner": "storytold",
+      "probe": {
+        "url": "https://hanzo.ai/podcast",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Film & Music",
+      "hip": "HIP-1443",
+      "tier": "founders",
+      "number": 43,
+      "workspaceRoute": "/podcast"
+    },
+    {
+      "id": "stream",
+      "name": "Hanzo Stream",
+      "url": "https://hanzo.ai/stream",
+      "status": "beta",
+      "owner": "storytold",
+      "probe": {
+        "url": "https://hanzo.ai/stream",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Film & Music",
+      "hip": "HIP-1444",
+      "tier": "founders",
+      "number": 44,
+      "workspaceRoute": "/stream"
+    },
+    {
+      "id": "transcribe",
+      "name": "Hanzo Transcribe",
+      "url": "https://hanzo.ai/transcribe",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/transcribe",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Film & Music",
+      "hip": "HIP-1445",
+      "tier": "founders",
+      "number": 45,
+      "workspaceRoute": "/transcribe"
+    },
+    {
+      "id": "dev",
+      "name": "Hanzo Dev",
+      "url": "https://hanzo.ai/dev",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/dev",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Development",
+      "hip": "HIP-1330",
+      "tier": "free",
+      "number": 46,
+      "workspaceRoute": "/dev"
+    },
+    {
+      "id": "editor",
+      "name": "Hanzo Editor",
+      "url": "https://hanzo.ai/editor",
+      "status": "live",
+      "owner": "lapce",
+      "probe": {
+        "url": "https://hanzo.app/editor",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Development",
+      "hip": "HIP-1446",
+      "tier": "founders",
+      "number": 47,
+      "workspaceRoute": "/editor",
+      "embedMode": "redirect"
+    },
+    {
+      "id": "terminal",
+      "name": "Hanzo Terminal",
+      "url": "https://hanzo.ai/terminal",
+      "status": "live",
+      "owner": "alacritty",
+      "probe": {
+        "url": "https://hanzo.app/tabs",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Development",
+      "hip": "HIP-1447",
+      "tier": "free",
+      "number": 48,
+      "workspaceRoute": "/terminal"
+    },
+    {
+      "id": "git",
+      "name": "Hanzo Git",
+      "url": "https://hanzo.ai/git",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/git",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Development",
+      "hip": "HIP-1232",
+      "tier": "founders",
+      "number": 49,
+      "workspaceRoute": "/git",
+      "embedMode": "redirect"
+    },
+    {
+      "id": "api",
+      "name": "Hanzo API",
+      "url": "https://hanzo.ai/api",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/api",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Development",
+      "hip": "HIP-1448",
+      "tier": "founders",
+      "number": 50,
+      "workspaceRoute": "/api"
+    },
+    {
+      "id": "database",
+      "name": "Hanzo Database",
+      "url": "https://hanzo.ai/database",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/database",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Development",
+      "hip": "HIP-1449",
+      "tier": "founders",
+      "number": 51,
+      "workspaceRoute": "/database",
+      "embedMode": "redirect"
+    },
+    {
+      "id": "notebook",
+      "name": "Hanzo Notebook",
+      "url": "https://hanzo.ai/notebook",
+      "status": "beta",
+      "owner": "pola-rs",
+      "probe": {
+        "url": "https://hanzo.ai/notebook",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Development",
+      "hip": "HIP-1450",
+      "tier": "founders",
+      "number": 52,
+      "workspaceRoute": "/notebook"
+    },
+    {
+      "id": "deploy",
+      "name": "Hanzo Deploy",
+      "url": "https://hanzo.ai/deploy",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/deploy",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Development",
+      "hip": "HIP-1122",
+      "tier": "founders",
+      "number": 53,
+      "workspaceRoute": "/deploy"
+    },
+    {
+      "id": "cloud",
+      "name": "Hanzo Cloud",
+      "url": "https://hanzo.ai/cloud",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/cloud",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Development",
+      "hip": "HIP-1230",
+      "tier": "founders",
+      "number": 54,
+      "workspaceRoute": "/cloud",
+      "embedMode": "redirect"
+    },
+    {
+      "id": "flow",
+      "name": "Hanzo Flow",
+      "url": "https://hanzo.ai/flow",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/flow",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Automation",
+      "hip": "HIP-1064",
+      "tier": "free",
+      "number": 55,
+      "workspaceRoute": "/flow"
+    },
+    {
+      "id": "auto",
+      "name": "Hanzo Auto",
+      "url": "https://hanzo.ai/auto",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/auto",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Automation",
+      "hip": "HIP-1063",
+      "tier": "founders",
+      "number": 56,
+      "workspaceRoute": "/auto",
+      "embedMode": "redirect"
+    },
+    {
+      "id": "jobs",
+      "name": "Hanzo Jobs",
+      "url": "https://hanzo.ai/jobs",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/jobs",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Automation",
+      "hip": "HIP-1062",
+      "tier": "founders",
+      "number": 57,
+      "workspaceRoute": "/jobs"
+    },
+    {
+      "id": "integrations",
+      "name": "Hanzo Integrations",
+      "url": "https://hanzo.ai/integrations",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/integrations",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Automation",
+      "hip": "HIP-1250",
+      "tier": "founders",
+      "number": 58,
+      "workspaceRoute": "/integrations"
+    },
+    {
+      "id": "mods",
+      "name": "Hanzo Mods",
+      "url": "https://hanzo.ai/mods",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/mods",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Automation",
+      "hip": "HIP-0528",
+      "tier": "founders",
+      "number": 59,
+      "workspaceRoute": "/mods",
+      "embedMode": "redirect"
+    },
+    {
+      "id": "builder",
+      "name": "Hanzo Builder",
+      "url": "https://hanzo.ai/builder",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/builder",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Automation",
+      "hip": "HIP-1451",
+      "tier": "founders",
+      "number": 60,
+      "workspaceRoute": "/builder"
+    },
+    {
+      "id": "monitor",
+      "name": "Hanzo Monitor",
+      "url": "https://hanzo.ai/monitor",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/monitor",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Automation",
+      "hip": "HIP-1240",
+      "tier": "founders",
+      "number": 61,
+      "workspaceRoute": "/monitor",
+      "embedMode": "redirect"
+    },
+    {
+      "id": "approvals",
+      "name": "Hanzo Approvals",
+      "url": "https://hanzo.ai/approvals",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/approvals",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Automation",
+      "hip": "HIP-1452",
+      "tier": "founders",
+      "number": 62,
+      "workspaceRoute": "/approvals"
+    },
+    {
+      "id": "scheduler",
+      "name": "Hanzo Scheduler",
+      "url": "https://hanzo.ai/scheduler",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/scheduler",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Automation",
+      "hip": "HIP-1453",
+      "tier": "founders",
+      "number": 63,
+      "workspaceRoute": "/scheduler"
+    },
+    {
+      "id": "crm",
+      "name": "Hanzo CRM",
+      "url": "https://hanzo.ai/crm",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/crm",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Sales & Commerce",
+      "hip": "HIP-1120",
+      "tier": "founders",
+      "number": 64,
+      "workspaceRoute": "/crm",
+      "embedMode": "iframe"
+    },
+    {
+      "id": "commerce",
+      "name": "Hanzo Commerce",
+      "url": "https://hanzo.ai/commerce",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/commerce",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Sales & Commerce",
+      "hip": "HIP-1220",
+      "tier": "founders",
+      "number": 65,
+      "workspaceRoute": "/commerce",
+      "embedMode": "redirect"
+    },
+    {
+      "id": "pos",
+      "name": "Hanzo POS",
+      "url": "https://hanzo.ai/pos",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/pos",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Sales & Commerce",
+      "hip": "HIP-1454",
+      "tier": "founders",
+      "number": 66,
+      "workspaceRoute": "/pos"
+    },
+    {
+      "id": "marketing",
+      "name": "Hanzo Marketing",
+      "url": "https://hanzo.ai/marketing",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/marketing",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Sales & Commerce",
+      "hip": "HIP-1136",
+      "tier": "founders",
+      "number": 67,
+      "workspaceRoute": "/marketing"
+    },
+    {
+      "id": "campaigns",
+      "name": "Hanzo Campaigns",
+      "url": "https://hanzo.ai/campaigns",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/campaigns",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Sales & Commerce",
+      "hip": "HIP-1110",
+      "tier": "founders",
+      "number": 68,
+      "workspaceRoute": "/campaigns",
+      "embedMode": "redirect"
+    },
+    {
+      "id": "social",
+      "name": "Hanzo Social",
+      "url": "https://hanzo.ai/social",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/social",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Sales & Commerce",
+      "hip": "HIP-1153",
+      "tier": "founders",
+      "number": 69,
+      "workspaceRoute": "/social"
+    },
+    {
+      "id": "support",
+      "name": "Hanzo Support",
+      "url": "https://hanzo.ai/support",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/support",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Sales & Commerce",
+      "hip": "HIP-1131",
+      "tier": "founders",
+      "number": 70,
+      "workspaceRoute": "/support"
+    },
+    {
+      "id": "booking",
+      "name": "Hanzo Booking",
+      "url": "https://hanzo.ai/booking",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/booking",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Sales & Commerce",
+      "hip": "HIP-1455",
+      "tier": "founders",
+      "number": 71,
+      "workspaceRoute": "/booking"
+    },
+    {
+      "id": "sales",
+      "name": "Hanzo Sales",
+      "url": "https://hanzo.ai/sales",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/sales",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Sales & Commerce",
+      "hip": "HIP-1456",
+      "tier": "founders",
+      "number": 72,
+      "workspaceRoute": "/sales"
+    },
+    {
+      "id": "team",
+      "name": "Hanzo Team",
+      "url": "https://hanzo.ai/team",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/team",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Business Operations",
+      "hip": "HIP-1048",
+      "tier": "free",
+      "number": 73,
+      "workspaceRoute": "/team"
+    },
+    {
+      "id": "projects",
+      "name": "Hanzo Projects",
+      "url": "https://hanzo.ai/projects",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/projects",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Business Operations",
+      "hip": "HIP-1457",
+      "tier": "founders",
+      "number": 74,
+      "workspaceRoute": "/projects"
+    },
+    {
+      "id": "hr",
+      "name": "Hanzo HR",
+      "url": "https://hanzo.ai/hr",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/hr",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Business Operations",
+      "hip": "HIP-1458",
+      "tier": "founders",
+      "number": 75,
+      "workspaceRoute": "/hr"
+    },
+    {
+      "id": "recruit",
+      "name": "Hanzo Recruit",
+      "url": "https://hanzo.ai/recruit",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/recruit",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Business Operations",
+      "hip": "HIP-1459",
+      "tier": "founders",
+      "number": 76,
+      "workspaceRoute": "/recruit"
+    },
+    {
+      "id": "legal",
+      "name": "Hanzo Legal",
+      "url": "https://hanzo.ai/legal",
+      "status": "beta",
+      "owner": "typst",
+      "probe": {
+        "url": "https://hanzo.ai/legal",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Business Operations",
+      "hip": "HIP-1135",
+      "tier": "founders",
+      "number": 77,
+      "workspaceRoute": "/legal"
+    },
+    {
+      "id": "sign",
+      "name": "Hanzo Sign",
+      "url": "https://hanzo.ai/sign",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/sign",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Business Operations",
+      "hip": "HIP-1125",
+      "tier": "founders",
+      "number": 78,
+      "workspaceRoute": "/sign"
+    },
+    {
+      "id": "company",
+      "name": "Hanzo Company",
+      "url": "https://hanzo.ai/company",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/company",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Business Operations",
+      "hip": "HIP-1312",
+      "tier": "founders",
+      "number": 79,
+      "workspaceRoute": "/company"
+    },
+    {
+      "id": "captable",
+      "name": "Hanzo CapTable",
+      "url": "https://hanzo.ai/captable",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/captable",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Business Operations",
+      "hip": "HIP-1111",
+      "tier": "founders",
+      "number": 80,
+      "workspaceRoute": "/captable"
+    },
+    {
+      "id": "fundraise",
+      "name": "Hanzo Fundraise",
+      "url": "https://hanzo.ai/fundraise",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/fundraise",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Business Operations",
+      "hip": "HIP-1460",
+      "tier": "founders",
+      "number": 81,
+      "workspaceRoute": "/fundraise"
+    },
+    {
+      "id": "accounting",
+      "name": "Hanzo Accounting",
+      "url": "https://hanzo.ai/accounting",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/accounting",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Finance & Analytics",
+      "hip": "HIP-1001",
+      "tier": "founders",
+      "number": 82,
+      "workspaceRoute": "/accounting"
+    },
+    {
+      "id": "finance",
+      "name": "Hanzo Finance",
+      "url": "https://hanzo.ai/finance",
+      "status": "live",
+      "owner": "ironcalc",
+      "probe": {
+        "url": "https://hanzo.app/finance",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Finance & Analytics",
+      "hip": "HIP-1461",
+      "tier": "founders",
+      "number": 83,
+      "workspaceRoute": "/finance",
+      "embedMode": "redirect"
+    },
+    {
+      "id": "billing",
+      "name": "Hanzo Billing",
+      "url": "https://hanzo.ai/billing",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/billing",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Finance & Analytics",
+      "hip": "HIP-1462",
+      "tier": "founders",
+      "number": 84,
+      "workspaceRoute": "/billing"
+    },
+    {
+      "id": "payments",
+      "name": "Hanzo Payments",
+      "url": "https://hanzo.ai/payments",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/payments",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Finance & Analytics",
+      "hip": "HIP-0018",
+      "tier": "founders",
+      "number": 85,
+      "workspaceRoute": "/payments",
+      "embedMode": "redirect"
+    },
+    {
+      "id": "treasury",
+      "name": "Hanzo Treasury",
+      "url": "https://hanzo.ai/treasury",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/treasury",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Finance & Analytics",
+      "hip": "HIP-1221",
+      "tier": "founders",
+      "number": 86,
+      "workspaceRoute": "/treasury"
+    },
+    {
+      "id": "insights",
+      "name": "Hanzo Insights",
+      "url": "https://hanzo.ai/insights",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/insights",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Finance & Analytics",
+      "hip": "HIP-1405",
+      "tier": "founders",
+      "number": 87,
+      "workspaceRoute": "/insights"
+    },
+    {
+      "id": "erp",
+      "name": "Hanzo ERP",
+      "url": "https://hanzo.ai/erp",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/erp",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Finance & Analytics",
+      "hip": "HIP-1463",
+      "tier": "founders",
+      "number": 88,
+      "workspaceRoute": "/erp"
+    },
+    {
+      "id": "supply",
+      "name": "Hanzo Supply",
+      "url": "https://hanzo.ai/supply",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/supply",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Finance & Analytics",
+      "hip": "HIP-1464",
+      "tier": "founders",
+      "number": 89,
+      "workspaceRoute": "/supply"
+    },
+    {
+      "id": "data",
+      "name": "Hanzo Data",
+      "url": "https://hanzo.ai/data",
+      "status": "beta",
+      "owner": "pola-rs",
+      "probe": {
+        "url": "https://hanzo.ai/data",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Finance & Analytics",
+      "hip": "HIP-1465",
+      "tier": "founders",
+      "number": 90,
+      "workspaceRoute": "/data"
+    },
+    {
+      "id": "research",
+      "name": "Hanzo Research",
+      "url": "https://hanzo.ai/research",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/science",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Science & Engineering",
+      "hip": "HIP-1334",
+      "tier": "free",
+      "number": 91,
+      "workspaceRoute": "/research"
+    },
+    {
+      "id": "science",
+      "name": "Hanzo Science",
+      "url": "https://hanzo.ai/science",
+      "status": "live",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.app/science",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Science & Engineering",
+      "hip": "HIP-1403",
+      "tier": "free",
+      "number": 92,
+      "workspaceRoute": "/science"
+    },
+    {
+      "id": "train",
+      "name": "Hanzo Train",
+      "url": "https://hanzo.ai/train",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/train",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Science & Engineering",
+      "hip": "HIP-1333",
+      "tier": "founders",
+      "number": 93,
+      "workspaceRoute": "/train"
+    },
+    {
+      "id": "eval",
+      "name": "Hanzo Eval",
+      "url": "https://hanzo.ai/eval",
+      "status": "beta",
+      "owner": "hanzoai",
+      "probe": {
+        "url": "https://hanzo.ai/eval",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Science & Engineering",
+      "hip": "HIP-0129",
+      "tier": "founders",
+      "number": 94,
+      "workspaceRoute": "/eval"
+    },
+    {
+      "id": "3d",
+      "name": "Hanzo 3D",
+      "url": "https://hanzo.ai/3d",
+      "status": "beta",
+      "owner": "bevyengine",
+      "probe": {
+        "url": "https://hanzo.ai/3d",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Science & Engineering",
+      "hip": "HIP-1466",
+      "tier": "founders",
+      "number": 95,
+      "workspaceRoute": "/3d"
+    },
+    {
+      "id": "cad",
+      "name": "Hanzo CAD",
+      "url": "https://hanzo.ai/cad",
+      "status": "beta",
+      "owner": "ricosjp",
+      "probe": {
+        "url": "https://hanzo.ai/cad",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Science & Engineering",
+      "hip": "HIP-1467",
+      "tier": "founders",
+      "number": 96,
+      "workspaceRoute": "/cad"
+    },
+    {
+      "id": "games",
+      "name": "Hanzo Games",
+      "url": "https://hanzo.ai/games",
+      "status": "beta",
+      "owner": "bevyengine",
+      "probe": {
+        "url": "https://hanzo.ai/games",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Science & Engineering",
+      "hip": "HIP-1468",
+      "tier": "founders",
+      "number": 97,
+      "workspaceRoute": "/games"
+    },
+    {
+      "id": "simulate",
+      "name": "Hanzo Simulate",
+      "url": "https://hanzo.ai/simulate",
+      "status": "beta",
+      "owner": "dimforge",
+      "probe": {
+        "url": "https://hanzo.ai/simulate",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Science & Engineering",
+      "hip": "HIP-1469",
+      "tier": "founders",
+      "number": 98,
+      "workspaceRoute": "/simulate"
+    },
+    {
+      "id": "maps",
+      "name": "Hanzo Maps",
+      "url": "https://hanzo.ai/maps",
+      "status": "live",
+      "owner": "maplibre",
+      "probe": {
+        "url": "https://hanzo.app/maps",
+        "expected_status": 200
+      },
+      "last_verified": null,
+      "suite": "Science & Engineering",
+      "hip": "HIP-1470",
+      "tier": "founders",
+      "number": 99,
+      "workspaceRoute": "/maps",
+      "embedMode": "redirect"
+    }
+  ]
+}

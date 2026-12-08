@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# hanzo-session — Wayland session launcher for GDM / SDDM / NixOS.
+# Preserves host GNOME, APT, and NVIDIA/CUDA drivers untouched on Ubuntu and DGX OS.
+# License: MIT OR Apache-2.0
+set -euo pipefail
+
+# Ensure Nix + Home Manager user profile binaries are on PATH
+export PATH="$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/nix/var/nix/profiles/default/bin:$HOME/.local/bin:$PATH"
+
+export XDG_SESSION_TYPE="wayland"
+export XDG_CURRENT_DESKTOP="Hyprland"
+export XDG_SESSION_DESKTOP="Hanzo"
+export HANZO_DESKTOP_SESSION="1"
+export QT_QPA_PLATFORM="wayland;xcb"
+export GDK_BACKEND="wayland,x11,*"
+
+# Detect NVIDIA GPU without modifying host drivers (DGX OS / Ubuntu NVIDIA)
+if [[ -e /dev/nvidia0 ]] || [[ -d /proc/driver/nvidia ]]; then
+  export LIBVA_DRIVER_NAME="${LIBVA_DRIVER_NAME:-nvidia}"
+  export GBM_BACKEND="${GBM_BACKEND:-nvidia-drm}"
+  export __GLX_VENDOR_LIBRARY_NAME="${__GLX_VENDOR_LIBRARY_NAME:-nvidia}"
+  export WLR_NO_HARDWARE_CURSORS="${WLR_NO_HARDWARE_CURSORS:-1}"
+fi
+
+# Start single local intelligence + app runtime via systemd user unit if available
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl --user import-environment PATH WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_DESKTOP 2>/dev/null || true
+  systemctl --user start hanzo-desktop.target 2>/dev/null || systemctl --user start hanzod.service 2>/dev/null || true
+fi
+
+if command -v Hyprland >/dev/null 2>&1; then
+  exec Hyprland "$@"
+elif command -v hyprland >/dev/null 2>&1; then
+  exec hyprland "$@"
+else
+  echo "hanzo-session: Hyprland compositor not found on PATH ($PATH)" >&2
+  exit 127
+fi
