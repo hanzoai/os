@@ -35,7 +35,7 @@ let
     CATALOG_PATH = os.environ.get("HANZO_APPS_REGISTRY", "${catalogFallback}")
     APPS_DIR = pathlib.Path(os.environ.get("HANZO_APPS_DIR", os.path.join(os.environ.get("HOME", "/tmp"), ".local/share/hanzo/apps")))
     ENGINE_URL = os.environ.get("HANZO_ENGINE_URL", "")
-    ACTIVE_MODEL = os.environ.get("HANZO_ACTIVE_MODEL", "zen-local-standby")
+    ACTIVE_MODEL = os.environ.get("HANZO_ACTIVE_MODEL") or None
 
     def load_catalog():
         candidates = [CATALOG_PATH]
@@ -80,7 +80,9 @@ let
                     "healthy": True,
                     "service": "hanzod",
                     "mode": "bridge" if not ENGINE_URL else "engine-proxy",
-                    "active_model": ACTIVE_MODEL,
+                    "active_model": ACTIVE_MODEL if ENGINE_URL else None,
+                    "inference_ready": False,
+                    "inference_configured": bool(ENGINE_URL),
                     "active_agents": 0,
                     "agents": [],
                     "entitlement_tier": "free",
@@ -147,18 +149,11 @@ let
                     except Exception as exc:
                         self._send_json(502, {"error": f"engine proxy failed: {exc}"})
                         return
-                self._send_json(200, {
-                    "id": "hanzod-local",
-                    "object": "chat.completion",
-                    "model": ACTIVE_MODEL,
-                    "choices": [{
-                        "index": 0,
-                        "message": {
-                            "role": "assistant",
-                            "content": "hanzod is online (standby bridge). Set HANZO_ENGINE_URL or install native hanzod for local model inference.",
-                        },
-                        "finish_reason": "stop",
-                    }],
+                self._send_json(503, {
+                    "error": {
+                        "code": "local_inference_unavailable",
+                        "message": "No inference engine is configured. Install native hanzod or configure a local engine.",
+                    },
                 })
                 return
 
