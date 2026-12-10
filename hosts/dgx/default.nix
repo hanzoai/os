@@ -10,7 +10,7 @@
 
   home.username = lib.mkDefault "z";
   home.homeDirectory = lib.mkDefault "/home/${config.home.username}";
-  home.stateVersion = lib.mkDefault "24.05";
+  home.stateVersion = lib.mkDefault "25.05";
 
   targets.genericLinux.enable = true;
 

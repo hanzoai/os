@@ -3,3 +3,4 @@ __pycache__/
 *.qcow2
 result
 result-*
+tests/artifacts/vm-result*

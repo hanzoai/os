@@ -2,33 +2,48 @@
   description = "Hanzo OS — One Hanzo OS, Multiple Foundations (NixOS, Ubuntu/DGX, macOS, Headless, ISO, Sandboxes)";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
     home-manager = {
-      url = "github:nix-community/home-manager/release-24.05";
+      url = "github:nix-community/home-manager/release-25.05";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    quickshell = {
+      url = "github:quickshell-mirror/quickshell";
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, ... }:
+  outputs = { self, nixpkgs, home-manager, quickshell, ... }:
     let
       lib = nixpkgs.lib;
       linuxSystems = [ "x86_64-linux" "aarch64-linux" ];
       darwinSystems = [ "aarch64-darwin" "x86_64-darwin" ];
       allSystems = linuxSystems ++ darwinSystems;
 
-      forLinux = f: lib.genAttrs linuxSystems (system: f system nixpkgs.legacyPackages.${system});
-      forAll = f: lib.genAttrs allSystems (system: f system nixpkgs.legacyPackages.${system});
+      quickshellOverlay = final: prev:
+        lib.optionalAttrs (quickshell.packages ? ${prev.stdenv.hostPlatform.system}) {
+          quickshell = quickshell.packages.${prev.stdenv.hostPlatform.system}.default;
+        };
+
+      pkgsFor = system: import nixpkgs {
+        inherit system;
+        overlays = [ quickshellOverlay ];
+      };
+
+      forLinux = f: lib.genAttrs linuxSystems (system: f system (pkgsFor system));
+      forAll = f: lib.genAttrs allSystems (system: f system (pkgsFor system));
 
       mkNixos = { system, extraModules ? [ ] }:
         lib.nixosSystem {
           inherit system;
-          specialArgs = { inherit self; };
-          modules = extraModules;
+          specialArgs = { inherit self home-manager; };
+          modules = [
+            { nixpkgs.overlays = [ quickshellOverlay ]; }
+          ] ++ extraModules;
         };
 
       mkHome = { system, extraModules ? [ ] }:
         home-manager.lib.homeManagerConfiguration {
-          pkgs = nixpkgs.legacyPackages.${system};
+          pkgs = pkgsFor system;
           extraSpecialArgs = { inherit self; };
           modules = extraModules;
         };

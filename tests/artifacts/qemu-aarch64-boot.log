@@ -1,0 +1,501 @@
+Disk image do not exist, creating the virtualisation disk image...
+Formatting '/home/z/.cache/go-tmp/tmp.1jh8RfSes6/tmp.q5as5kmEFw', fmt=raw size=1073741824
+mke2fs 1.47.2 (1-Jan-2025)
+Discarding device blocks:      0/262144             done                            
+Creating filesystem with 262144 4k blocks and 65536 inodes
+Filesystem UUID: e7d2c276-38af-4acd-8911-86c7cb5bdfbf
+Superblock backups stored on blocks: 
+	32768, 98304, 163840, 229376
+
+Allocating group tables: 0/8   done                            
+Writing inode tables: 0/8   done                            
+Creating journal (8192 blocks): done
+Writing superblocks and filesystem accounting information: 0/8   done
+
+Virtualisation disk image created.
+
+[1;32m<<< NixOS Stage 1 >>>[0m
+
+loading module virtio_balloon...
+loading module virtio_console...
+loading module virtio_rng...
+loading module virtio_gpu...
+loading module dm_mod...
+running udev...
+Starting systemd-udevd version 257.10
+kbd_mode: KDSKBMODE: Inappropriate ioctl for device
+%Gstarting device mapper and LVM...
+checking /dev/disk/by-label/nixos...
+fsck (busybox 1.36.1)
+[fsck.ext4 (1) -- /mnt-root/] fsck.ext4 -a /dev/disk/by-label/nixos
+nixos: clean, 12/65536 files, 13019/262144 blocks
+mounting /dev/disk/by-label/nixos on /...
+mounting nix-store on /nix/.ro-store...
+mounting tmpfs on /nix/.rw-store...
+mounting overlay on /nix/store...
+mounting shared on /tmp/shared...
+mounting xchg on /tmp/xchg...
+
+[1;32m<<< NixOS Stage 2 >>>[0m
+
+running activation script...
+setting up /etc...
+starting systemd...
+[!p]104[?7h
+[0;1;39mWelcome to [0m[0;38;2;126;186;228mNixOS 25.05 (Warbler)[0m[0;1;39m![0m
+
+[[0;1;31m  !!  [0m] This OS version (NixOS 25.05 (Warbler)) is past its end-of-support date (2025-12-31)
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/modprobe[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/serial-getty[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mUser and Session Slice[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[[0;32m  OK  [0m] Started [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+         Expecting device [0;1;39m/dev/ttyAMA0[0m...
+[[0;32m  OK  [0m] Reached target [0;1;39mLocal Encrypted Volumes[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mContainers[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPath Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mRemote File Systems[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSlice Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSwaps[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mProcess Core Dump Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mCredential Encryption/Decryption[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Audit Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Socket (/dev/log)[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Sockets[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mUserspace Out-Of-Memory (OOM) Killer Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Control Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Kernel Socket[0m.
+         Mounting [0;1;39mHuge Pages File System[0m...
+         Mounting [0;1;39mPOSIX Message Queue File System[0m...
+         Mounting [0;1;39mKernel Debug File System[0m...
+         Mounting [0;1;39mKernel Trace File System[0m...
+         Starting [0;1;39mCreate List of Static Device Nodes[0m...
+         Starting [0;1;39mLoad Kernel Module 9pnet_virtio[0m...
+         Starting [0;1;39mLoad Kernel Module configfs[0m...
+         Starting [0;1;39mLoad Kernel Module drm[0m...
+         Starting [0;1;39mLoad Kernel Module efi_pstore[0m...
+         Starting [0;1;39mLoad Kernel Module fuse[0m...
+         Starting [0;1;39mmount-pstore.service[0m...
+         Starting [0;1;39mJournal Service[0m...
+         Starting [0;1;39mLoad Kernel Modules[0m...
+         Starting [0;1;39mUserspace Out-Of-Memory (OOM) Killer[0m...
+         Starting [0;1;39mRemount Root and Kernel File Systems[0m...
+         Starting [0;1;39mColdplug All udev Devices[0m...
+[[0;32m  OK  [0m] Mounted [0;1;39mHuge Pages File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mPOSIX Message Queue File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mKernel Debug File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mKernel Trace File System[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate List of Static Device Nodes[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module 9pnet_virtio[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module configfs[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module drm[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module efi_pstore[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module fuse[0m.
+         Mounting [0;1;39mFUSE Control File System[0m...
+         Mounting [0;1;39mKernel Configuration File System[0m...
+         Starting [0;1;39mCreate Static Device Nodes in /dev gracefully[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Modules[0m.
+[[0;32m  OK  [0m] Started [0;1;39mUserspace Out-Of-Memory (OOM) Killer[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mRemount Root and Kernel File Systems[0m.
+[[0;32m  OK  [0m] Started [0;1;39mJournal Service[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mFUSE Control File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mKernel Configuration File System[0m.
+         Starting [0;1;39mFirewall[0m...
+         Starting [0;1;39mFlush Journal to Persistent Storage[0m...
+         Starting [0;1;39mLoad/Save OS Random Seed[0m...
+         Starting [0;1;39mApply Kernel Variables[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+         Starting [0;1;39mCreate Static Device Nodes in /dev[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mApply Kernel Variables[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad/Save OS Random Seed[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mFirst Boot Complete[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Local File Systems[0m.
+         Starting [0;1;39mRule-based Manager for Device Events and Files[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mColdplug All udev Devices[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mFlush Journal to Persistent Storage[0m.
+[[0;32m  OK  [0m] Started [0;1;39mRule-based Manager for Device Events and Files[0m.
+[[0;32m  OK  [0m] Found device [0;1;39m/dev/ttyAMA0[0m.
+         Starting [0;1;39mVirtual Console Setup[0m...
+         Mounting [0;1;39m/run/wrappers[0m...
+[[0;32m  OK  [0m] Mounted [0;1;39m/run/wrappers[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLocal File Systems[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mBoot Entries Service Socket[0m.
+         Starting [0;1;39mCreate SUID/SGID Wrappers[0m...
+         Starting [0;1;39mSave Transient machine-id to Disk[0m...
+         Starting [0;1;39mCreate System Files and Directories[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mFirewall[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate System Files and Directories[0m.
+         Starting [0;1;39mRebuild Journal Catalog[0m...
+         Starting [0;1;39mRecord System Boot/Shutdown in UTMP[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mSave Transient machine-id to Disk[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mVirtual Console Setup[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mRecord System Boot/Shutdown in UTMP[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mRebuild Journal Catalog[0m.
+         Starting [0;1;39mUpdate is Completed[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mUpdate is Completed[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mmount-pstore.service[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate SUID/SGID Wrappers[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDiscard unused filesystem blocks once a week[0m.
+[[0;32m  OK  [0m] Started [0;1;39mlogrotate.timer[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDaily Cleanup of Temporary Directories[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mNix Daemon Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mOpenSSH Server Socket…temd-ssh-generator, AF_UNIX Local)[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mOpenSSH Server Socket (systemd-ssh-generator, AF_VSOCK)[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mHostname Service Socket[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSocket Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mBasic System[0m.
+         Starting [0;1;39mNetwork Manager Script Dispatcher Service[0m...
+         Starting [0;1;39mKernel Auditing[0m...
+         Starting [0;1;39mD-Bus System Message Bus[0m...
+         Starting [0;1;39mHome Manager environment for hanzo[0m...
+         Starting [0;1;39mLogrotate configuration check[0m...
+         Starting [0;1;39mName Service Cache Daemon (nsncd)[0m...
+[[0;32m  OK  [0m] Started [0;1;39mReset console on configuration changes[0m.
+         Starting [0;1;39mresolvconf update[0m...
+         Starting [0;1;39mSSH Host Keys Generation[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mLogrotate configuration check[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mKernel Auditing[0m.
+[[0;32m  OK  [0m] Started [0;1;39mName Service Cache Daemon (nsncd)[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mHost and Network Name Lookups[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mUser and Group Name Lookups[0m.
+         Starting [0;1;39mUser Login Management[0m...
+[[0;32m  OK  [0m] Started [0;1;39mNix Daemon[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mHost and Network Name Lookups[0m.
+         Stopping [0;1;39mHost and Network Name Lookups[0m...
+[[0;32m  OK  [0m] Stopped target [0;1;39mUser and Group Name Lookups[0m.
+         Stopping [0;1;39mUser and Group Name Lookups[0m...
+         Stopping [0;1;39mName Service Cache Daemon (nsncd)[0m...
+[[0;32m  OK  [0m] Started [0;1;39mUser Login Management[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mName Service Cache Daemon (nsncd)[0m.
+         Starting [0;1;39mName Service Cache Daemon (nsncd)[0m...
+[[0;32m  OK  [0m] Started [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mresolvconf update[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Network[0m.
+         Starting [0;1;39mNetwork Manager[0m...
+         Starting [0;1;39mNetworking Setup[0m...
+[[0;32m  OK  [0m] Started [0;1;39mNetwork Manager Script Dispatcher Service[0m.
+[[0;32m  OK  [0m] Started [0;1;39mName Service Cache Daemon (nsncd)[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mHost and Network Name Lookups[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mUser and Group Name Lookups[0m.
+         Starting [0;1;39mHostname Service[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mNetworking Setup[0m.
+[[0;32m  OK  [0m] Started [0;1;39mHostname Service[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mLoad/Save RF Kill Switch Status /dev/rfkill Watch[0m.
+[[0;32m  OK  [0m] Started [0;1;39mNetwork Manager[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mNetwork[0m.
+[[0;32m  OK  [0m] Started [0;1;39mHanzo Local Intelligence & App Runtime (native hanzod)[0m.
+[[0;32m  OK  [0m] Started [0;1;39mHanzo Local App Bundle & AI Gateway (hanzo-appd)[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mHost and Network Name Lookups[0m.
+         Stopping [0;1;39mHost and Network Name Lookups[0m...
+[[0;32m  OK  [0m] Stopped target [0;1;39mUser and Group Name Lookups[0m.
+         Stopping [0;1;39mUser and Group Name Lookups[0m...
+         Stopping [0;1;39mName Service Cache Daemon (nsncd)[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mName Service Cache Daemon (nsncd)[0m.
+         Starting [0;1;39mName Service Cache Daemon (nsncd)[0m...
+[[0;32m  OK  [0m] Started [0;1;39mName Service Cache Daemon (nsncd)[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mSSH Host Keys Generation[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mHost and Network Name Lookups[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mUser and Group Name Lookups[0m.
+[[0;32m  OK  [0m] Started [0;1;39mSSH Daemon[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mHome Manager environment for hanzo[0m.
+         Starting [0;1;39mPermit User Sessions[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mPermit User Sessions[0m.
+[[0;32m  OK  [0m] Started [0;1;39mgreetd.service[0m.
+[[0;32m  OK  [0m] Started [0;1;39mSerial Getty on ttyAMA0[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLogin Prompts[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mMulti-User System[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mGraphical Interface[0m.
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+
+[1;32m<<< Welcome to NixOS 25.05.20260102.ac62194 (aarch64) - ttyAMA0 >>>[0m
+
+Run 'nixos-help' for the NixOS manual.
+
+hanzo-os login: root (automatic login)
+
+[?2004h
+[1;31m[]0;root@hanzo-os: ~root@hanzo-os:~]#[0m cat <<'EOF' > /tmp/hanzo-guest-verify.py
+[?2004l[?2004h> import json, os, subprocess, time, urllib.error, urllib.request
+[?2004l[?2004h> 
+[?2004l[?2004h> def run(cmd, timeout=15):
+[?2004l[?2004h>     try:
+[?2004l[?2004h>         p = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+[?2004l[?2004h>         return p.returncode, p.stdout.strip(), p.stderr.strip()
+[?2004l[?2004h>     except subprocess.TimeoutExpired:
+[?2004l[?2004h>         return 124, "", f"timeout after {timeout}s"
+[?2004l[?2004h> 
+[?2004l[?2004h> # Wait up to 25s for Hyprland + quickshell + hanzod + hanzo-appd
+[?2004l[?2004h> hypr_ok = False
+[?2004l[?2004h> qs_ok = False
+[?2004l[?2004h> for _ in range(25):
+[?2004l[?2004h>     rc1, out1, _ = run("pgrep -x Hyprland || pgrep -f '[H]yprland'")
+[?2004l[?2004h>     rc2, out2, _ = run("pgrep -f '[q]uickshell'")
+[?2004l[?2004h>     if rc1 == 0 and rc2 == 0:
+[?2004l[?2004h>         hypr_ok = True
+[?2004l[?2004h>         qs_ok = True
+[?2004l[?2004h>         break
+[?2004l[?2004h>     time.sleep(1)
+[?2004l[?2004h> 
+[?2004l[?2004h> opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+[?2004l[?2004h> 
+[?2004l[?2004h> def http_get(url):
+[?2004l[?2004h>     with opener.open(url, timeout=5) as r:
+[?2004l[?2004h>         return r.status, r.read().decode("utf-8", errors="replace")
+[?2004l[?2004h> 
+[?2004l[?2004h> def http_post(url, body):
+[?2004l[?2004h>     req = urllib.request.Request(
+[?2004l[?2004h>         url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}, method="POST"
+[?2004l[?2004h>     )
+[?2004l[?2004h>     try:
+[?2004l[?2004h>         with opener.open(req, timeout=10) as r:
+[?2004l[?2004h>             return r.status, r.read().decode("utf-8", errors="replace")
+[?2004l[?2004h>     except urllib.error.HTTPError as e:
+[?2004l[?2004h>         return e.code, e.read().decode("utf-8", errors="replace")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Wait for hanzod (:3690) and hanzo-appd (:3695) to be reachable
+[?2004l[?2004h> for _ in range(20):
+[?2004l[?2004h>     try:
+[?2004l[?2004h>         r1, _ = http_get("http://127.0.0.1:3690/healthz")
+[?2004l[?2004h>         r2, _ = http_get("http://127.0.0.1:3695/healthz")
+[?2004l[?2004h>         if r1 == 200 and r2 == 200:
+[?2004l[?2004h>             break
+[?2004l[?2004h>     except Exception:
+[?2004l[?2004h>         time.sleep(0.5)
+[?2004l[?2004h> 
+[?2004l[?2004h> _, uname, _ = run("uname -a")
+[?2004l[?2004h> _, hanzod_state, _ = run("systemctl is-active hanzod.service")
+[?2004l[?2004h> _, appd_state, _ = run("systemctl is-active hanzo-appd.service")
+[?2004l[?2004h> _, hanzod_ver, _ = run("hanzod --version || true")
+[?2004l[?2004h> try:
+[?2004l[?2004h>     hanzod_rc, hanzod_health = http_get("http://127.0.0.1:3690/healthz")
+[?2004l[?2004h>     ai_rc, ai_raw = http_get("http://127.0.0.1:3695/v1/ai/status")
+[?2004l[?2004h> except Exception as exc:
+[?2004l[?2004h>     _, j_out, _ = run("journalctl -u hanzod.service -u hanzo-appd.service -n 40 --no-pager")
+[?2004l[?2004h>     print("DIAG_JOURNAL:\n" + j_out)
+[?2004l[?2004h>     raise
+[?2004l[?2004h> ai_status = json.loads(ai_raw)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Negative test: no inference engine running -> must fail closed with 503
+[?2004l[?2004h> chat_no_engine_rc, chat_no_engine_raw = http_post(
+[?2004l[?2004h>     "http://127.0.0.1:3695/v1/chat/completions",
+[?2004l[?2004h>     {"model": "nonexistent-local-model", "messages": [{"role": "user", "content": "ping"}]},
+[?2004l[?2004h> )
+[?2004l[?2004h> 
+[?2004l[?2004h> # Local bundle install + serve test
+[?2004l[?2004h> inst_rc, inst_raw = http_post("http://127.0.0.1:3695/v1/apps/install", {"app": "chat"})
+[?2004l[?2004h> ent_chat_rc, ent_chat_raw = http_get("http://127.0.0.1:3695/v1/entitlements/check?app=chat")
+[?2004l[?2004h> ent_agents_rc, ent_agents_raw = http_get("http://127.0.0.1:3695/v1/entitlements/check?app=agents")
+[?2004l[?2004h> app_html_rc, app_html = http_get("http://127.0.0.1:3695/apps/chat/")
+[?2004l[?2004h> 
+[?2004l[?2004h> open_chat_rc, open_chat_out, _ = run("hanzo-desktop-open chat --print-url")
+[?2004l[?2004h> open_agents_rc, _, open_agents_err = run("hanzo-desktop-open agents --print-url")
+[?2004l[?2004h> _, desktop_count_s, _ = run("ls /run/current-system/sw/share/applications/hanzo-app-*.desktop | wc -l")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Capture real Wayland screenshot from user hanzo's Hyprland session
+[?2004l[?2004h> _, hanzo_uid, _ = run("id -u hanzo")
+[?2004l[?2004h> _, wayland_sock, _ = run(f"ls /run/user/{hanzo_uid}/wayland-[0-9] 2>/dev/null | head -n1 | xargs -r basename")
+[?2004l[?2004h> wayland_disp = wayland_sock or "wayland-1"
+[?2004l[?2004h> _, hypr_sig, _ = run(f"ls /run/user/{hanzo_uid}/hypr 2>/dev/null | head -n1")
+[?2004l[?2004h> time.sleep(2)
+[?2004l[?2004h> shot_rc, shot_out, shot_err = run(
+[?2004l[?2004h>     f"runuser -u hanzo -- env XDG_RUNTIME_DIR=/run/user/{hanzo_uid} WAYLAND_DISPLAY={wayland_disp} HYPRLAND_INSTANCE_SIGNATURE={hypr_sig} sh -c 'hyprctl dispatch exec \"grim /tmp/hanzo-desktop.png\" && sleep 2 && test -s /tmp/hanzo-desktop.png'",
+[?2004l[?2004h>     timeout=15,
+[?2004l[?2004h> )
+[?2004l[?2004h> shot_b64 = ""
+[?2004l[?2004h> if shot_rc == 0 and os.path.isfile("/tmp/hanzo-desktop.png"):
+[?2004l[?2004h>     import base64
+[?2004l[?2004h>     shot_b64 = base64.b64encode(open("/tmp/hanzo-desktop.png", "rb").read()).decode("ascii")
+[?2004l[?2004h> 
+[?2004l[?2004h> _, ps_after, _ = run("ps -ef | grep -E 'Hypr|quick' | grep -v grep || true")
+[?2004l[?2004h> _, qs_log, _ = run("cat /tmp/quickshell.log 2>&1 || true")
+[?2004l[?2004h> _, mons, _ = run(f"runuser -u hanzo -- env XDG_RUNTIME_DIR=/run/user/{hanzo_uid} WAYLAND_DISPLAY={wayland_disp} HYPRLAND_INSTANCE_SIGNATURE={hypr_sig} hyprctl monitors 2>&1 || true")
+[?2004l[?2004h> diag_info = {"shot_rc": shot_rc, "shot_err": shot_err, "wayland_disp": wayland_disp, "hypr_sig": hypr_sig, "ps_after": ps_after, "monitors": mons, "qs_log": qs_log}
+[?2004l[?2004h> if not (hypr_ok and qs_ok and shot_rc == 0):
+[?2004l[?2004h>     _, diag_info["greetd_journal"], _ = run("journalctl -u greetd.service -n 30 --no-pager")
+[?2004l[?2004h>     _, diag_info["session_log"], _ = run("cat /tmp/hanzo-session.log 2>&1 || true")
+[?2004l[?2004h>     _, diag_info["quickshell_log"], _ = run("cat /tmp/quickshell.log 2>&1 || true")
+[?2004l[?2004h>     _, diag_info["drm_devs"], _ = run("ls -la /dev/dri /run/user/1000 2>&1 || true")
+[?2004l[?2004h>     _, diag_info["hypr_logs"], _ = run("sed -n '45,100p' $(ls /home/hanzo/.cache/hyprland/hyprlandCrashReport*.txt 2>/dev/null | head -n1) 2>&1 || true")
+[?2004l[?2004h>     _, diag_info["ps_desktop"], _ = run("ps -ef | grep -E 'Hypr|quick|greet|hanzo-session' | grep -v grep || true")
+[?2004l[?2004h>     _, diag_info["qs_cfg"], _ = run("ls -la /home/hanzo/.config/hypr /home/hanzo/.config/quickshell/hanzo 2>&1 || true")
+[?2004l[?2004h>     _, diag_info["hyprctl_monitors"], _ = run(
+[?2004l[?2004h>         f"runuser -u hanzo -- env XDG_RUNTIME_DIR=/run/user/{hanzo_uid} WAYLAND_DISPLAY={wayland_disp} HYPRLAND_INSTANCE_SIGNATURE=$(ls /run/user/{hanzo_uid}/hypr 2>/dev/null | head -n1) hyprctl monitors 2>&1 || true",
+[?2004l[?2004h>         timeout=10,
+[?2004l[?2004h>     )
+[?2004l[?2004h> 
+[?2004l[?2004h> result = {
+[?2004l[?2004h>     "uname": uname,
+[?2004l[?2004h>     "hyprland_running": hypr_ok,
+[?2004l[?2004h>     "quickshell_running": qs_ok,
+[?2004l[?2004h>     "diag_info": diag_info,
+[?2004l[?2004h>     "hanzod_service": hanzod_state,
+[?2004l[?2004h>     "hanzod_version": hanzod_ver,
+[?2004l[?2004h>     "hanzo_appd_service": appd_state,
+[?2004l[?2004h>     "hanzod_health_rc": hanzod_rc,
+[?2004l[?2004h>     "ai_status": ai_status,
+[?2004l[?2004h>     "no_engine_chat_rc": chat_no_engine_rc,
+[?2004l[?2004h>     "no_engine_chat_body": json.loads(chat_no_engine_raw),
+[?2004l[?2004h>     "bundle_install_rc": inst_rc,
+[?2004l[?2004h>     "entitlement_chat": json.loads(ent_chat_raw),
+[?2004l[?2004h>     "entitlement_agents": json.loads(ent_agents_raw),
+[?2004l[?2004h>     "local_chat_app_rc": app_html_rc,
+[?2004l[?2004h>     "local_chat_app_title": ("HANZO CHAT" in app_html),
+[?2004l[?2004h>     "open_chat_rc": open_chat_rc,
+[?2004l[?2004h>     "open_chat_url": open_chat_out,
+[?2004l[?2004h>     "open_agents_rc": open_agents_rc,
+[?2004l[?2004h>     "desktop_count": int(desktop_count_s),
+[?2004l[?2004h>     "screenshot_ok": bool(shot_b64),
+[?2004l[?2004h>     "screenshot_b64_len": len(shot_b64),
+[?2004l[?2004h> }
+[?2004l[?2004h> print("=== HANZO_VM_JSON_START ===")
+[?2004l[?2004h> print(json.dumps(result))
+[?2004l[?2004h> print("=== HANZO_VM_JSON_END ===")
+[?2004l[?2004h> if shot_b64:
+[?2004l[?2004h>     print("=== HANZO_SCREENSHOT_START ===")
+[?2004l[?2004h>     print(shot_b64)
+[?2004l[?2004h>     print("=== HANZO_SCREENSHOT_END ===")
+[?2004l[?2004h> EOF
+[?2004l[?2004h
+[1;31m[]0;root@hanzo-os: ~root@hanzo-os:~]#[0m python3 /tmp/hanzo-guest-verify.py
+[?2004l=== HANZO_VM_JSON_START ===
+{"uname": "Linux hanzo-os 6.12.63 #1-NixOS SMP Thu Dec 18 12:55:23 UTC 2025 aarch64 GNU/Linux", "hyprland_running": true, "quickshell_running": true, "diag_info": {"shot_rc": 4, "shot_err": "", "wayland_disp": "wayland-1", "hypr_sig": "9958d297641b5c84dcff93f9039d80a5ad37ab00_1796867577_1577191495", "ps_after": "", "monitors": "Couldn't connect to /run/user/1000/hypr/9958d297641b5c84dcff93f9039d80a5ad37ab00_1796867577_1577191495/.socket.sock. (4)", "qs_log": "\u001b[32m  INFO\u001b[0m: Launching config: \"/home/hanzo/.config/quickshell/hanzo/shell.qml\"\n\u001b[32m  INFO\u001b[0m: Shell ID: \"6ac8900943b51b93562ea464c1ff6fbb\" Path ID \"6ac8900943b51b93562ea464c1ff6fbb\"\n\u001b[33m  WARN\u001b[97m qt.qpa.wayland\u001b[0m: \"wl-shell\" is a deprecated shell extension, prefer using \"xdg-shell\" if supported by the compositor by setting the environment variable QT_WAYLAND_SHELL_INTEGRATION\n\u001b[33m  WARN\u001b[97m qt.qpa.wayland\u001b[0m: Loading shell integration failed.\n\u001b[33m  WARN\u001b[97m qt.qpa.wayland\u001b[0m: Attempted to load the following shells QList(\"xdg-shell\", \"wl-shell\", \"ivi-shell\", \"qt-shell\")", "greetd_journal": "Dec 10 01:52:56 hanzo-os systemd[1]: Started greetd.service.\nDec 10 01:52:57 hanzo-os greetd[1137]: pam_unix(greetd:session): session opened for user hanzo(uid=1000) by (uid=0)\nDec 10 01:53:00 hanzo-os greetd[1135]: error: check_children: greeter exited without creating a session\nDec 10 01:53:00 hanzo-os systemd[1]: greetd.service: Deactivated successfully.\nDec 10 01:53:00 hanzo-os systemd[1]: greetd.service: Scheduled restart job, restart counter is at 1.\nDec 10 01:53:00 hanzo-os systemd[1]: Started greetd.service.\nDec 10 01:53:00 hanzo-os greetd[1319]: pam_unix(greetd:session): session opened for user hanzo(uid=1000) by (uid=0)\nDec 10 01:53:03 hanzo-os greetd[1318]: error: check_children: greeter exited without creating a session\nDec 10 01:53:03 hanzo-os systemd[1]: greetd.service: Deactivated successfully.\nDec 10 01:53:03 hanzo-os systemd[1]: greetd.service: Scheduled restart job, restart counter is at 2.\nDec 10 01:53:03 hanzo-os systemd[1]: Started greetd.service.\nDec 10 01:53:03 hanzo-os greetd[1388]: pam_unix(greetd:session): session opened for user hanzo(uid=1000) by (uid=0)", "session_log": "Hyprland has crashed :( Consult the crash report at /home/hanzo/.cache/hyprland/hyprlandCrashReport1321.txt for more information.", "quickshell_log": "\u001b[32m  INFO\u001b[0m: Launching config: \"/home/hanzo/.config/quickshell/hanzo/shell.qml\"\n\u001b[32m  INFO\u001b[0m: Shell ID: \"6ac8900943b51b93562ea464c1ff6fbb\" Path ID \"6ac8900943b51b93562ea464c1ff6fbb\"\n\u001b[33m  WARN\u001b[97m qt.qpa.wayland\u001b[0m: \"wl-shell\" is a deprecated shell extension, prefer using \"xdg-shell\" if supported by the compositor by setting the environment variable QT_WAYLAND_SHELL_INTEGRATION\n\u001b[33m  WARN\u001b[97m qt.qpa.wayland\u001b[0m: Loading shell integration failed.\n\u001b[33m  WARN\u001b[97m qt.qpa.wayland\u001b[0m: Attempted to load the following shells QList(\"xdg-shell\", \"wl-shell\", \"ivi-shell\", \"qt-shell\")", "drm_devs": "/dev/dri:\ntotal 0\ndrwxr-xr-x   3 root root        100 Dec 10 01:52 .\ndrwxr-xr-x  18 root root       3960 Dec 10 01:52 ..\ndrwxr-xr-x   2 root root         80 Dec 10 01:52 by-path\ncrw-rw----+  1 root video  226,   0 Dec 10 01:53 card0\ncrw-rw-rw-   1 root render 226, 128 Dec 10 01:52 renderD128\n\n/run/user/1000:\nls: cannot access '/run/user/1000/doc': Permission denied\ntotal 0\ndrwx------ 10 hanzo users 300 Dec 10 01:53 .\ndrwxr-xr-x  4 root  root   80 Dec 10 01:52 ..\nsrw-rw-rw-  1 hanzo users   0 Dec 10 01:52 bus\ndrwx------  3 hanzo users  60 Dec 10 01:52 dbus-1\ndrwx------  2 hanzo users  60 Dec 10 01:53 dconf\nd?????????  ? ?     ?       ?            ? doc\ndrwx------  4 hanzo users  80 Dec 10 01:53 hypr\nsrw-rw-rw-  1 hanzo users   0 Dec 10 01:52 pipewire-0\nsrw-rw-rw-  1 hanzo users   0 Dec 10 01:52 pipewire-0-manager\ndrwxr-xr-x  2 hanzo users  60 Dec 10 01:52 pulse\ndrwxr-xr-x  6 hanzo users 120 Dec 10 01:52 quickshell\ndrwxr-xr-x  2 hanzo users  60 Dec 10 01:52 speech-dispatcher\ndrwxr-xr-x  5 hanzo users 140 Dec 10 01:52 systemd\nsrwxr-xr-x  1 hanzo users   0 Dec 10 01:53 wayland-1\n-rw-r-----  1 hanzo users   0 Dec 10 01:52 wayland-1.lock", "hypr_logs": "VERSION_ID=\"25.05\"\nBacktrace:\n\t# | /run/current-system/sw/bin/Hyprland(_Z12getBacktracev+0x60) [0x8088a0]\n\t\tgetBacktrace()\n\t\t??:?\n\t#1 | /run/current-system/sw/bin/Hyprland(_ZN14NCrashReporter18createAndSaveCrashEi+0x704) [0x70ed8c]\n\t\tNCrashReporter::createAndSaveCrash(int)\n\t\t??:?\n\t#2 | /run/current-system/sw/bin/Hyprland() [0x6641bc]\n\t\thandleUnrecoverableSignal(int)\n\t\t??:?\n\t#3 | linux-vdso.so.1(__kernel_rt_sigreturn+0) [0xffffa058c968]\n\t\t??\n\t\t??:0\n\t#4 | [0xffffa014bd80]\n\t\t??\n\t\t??:0\n\n\nLog tail:\n[WARN] No rule found for Virtual-1, trying to use the first.\n[LOG] Applying monitor rule for Virtual-1\n[LOG] [AQ] GBM: Allocated a new buffer with size [Vector2D: x: 1280, y: 800] and format XR24 with modifier 0 aka LINEAR\n[LOG] [AQ] GBM: Allocated a new buffer with size [Vector2D: x: 1280, y: 800] and format XR24 with modifier 0 aka LINEAR\n[LOG] [AQ] Swapchain: Reconfigured a swapchain to [Vector2D: x: 1280, y: 800] XR24 of length 2\n[LOG] CMonitorState::ensureBufferPresent: no buffer or mismatched format, attaching one from the swapchain for modeset being possible\n[LOG] [AQ] legacy drm: Modesetting CRTC 36\n[LOG] [AQ] legacy drm: Modesetting CRTC, mode: clock 83500 hdisplay 1280 vdisplay 800 vrefresh 60\n[LOG] Monitor Virtual-1: requested 1280x800@60.00Hz, using available mode 1280x800@60.00Hz\n[LOG] [AQ] legacy drm: Modesetting CRTC 36\n[LOG] [AQ] legacy drm: Modesetting CRTC, mode: clock 83500 hdisplay 1280 vdisplay 800 vrefresh 60\n[LOG] output Virtual-1 succeeded basic test on format DRM_FORMAT_XRGB8888\n[LOG] [AQ] drm: Modesetting Virtual-1 with 1280x800@60.00Hz\n[LOG] [AQ] legacy drm: Modesetting CRTC 36\n[LOG] [AQ] legacy drm: Modesetting CRTC, mode: clock 83500 hdisplay 1280 vdisplay 800 vrefresh 60\n[LOG] Monitor Virtual-1 -> destroyed all render data\n[LOG] arrangeMonitors: 1 to arrange\n[LOG] arrangeMonitors: Virtual-1 explicit [0, 0]\n[LOG] arrangeMonitors: Virtual-1 xwayland [0, 0]\n[LOG] [CXDGOutputProtocol] updating all xdg_output heads\n[LOG] Monitor Virtual-1 data dump: res 1280x800@60.00Hz, scale 1.00, transform 0, pos 0x0, 10b 0\n[LOG] [CXDGOutputProtocol] updating all xdg_output heads\n[LOG] Added new monitor with name Virtual-1 at [0, 0] with size [1280, 800], pointer 407bc1c0\n[LOG] New monitor: WORKSPACEID 1, exists: 0\n[LOG] [hookSystem] New hook event registered: createWorkspace\n[LOG] checking if we have seen this monitor before: Virtual-1\n[LOG] Monitor Virtual-1 was not on any workspace\n[LOG] [IWaylandProtocol] Registered global [WLOutput (Virtual-1)]\n[LOG] arrangeMonitors: 1 to arrange\n[LOG] arrangeMonitors: Virtual-1 explicit [0, 0]\n[LOG] arrangeMonitors: Virtual-1 xwayland [0, 0]\n[LOG] [CXDGOutputProtocol] updating all xdg_output heads\n[WARN] XCursor couldn't find shape left_ptr , using default cursor instead\n[LOG] Executing systemctl --user import-environment DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP QT_QPA_PLATFORMTHEME PATH XDG_DATA_DIRS && hash dbus-update-activation-environment 2>/dev/null && dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE QT_QPA_PLATFORMTHEME PATH XDG_DATA_DIRS\n[LOG] Process Created with pid 1188\n[LOG] Executing dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE", "ps_desktop": "root        1385       1  1 01:53 ?        00:00:00 /nix/store/prcx1c0nqzwg4qb5bi9mq7w1ryyaw296-greetd-0.10.3/bin/greetd --config /nix/store/slggbxd26rzzqp573wivdj6gyxf65jc6-greetd.toml\nroot        1388    1385  0 01:53 tty1     00:00:00 /nix/store/prcx1c0nqzwg4qb5bi9mq7w1ryyaw296-greetd-0.10.3/bin/greetd --session-worker 11\nhanzo       1391    1388  3 01:53 tty1     00:00:00 /run/current-system/sw/bin/Hyprland --config /etc/hanzo/hyprland-vm.conf", "qs_cfg": "/home/hanzo/.config/hypr:\ntotal 24\ndrwxr-xr-x  2 hanzo users 4096 Dec 10 01:52 .\ndrwxr-xr-x 11 hanzo users 4096 Dec 10 01:52 ..\nlrwxrwxrwx  1 hanzo users   90 Dec 10 01:52 autostart.conf -> /nix/store/2fcw5v6z6ghdl8002k8bkp4spcf08l81-home-manager-files/.config/hypr/autostart.conf\nlrwxrwxrwx  1 hanzo users   89 Dec 10 01:52 bindings.conf -> /nix/store/2fcw5v6z6ghdl8002k8bkp4spcf08l81-home-manager-files/.config/hypr/bindings.conf\nlrwxrwxrwx  1 hanzo users   89 Dec 10 01:52 hyprland.conf -> /nix/store/2fcw5v6z6ghdl8002k8bkp4spcf08l81-home-manager-files/.config/hypr/hyprland.conf\nlrwxrwxrwx  1 hanzo users   86 Dec 10 01:52 theme.conf -> /nix/store/2fcw5v6z6ghdl8002k8bkp4spcf08l81-home-manager-files/.config/hypr/theme.conf\n\n/home/hanzo/.config/quickshell/hanzo:\ntotal 28\ndrwxr-xr-x 2 hanzo users 4096 Dec 10 01:52 .\ndrwxr-xr-x 3 hanzo users 4096 Dec 10 01:52 ..\nlrwxrwxrwx 1 hanzo users  104 Dec 10 01:52 AgentOverlay.qml -> /nix/store/2fcw5v6z6ghdl8002k8bkp4spcf08l81-home-manager-files/.config/quickshell/hanzo/AgentOverlay.qml\nlrwxrwxrwx 1 hanzo users   95 Dec 10 01:52 Bar.qml -> /nix/store/2fcw5v6z6ghdl8002k8bkp4spcf08l81-home-manager-files/.config/quickshell/hanzo/Bar.qml\nlrwxrwxrwx 1 hanzo users  100 Dec 10 01:52 Launcher.qml -> /nix/store/2fcw5v6z6ghdl8002k8bkp4spcf08l81-home-manager-files/.config/quickshell/hanzo/Launcher.qml\nlrwxrwxrwx 1 hanzo users   97 Dec 10 01:52 shell.qml -> /nix/store/2fcw5v6z6ghdl8002k8bkp4spcf08l81-home-manager-files/.config/quickshell/hanzo/shell.qml\nlrwxrwxrwx 1 hanzo users   97 Dec 10 01:52 Theme.qml -> /nix/store/2fcw5v6z6ghdl8002k8bkp4spcf08l81-home-manager-files/.config/quickshell/hanzo/Theme.qml", "hyprctl_monitors": "Couldn't connect to /run/user/1000/hypr/9958d297641b5c84dcff93f9039d80a5ad37ab00_1796867577_1577191495/.socket.sock. (4)"}, "hanzod_service": "active", "hanzod_version": "hanzod 0.6.1 (dev=hanzo-gen harness=hanzo-gen/0.2.0 chain=steward engine=managed)", "hanzo_appd_service": "active", "hanzod_health_rc": 200, "ai_status": {"status": "ok", "healthy": true, "service": "hanzod+hanzo-appd", "mode": "no-engine", "hanzod_online": true, "inference_configured": true, "inference_ready": false, "active_model": null, "models": [], "private_mode": true, "cloud_fallback": false, "active_agents": 0, "agents": [], "entitlement_tier": "free", "catalog_count": 99}, "no_engine_chat_rc": 503, "no_engine_chat_body": {"error": {"code": "local_inference_unavailable", "message": "No local inference engine is running. Start llama-server or configure HANZO_ENGINE_URL."}}, "bundle_install_rc": 200, "entitlement_chat": {"app": "chat", "tier": "free", "allowed": true, "local_installed": true, "bundle_sha256": "aa48c16c0d8bce9752f7ed3c875a31c066993feb46e161920c692336f13c406f", "private_mode": true, "entitlement_owner": "iam+entitlement-service+hanzod+cloud-ingress", "reason": "free_tier"}, "entitlement_agents": {"app": "agents", "tier": "founders", "allowed": false, "local_installed": false, "bundle_sha256": null, "private_mode": true, "entitlement_owner": "iam+entitlement-service+hanzod+cloud-ingress", "reason": "requires_iam_entitlement"}, "local_chat_app_rc": 200, "local_chat_app_title": true, "open_chat_rc": 0, "open_chat_url": "http://127.0.0.1:3695/apps/chat/", "open_agents_rc": 3, "desktop_count": 99, "screenshot_ok": false, "screenshot_b64_len": 0}
+=== HANZO_VM_JSON_END ===
+[?2004h
+[1;31m[]0;root@hanzo-os: ~root@hanzo-os:~]#[0m echo "GUEST_VERIFY_EXIT=$?"
+[?2004lGUEST_VERIFY_EXIT=0
+[?2004h
+[1;31m[]0;root@hanzo-os: ~root@hanzo-os:~]#[0m poweroff
+[?2004l[?2004h
+[1;31m[]0;root@hanzo-os: ~root@hanzo-os:~]#[0m [?2004l[?2004h[?2004l
+         Stopping [0;1;39mSession 3 of User root[0m...
+         Stopping [0;1;39mSession 6 of User hanzo[0m...
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/modprobe[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/systemd-coredump[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mGraphical Interface[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mMulti-User System[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLogin Prompts[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mContainers[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mHost and Network Name Lookups[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDiscard unused filesystem blocks once a week[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mlogrotate.timer[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDaily Cleanup of Temporary Directories[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mLoad/Save RF Kill Switch Status /dev/rfkill Watch[0m.
+         Mounting [0;1;39m/run/initramfs[0m...
+         Stopping [0;1;39mNetwork Manager Script Dispatcher Service[0m...
+         Stopping [0;1;39mKernel Auditing[0m...
+         Stopping [0;1;39mgreetd.service[0m...
+         Stopping [0;1;39mHanzo Local App Bundle & AI Gateway (hanzo-appd)[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mLogrotate configuration check[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mmount-pstore.service[0m.
+         Stopping [0;1;39mNix Daemon[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mReset console on configuration changes[0m.
+         Starting [0;1;39mSave Hardware Clock[0m...
+         Stopping [0;1;39mSerial Getty on ttyAMA0[0m...
+         Stopping [0;1;39mSSH Daemon[0m...
+         Stopping [0;1;39mHostname Service[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mSave Transient machine-id to Disk[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mFirst Boot Complete[0m.
+         Stopping [0;1;39mLoad/Save OS Random Seed[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mNetwork Manager Script Dispatcher Service[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mNix Daemon[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mHostname Service[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mHanzo Local App Bundle & AI Gateway (hanzo-appd)[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSSH Daemon[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSerial Getty on ttyAMA0[0m.
+[!p]104[?7h[6n[32766;32766H[6n[[0;32m  OK  [0m] Stopped [0;1;39mgreetd.service[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39m/run/initramfs[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mKernel Auditing[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mSave Hardware Clock[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mLoad/Save OS Random Seed[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSession 6 of User hanzo[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSession 3 of User root[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/serial-getty[0m.
+         Starting [0;1;39mGenerate shutdown ramfs[0m...
+         Stopping [0;1;39mHanzo Local Intelligence & App Runtime (native hanzod)[0m...
+         Stopping [0;1;39mPermit User Sessions[0m...
+         Stopping [0;1;39mUser Manager for UID 0[0m...
+         Stopping [0;1;39mUser Manager for UID 1000[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mHanzo Local Intelligence & App Runtime (native hanzod)[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/user/1000/doc[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mPermit User Sessions[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mNetwork[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mRemote File Systems[0m.
+         Stopping [0;1;39mNetwork Manager[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mNetworking Setup[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Manager for UID 0[0m.
+         Stopping [0;1;39mUser Runtime Directory /run/user/0[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Manager for UID 1000[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/user/0[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Runtime Directory /run/user/0[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /user/0[0m.
+         Stopping [0;1;39mUserspace Out-Of-Memory (OOM) Killer[0m...
+         Stopping [0;1;39mUser Runtime Directory /run/user/1000[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mUserspace Out-Of-Memory (OOM) Killer[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/user/1000[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Runtime Directory /run/user/1000[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /user/1000[0m.
+         Stopping [0;1;39mUser Login Management[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mNetwork Manager[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPreparation for Network[0m.
+         Stopping [0;1;39mD-Bus System Message Bus[0m...
+         Stopping [0;1;39mFirewall[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mresolvconf update[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mGenerate shutdown ramfs[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Login Management[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mUser and Group Name Lookups[0m.
+         Stopping [0;1;39mName Service Cache Daemon (nsncd)[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mName Service Cache Daemon (nsncd)[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mBasic System[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPath Units[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSlice Units[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mUser and Session Slice[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSocket Units[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mNix Daemon Socket[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mOpenSSH Server Socket (systemd-ssh-generator, AF_UNIX Local)[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mOpenSSH Server Socket (systemd-ssh-generator, AF_VSOCK)[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mHostname Service Socket[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLocal Encrypted Volumes[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mUserspace Out-Of-Memory (OOM) Killer Socket[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mApply Kernel Variables[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mProcess Core Dump Socket[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUpdate is Completed[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mRebuild Journal Catalog[0m.
+         Stopping [0;1;39mRecord System Boot/Shutdown in UTMP[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mRecord System Boot/Shutdown in UTMP[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate System Files and Directories[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLocal File Systems[0m.
+         Unmounting [0;1;39m/nix/.ro-store[0m...
+         Unmounting [0;1;39m/nix/.rw-store[0m...
+         Unmounting [0;1;39m/run/keys[0m...
+         Unmounting [0;1;39m/run/wrappers[0m...
+         Unmounting [0;1;39m/tmp/shared[0m...
+         Unmounting [0;1;39m/tmp/xchg[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mFirewall[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mLoad Kernel Modules[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/keys[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/nix/.rw-store[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/nix/.ro-store[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/wrappers[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSwaps[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/tmp/xchg[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/tmp/shared[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPreparation for Local File Systems[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mUnmount All Filesystems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mRemount Root and Kernel File Systems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Shutdown[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLate Shutdown Services[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mSystem Power Off[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Power Off[0m.
+[6n[32766;32766H[6n[!p]104[?7h[   20.683517] reboot: Power down

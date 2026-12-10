@@ -4,6 +4,7 @@
 
 let
   registry = import ../registry { inherit pkgs; };
+  bundles = import ../bundles { inherit pkgs; };
   runtime = import ../../runtime/hanzod {
     inherit pkgs;
     appsRegistryJson = registry.appsRegistryJson;
@@ -24,7 +25,9 @@ EOF
     chmod +x "$out/bin/hanzo-theme"
   '';
 
-  hanzoSessionPkg = pkgs.runCommand "hanzo-session" { } ''
+  hanzoSessionPkg = pkgs.runCommand "hanzo-session" {
+    passthru.providedSessions = [ "hanzo-desktop" ];
+  } ''
     mkdir -p "$out/bin" "$out/share/wayland-sessions"
     cp ${../../desktop/session/hanzo-session} "$out/bin/hanzo-session"
     chmod +x "$out/bin/hanzo-session"
@@ -48,10 +51,15 @@ EOF
           echo "=== Hanzo OS Status ==="
           echo "Host:   $(hostname) ($(uname -m))"
           echo "Theme:  $(hanzo-theme current 2>/dev/null || echo obsidian)"
-          if resp="$(curl -fsS --max-time 2 http://127.0.0.1:3690/v1/ai/status 2>/dev/null)"; then
-            echo "hanzod: online ($(printf '%s' "$resp" | jq -r '.active_model // "ready"'))"
+          if curl -fsS --max-time 2 http://127.0.0.1:3690/healthz >/dev/null 2>&1; then
+            echo "hanzod: online (http://127.0.0.1:3690)"
           else
             echo "hanzod: offline (http://127.0.0.1:3690)"
+          fi
+          if resp="$(curl -fsS --max-time 2 http://127.0.0.1:3695/v1/ai/status 2>/dev/null)"; then
+            echo "hanzo-appd: online (mode=$(printf '%s' "$resp" | jq -r '.mode // "unknown"'), model=$(printf '%s' "$resp" | jq -r '.active_model // "none"'))"
+          else
+            echo "hanzo-appd: offline (http://127.0.0.1:3695)"
           fi
           ;;
         theme)
@@ -70,9 +78,9 @@ EOF
 Usage: hanzo-os <command>
 
 Commands:
-  status                    Show Hanzo OS host, active theme, and hanzod health
+  status                    Show Hanzo OS host, active theme, hanzod, and hanzo-appd health
   theme <set|cycle|list>    Manage desktop monochrome theme
-  open <app-id>             Open a Hanzo app via IAM/entitlement-aware launcher
+  open <app-id>             Open a Hanzo app via IAM/entitlement-aware local-first launcher
   apps                      List all apps in the canonical 99-app registry
 EOF
           ;;
@@ -88,10 +96,13 @@ in
   hanzo-os = hanzoOsCli;
   hanzo-desktop-open = registry.hanzoDesktopOpen;
   hanzo-app-launchers = registry.hanzoAppLaunchers;
+  hanzo-app-bundles = bundles.hanzoAppBundles;
   hanzo-apps-registry = registry.appsRegistryJson;
   hanzo-theme = hanzoThemePkg;
   hanzo-session = hanzoSessionPkg;
   hanzod = runtime.hanzod;
+  hanzo-appd = runtime.hanzoAppd;
+  hanzod-standby-bridge = runtime.hanzodStandbyBridge;
   hanzo-ubuntu-compat = compat.hanzoUbuntuCompat;
   default = hanzoOsCli;
 }

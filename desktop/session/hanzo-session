@@ -4,8 +4,8 @@
 # License: MIT OR Apache-2.0
 set -euo pipefail
 
-# Ensure Nix + Home Manager user profile binaries are on PATH
-export PATH="$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/nix/var/nix/profiles/default/bin:$HOME/.local/bin:$PATH"
+# Ensure NixOS system + Nix + Home Manager user profile binaries are on PATH
+export PATH="/run/current-system/sw/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/${USER:-$(id -un)}/bin:/nix/var/nix/profiles/default/bin:$HOME/.local/bin:$PATH"
 
 export XDG_SESSION_TYPE="wayland"
 export XDG_CURRENT_DESKTOP="Hyprland"
@@ -20,6 +20,15 @@ if [[ -e /dev/nvidia0 ]] || [[ -d /proc/driver/nvidia ]]; then
   export GBM_BACKEND="${GBM_BACKEND:-nvidia-drm}"
   export __GLX_VENDOR_LIBRARY_NAME="${__GLX_VENDOR_LIBRARY_NAME:-nvidia}"
   export WLR_NO_HARDWARE_CURSORS="${WLR_NO_HARDWARE_CURSORS:-1}"
+elif grep -qs "0x1af4" /sys/class/drm/card*/device/vendor 2>/dev/null; then
+  # QEMU virtio-gpu without virgl: use kms_swrast (llvmpipe) + disable modifiers/atomic
+  export MESA_LOADER_DRIVER_OVERRIDE="${MESA_LOADER_DRIVER_OVERRIDE:-kms_swrast}"
+  export GALLIUM_DRIVER="${GALLIUM_DRIVER:-llvmpipe}"
+  export AQ_NO_MODIFIERS="${AQ_NO_MODIFIERS:-1}"
+  export AQ_NO_ATOMIC="${AQ_NO_ATOMIC:-1}"
+  export AQ_MGPU_NO_EXPLICIT="${AQ_MGPU_NO_EXPLICIT:-1}"
+  export LP_NUM_THREADS="${LP_NUM_THREADS:-1}"
+  export WLR_NO_HARDWARE_CURSORS="${WLR_NO_HARDWARE_CURSORS:-1}"
 fi
 
 # Start single local intelligence + app runtime via systemd user unit if available
@@ -28,11 +37,16 @@ if command -v systemctl >/dev/null 2>&1; then
   systemctl --user start hanzo-desktop.target 2>/dev/null || systemctl --user start hanzod.service 2>/dev/null || true
 fi
 
+HYPR_ARGS=()
+if [[ -n "${HANZO_HYPRLAND_CONFIG:-}" && -r "${HANZO_HYPRLAND_CONFIG}" ]]; then
+  HYPR_ARGS+=(--config "${HANZO_HYPRLAND_CONFIG}")
+fi
+
 if command -v Hyprland >/dev/null 2>&1; then
-  exec Hyprland "$@"
+  exec Hyprland "${HYPR_ARGS[@]}" "$@" >/tmp/hanzo-session.log 2>&1
 elif command -v hyprland >/dev/null 2>&1; then
-  exec hyprland "$@"
+  exec hyprland "${HYPR_ARGS[@]}" "$@" >/tmp/hanzo-session.log 2>&1
 else
-  echo "hanzo-session: Hyprland compositor not found on PATH ($PATH)" >&2
+  echo "hanzo-session: Hyprland compositor not found on PATH ($PATH)" | tee /tmp/hanzo-session.log >&2
   exit 127
 fi

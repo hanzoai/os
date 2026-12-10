@@ -1,0 +1,39 @@
+{
+  "ai_status": {
+    "status": "ok",
+    "healthy": true,
+    "service": "hanzod+hanzo-appd",
+    "mode": "local-engine",
+    "hanzod_online": true,
+    "inference_configured": true,
+    "inference_ready": true,
+    "active_model": "default",
+    "models": [
+      "default",
+      "dgx",
+      "evo",
+      "qwen3.8",
+      "zen5.8",
+      "zen5.8-coder",
+      "zen7",
+      "zen7-coder",
+      "zen7-cyber"
+    ],
+    "private_mode": true,
+    "cloud_fallback": false,
+    "active_agents": 0,
+    "agents": [],
+    "entitlement_tier": "free",
+    "catalog_count": 99
+  },
+  "tested_model": "qwen3.8",
+  "negative_control_status": 404,
+  "negative_control_error": {
+    "error": {
+      "code": "model_not_found",
+      "message": "Requested local model 'nonexistent-model-xyz' is not loaded. Available: ['default', 'dgx', 'evo', 'qwen3.8', 'zen5.8', 'zen5.8-coder', 'zen7', 'zen7-coder', 'zen7-cyber']"
+    }
+  },
+  "streamed_chunks": 24,
+  "streamed_text": ""
+}

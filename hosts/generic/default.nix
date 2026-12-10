@@ -21,7 +21,7 @@ in
 
   config = {
     networking.hostName = lib.mkDefault "hanzo-${cfg.edition}";
-    system.stateVersion = lib.mkDefault "24.05";
+    system.stateVersion = lib.mkDefault "25.05";
 
     boot.loader.grub.devices = lib.mkDefault [ "nodev" ];
     fileSystems."/" = lib.mkDefault {

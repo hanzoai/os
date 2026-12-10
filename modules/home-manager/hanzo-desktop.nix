@@ -90,8 +90,8 @@ in
         swaybg
         brightnessctl
         xdg-utils
+        quickshell
       ]
-      ++ lib.optional (pkgs ? quickshell) pkgs.quickshell
       ++ lib.optional (pkgs ? ghostty) pkgs.ghostty);
 
       # Shared Hanzo config: themes, shortcuts, and canonical 99-app registry
@@ -143,7 +143,7 @@ in
 
       systemd.user.services.hanzod = {
         Unit = {
-          Description = "Hanzo Local Intelligence & App Runtime (hanzod)";
+          Description = "Hanzo Local Intelligence & App Runtime (native hanzod)";
           After = [ "network-online.target" ];
           Wants = [ "network-online.target" ];
         };
@@ -154,6 +154,28 @@ in
             "HANZOD_PORT=${toString cfg.hanzodPort}"
           ];
           ExecStart = "${hanzoPkgs.hanzod}/bin/hanzod";
+          Restart = "on-failure";
+          RestartSec = 3;
+        };
+        Install.WantedBy = [ "hanzo-desktop.target" "default.target" ];
+      };
+
+      systemd.user.services.hanzo-appd = {
+        Unit = {
+          Description = "Hanzo Local App Bundle & AI Gateway (hanzo-appd)";
+          After = [ "network-online.target" "hanzod.service" ];
+          Wants = [ "hanzod.service" ];
+        };
+        Service = {
+          Type = "simple";
+          Environment = [
+            "HANZO_APPD_HOST=127.0.0.1"
+            "HANZO_APPD_PORT=3695"
+            "HANZOD_URL=http://127.0.0.1:${toString cfg.hanzodPort}"
+            "HANZO_ENGINE_URL=http://127.0.0.1:3692"
+            "HANZO_PRIVATE_MODE=1"
+          ];
+          ExecStart = "${hanzoPkgs.hanzo-appd}/bin/hanzo-appd";
           Restart = "on-failure";
           RestartSec = 3;
         };

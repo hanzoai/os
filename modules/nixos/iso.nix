@@ -12,6 +12,7 @@
   isoImage.squashfsCompression = lib.mkDefault "zstd -Xcompression-level 6";
 
   networking.hostName = lib.mkForce "hanzo-os-live";
+  services.openssh.settings.PermitRootLogin = lib.mkForce "yes";
 
   # Include Hanzo OS installation helpers on the live media
   environment.etc."hanzo/install-nixos.sh" = {

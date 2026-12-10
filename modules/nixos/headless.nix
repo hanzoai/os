@@ -12,7 +12,7 @@ in
     ../../node/grid.nix
   ];
 
-  system.stateVersion = lib.mkDefault "24.05";
+  system.stateVersion = lib.mkDefault "25.05";
   networking.hostName = lib.mkDefault "hanzo-node";
 
   services.openssh = {
@@ -25,20 +25,50 @@ in
   environment.systemPackages = [
     hanzoPkgs.hanzo-app-launchers
     hanzoPkgs.hanzo-ubuntu-compat
+    hanzoPkgs.hanzod
+    hanzoPkgs.hanzo-appd
   ];
 
   systemd.services.hanzod = {
-    description = "Hanzo Headless Intelligence Runtime (hanzod)";
+    description = "Hanzo Headless Intelligence Runtime (native hanzod)";
     wantedBy = [ "multi-user.target" ];
     after = [ "network.target" ];
     environment = {
+      HOME = "/var/lib/hanzod";
+      XDG_DATA_HOME = "/var/lib/hanzod";
       HANZOD_HOST = "127.0.0.1";
       HANZOD_PORT = "3690";
-      HANZO_APPS_REGISTRY = "${hanzoPkgs.hanzo-apps-registry}";
     };
     serviceConfig = {
       Type = "simple";
       ExecStart = "${hanzoPkgs.hanzod}/bin/hanzod";
+      StateDirectory = "hanzod";
+      Restart = "on-failure";
+      RestartSec = 3;
+      DynamicUser = true;
+      NoNewPrivileges = true;
+      ProtectSystem = "strict";
+      PrivateTmp = true;
+    };
+  };
+
+  systemd.services.hanzo-appd = {
+    description = "Hanzo Headless App Bundle & AI Gateway (hanzo-appd)";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "network.target" "hanzod.service" ];
+    environment = {
+      HOME = "/var/lib/hanzo-appd";
+      HANZO_APPD_HOST = "127.0.0.1";
+      HANZO_APPD_PORT = "3695";
+      HANZOD_URL = "http://127.0.0.1:3690";
+      HANZO_ENGINE_URL = lib.mkDefault "http://127.0.0.1:3692";
+      HANZO_PRIVATE_MODE = "1";
+      HANZO_APPS_REGISTRY = "${hanzoPkgs.hanzo-apps-registry}";
+    };
+    serviceConfig = {
+      Type = "simple";
+      ExecStart = "${hanzoPkgs.hanzo-appd}/bin/hanzo-appd";
+      StateDirectory = "hanzo-appd";
       Restart = "on-failure";
       RestartSec = 3;
       DynamicUser = true;

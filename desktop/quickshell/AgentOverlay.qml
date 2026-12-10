@@ -10,7 +10,7 @@ PanelWindow {
     id: agentOverlay
 
     property bool open: false
-    property string hanzodUrl: "http://127.0.0.1:3690"
+    property string hanzodUrl: "http://127.0.0.1:3695"
     property bool online: false
     property string activeModel: "unknown"
     property string entitlementTier: "free"
@@ -41,7 +41,7 @@ PanelWindow {
                 try {
                     const data = JSON.parse(xhr.responseText);
                     agentOverlay.online = (data.status === "ok" || data.healthy === true);
-                    agentOverlay.activeModel = data.active_model || data.model || "ready";
+                    agentOverlay.activeModel = (data.inference_ready && data.active_model) ? data.active_model : "no-model";
                     agentOverlay.entitlementTier = data.entitlement_tier || "free";
                     agentOverlay.agents = data.agents || [];
                 } catch (e) {

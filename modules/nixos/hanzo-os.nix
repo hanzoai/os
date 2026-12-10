@@ -48,10 +48,11 @@ in
 
   config = lib.mkIf cfg.enable (lib.mkMerge [
     {
-      system.stateVersion = lib.mkDefault "24.05";
+      system.stateVersion = lib.mkDefault "25.05";
       networking.networkmanager.enable = lib.mkDefault true;
 
       environment.systemPackages = [
+        pkgs.python3
         hanzoPkgs.hanzo-app-launchers
         hanzoPkgs.hanzo-session
       ] ++ lib.optionals cfg.enableDesktop (with pkgs; [
@@ -66,11 +67,13 @@ in
         swaybg
         brightnessctl
         xdg-utils
-      ] ++ lib.optional (pkgs ? quickshell) pkgs.quickshell
-        ++ lib.optional (pkgs ? ghostty) pkgs.ghostty);
+        quickshell
+      ] ++ lib.optional (pkgs ? ghostty) pkgs.ghostty);
     }
 
     (lib.mkIf cfg.enableDesktop {
+      hardware.graphics.enable = lib.mkDefault true;
+
       programs.hyprland = {
         enable = true;
         xwayland.enable = true;
@@ -89,6 +92,14 @@ in
       };
 
       services.displayManager.sessionPackages = [ hanzoPkgs.hanzo-session ];
+
+      services.greetd = {
+        enable = lib.mkDefault true;
+        settings.default_session = {
+          command = lib.mkOverride 900 "${hanzoPkgs.hanzo-session}/bin/hanzo-session";
+          user = lib.mkOverride 900 "hanzo";
+        };
+      };
     })
 
     (lib.mkIf cfg.ubuntuCompat.enable {
@@ -103,18 +114,55 @@ in
     })
 
     (lib.mkIf cfg.hanzod.enable {
+      environment.systemPackages = [
+        hanzoPkgs.hanzod
+        hanzoPkgs.hanzo-appd
+        pkgs.llama-cpp
+      ];
+
       systemd.services.hanzod = {
-        description = "Hanzo Local Intelligence & App Runtime (hanzod)";
+        description = "Hanzo Local Intelligence & App Runtime (native hanzod)";
         wantedBy = [ "multi-user.target" ];
         after = [ "network.target" ];
         environment = {
+          HOME = "/var/lib/hanzod";
+          XDG_DATA_HOME = "/var/lib/hanzod";
           HANZOD_HOST = "127.0.0.1";
           HANZOD_PORT = toString cfg.hanzod.port;
-          HANZO_APPS_REGISTRY = "${hanzoPkgs.hanzo-apps-registry}";
         };
         serviceConfig = {
           Type = "simple";
           ExecStart = "${hanzoPkgs.hanzod}/bin/hanzod";
+          StateDirectory = "hanzod";
+          Restart = "on-failure";
+          RestartSec = 3;
+          DynamicUser = true;
+          NoNewPrivileges = true;
+          ProtectSystem = "strict";
+          PrivateTmp = true;
+        };
+      };
+
+      environment.etc."hanzo/app-bundles".source = hanzoPkgs.hanzo-app-bundles;
+
+      systemd.services.hanzo-appd = {
+        description = "Hanzo Local App Bundle & AI Gateway (hanzo-appd)";
+        wantedBy = [ "multi-user.target" ];
+        after = [ "network.target" "hanzod.service" ];
+        environment = {
+          HOME = "/var/lib/hanzo-appd";
+          HANZO_APPD_HOST = "127.0.0.1";
+          HANZO_APPD_PORT = "3695";
+          HANZOD_URL = "http://127.0.0.1:${toString cfg.hanzod.port}";
+          HANZO_ENGINE_URL = lib.mkDefault "http://127.0.0.1:3692";
+          HANZO_PRIVATE_MODE = "1";
+          HANZO_APPS_REGISTRY = "${hanzoPkgs.hanzo-apps-registry}";
+          HANZO_APP_BUNDLES_DIR = "/etc/hanzo/app-bundles";
+        };
+        serviceConfig = {
+          Type = "simple";
+          ExecStart = "${hanzoPkgs.hanzo-appd}/bin/hanzo-appd";
+          StateDirectory = "hanzo-appd";
           Restart = "on-failure";
           RestartSec = 3;
           DynamicUser = true;

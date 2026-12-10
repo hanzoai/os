@@ -14,7 +14,7 @@ PanelWindow {
     signal toggleShortcutsRequested()
     signal cycleThemeRequested()
 
-    property string hanzodUrl: "http://127.0.0.1:3690"
+    property string hanzodUrl: "http://127.0.0.1:3695"
     property bool hanzodOnline: false
     property string activeModel: "offline"
     property int activeAgents: 0
@@ -38,11 +38,11 @@ PanelWindow {
                 try {
                     const data = JSON.parse(xhr.responseText);
                     bar.hanzodOnline = (data.status === "ok" || data.healthy === true);
-                    bar.activeModel = data.active_model || data.model || "ready";
+                    bar.activeModel = (data.inference_ready && data.active_model) ? data.active_model : "no-model";
                     bar.activeAgents = data.active_agents || 0;
                 } catch (e) {
                     bar.hanzodOnline = true;
-                    bar.activeModel = "hanzod";
+                    bar.activeModel = "no-model";
                 }
             } else {
                 bar.hanzodOnline = false;
