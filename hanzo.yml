@@ -190,3 +190,6 @@ test:
   - name: sandbox image build invariants
     run: |
       sh scripts/test-sandbox-build.sh
+  - name: declarative host-hygiene and accelerator modules
+    run: |
+      bash scripts/test-nix-modules.sh

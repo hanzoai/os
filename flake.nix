@@ -15,9 +15,16 @@
       # classes the sandbox surface asks for by name.
       packages = each (system: pkgs: import ./sandbox { inherit pkgs; });
 
-      # What a machine runs to be part of the cluster. grid's config.yaml and
-      # unit, as a module.
-      nixosModules.grid = import ./node/grid.nix;
+      # What a machine runs to be part of the cluster or run native Hanzo host
+      # services with declarative resource budgets and host hygiene.
+      nixosModules = {
+        grid = import ./node/grid.nix;
+        hostHygiene = import ./node/host-hygiene.nix;
+        accelerators = import ./node/accelerators.nix;
+        nativeServices = import ./node/native-services.nix;
+        node = import ./node/default.nix;
+        default = import ./node/default.nix;
+      };
 
       devShells = each (system: pkgs: {
         default = pkgs.mkShell {
