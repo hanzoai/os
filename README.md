@@ -1,86 +1,74 @@
-# os
+# Hanzo OS
 
 [![Open in Hanzo](https://hanzo.app/badges/open-in-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/hanzoai/os&ref=main&action=open) [![Edit with Hanzo](https://hanzo.app/badges/edit-with-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/hanzoai/os&ref=main&action=edit)
 
-The estate's operating system, as an expression.
+**One Hanzo OS, Multiple Foundations.**
 
-Two outputs from one flake: the images an agent's code runs in, and the
-configuration a machine is. Both are derived from inputs pinned by hash, so the
-same expression gives the same bytes — today, and in a year.
+Hanzo OS is the declarative, agent-first operating system and desktop layer built on Nix, Hyprland, Quickshell, Home Manager, and `hanzod`. One unified desktop, theme system, shortcut map, and 99-app ecosystem runs identically across:
 
-```sh
-nix build .#exec        # the sandbox image
-nix build .#exec --rebuild   # and prove it is the same bytes
+- **Native NixOS (`hanzo-os`, `hanzo-os-aarch64`, `hanzo-os-headless`, bootable ISO)** — full declarative system + desktop + Distrobox Ubuntu compatibility + `hanzo.grid` cluster module + reproducible agent sandbox images.
+- **Ubuntu & NVIDIA DGX OS (`hosts/ubuntu`, `hosts/dgx`, `installers/ubuntu/`)** — non-destructive side-by-side Wayland session (`Hanzo` at GDM/SDDM login) alongside GNOME. Never removes GNOME, APT, NVIDIA/CUDA drivers, or running inference workloads.
+- **macOS (`modules/darwin`, `darwinConfigurations`)** — declarative `nix-darwin` runtime, `hanzo` CLI, `hanzod`, and app ecosystem while preserving native macOS WindowServer.
+
+## Architecture & Security Boundaries
+
+- **Nix** distributes open-source software, desktop configurations, themes, launchers, and reproducible system/container definitions cleanly.
+- **IAM + Entitlement service + `hanzod` + Cloud ingress** own paid access and licensing (aligned with the canonical 99-app catalog in `hanzo-inc/app#779`). Nix never bypasses or replaces entitlement gating.
+- **Strict License Firewall:** All first-party code and packaging in this repository is dual-licensed under `MIT OR Apache-2.0` (plus standard upstream NixOS/Hyprland/Quickshell/Home Manager packages).
+
+## Repository Layout
+
+```text
+desktop/
+  hyprland/     Keyboard-first Wayland tiling WM (hyprland.conf, bindings.conf, autostart.conf)
+  quickshell/   Native Qt/QML shell (Bar, Launcher, AgentOverlay, Theme) talking to hanzod
+  themes/       Obsidian, Vantablack, Light theme sets + hanzo-theme switcher
+  shortcuts/    Canonical shortcuts.json shared by Hyprland + Quickshell help overlay
+  session/      Display-manager session entry (hanzo-desktop.desktop, hanzo-session)
+modules/
+  common/       Shared Nix settings, fonts, CLI tools, hanzo base
+  home-manager/ Portable Hanzo Desktop module (Ubuntu, DGX, Arch, NixOS)
+  nixos/        Native NixOS desktop, headless intelligence node, and bootable ISO modules
+  darwin/       nix-darwin runtime/app module (preserves macOS WindowServer)
+hosts/          Concrete host profiles: ubuntu, dgx, nixos, generic
+hardware/       Declarative hardware modules: nvidia, amd, intel, arm64
+apps/
+  registry/     Canonical 99-app catalog schema, sync, generator -> .desktop + Nix packages
+  packages/     Generated/declared Nix app package set
+  compatibility/ Distrobox Ubuntu compatibility helper
+runtime/
+  hanzod/       Single local intelligence + .zip app server + MCP/ZAP + entitlement cache
+  systemd/      hanzod.service and hanzo-desktop.target units
+installers/     Non-destructive Ubuntu/DGX install/uninstall/rollback, NixOS install, ISO builder
+node/           hanzo.grid NixOS cluster module
+sandbox/        Reproducible OCI agent sandbox images (exec, dev, desktop, admin)
+tests/          End-to-end validation suite + QEMU aarch64 boot verification
 ```
 
-## Why
+## Quick Start
 
-The sandbox image was a 2GB Debian blob pinned by digest. On 2026-09-09 all four
-of those digests — exec, dev, desktop, admin — answered 404 while their tags
-still resolved: the manifests had moved under the tags. Every sandbox stopped
-starting, and nothing had changed on our side.
+### Non-Destructive Install on Ubuntu / DGX OS
 
-A tag is a name someone else can move. A hash is not.
-
-```
-current   2.0 GB   22 layers   Debian, 62 build steps, digest moved under us
-this      222 MB   nix-built   rebuild → byte-identical, checked by nix --rebuild
+```bash
+./installers/ubuntu/install.sh --dry-run   # preview every action safely
+./installers/ubuntu/install.sh             # installs Nix + Home Manager + Hanzo GDM session
+./installers/ubuntu/rollback.sh            # roll back Home Manager generation
+./installers/ubuntu/uninstall.sh           # remove Hanzo session and restore defaults
 ```
 
-Nine times smaller is the side effect. The point is the second line: `--rebuild`
-re-derives the image and verifies the output matches. That is not a promise in a
-README, it is a check that fails loudly.
+### Native NixOS & Bootable ISO
 
-## Sandboxes
+```bash
+# Evaluate all flake outputs (x86_64-linux & aarch64-linux)
+nix flake check
 
-`sandbox/default.nix`. Four classes, the same four the sandbox surface asks for
-by name:
+# Build & verify in QEMU (aarch64)
+./tests/verify-os.sh --vm
 
-| class | toolchain |
-|---|---|
-| `exec` | python, node — a code-interpreter call |
-| `dev` | + go, rust, gcc, make — a workspace bound to a project |
-| `desktop` | + xvfb — one with a screen |
-| `admin` | + kubectl, helm |
-
-Every class keeps the shape the runtime already hands the pod: `tini` as pid 1,
-user `sandbox`, workdir `/work`. That contract is the runtime's, not ours.
-
-`created` is pinned to the epoch. dockerTools does that by default; it is named
-here because a timestamp is the one field that would make two identical builds
-produce two different digests.
-
-## Nodes
-
-`node/grid.nix` is [grid](https://github.com/hanzoai/grid) as a NixOS module —
-what a machine runs to be part of the cluster.
-
-```nix
-hanzo.grid = {
-  enable = true;
-  role = "node";
-  serverAddr = "https://localhost:6443";
-  tokenFile = "/var/lib/secrets/grid-token";
-  nodeIp = "127.0.0.1";
-  flannelIface = "eno1";
-  labels."hanzo.ai/arch" = "amd64";
-};
+# Build bootable NixOS ISO
+./installers/iso/build-iso.sh x86_64   # or aarch64
 ```
 
-What this replaces is a `config.yaml` and a unit edited by hand on each machine,
-read only at start and reconciled by nothing — so a rebuilt node lost every line,
-and the lines were load-bearing. Each option carries why it exists: flannel does
-not follow `nodeIp`; k3s's stock `eviction-hard` REPLACES the kubelet's default
-set rather than extending it; the image-GC threshold is a percentage of the whole
-disk, which a busy node crosses and cannot get back under.
+## License
 
-And `nixos-rebuild --rollback` undoes a bad one atomically, which is the part that
-matters at 3am.
-
-## Where this sits
-
-| | |
-|---|---|
-| [grid](https://github.com/hanzoai/grid) | the substrate a machine joins the cluster with |
-| [visor](https://github.com/hanzoai/visor) | the sandbox untrusted code runs in |
-| **os** | what both are built from |
+Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).

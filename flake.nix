@@ -1,30 +1,249 @@
 {
-  description = "hanzoai/os — the estate's operating system, as an expression";
+  description = "Hanzo OS — One Hanzo OS, Multiple Foundations (NixOS, Ubuntu/DGX, macOS, Headless, ISO, Sandboxes)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
+    home-manager = {
+      url = "github:nix-community/home-manager/release-25.05";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    quickshell = {
+      url = "github:quickshell-mirror/quickshell";
+    };
   };
 
-  outputs = { self, nixpkgs }:
+  outputs = { self, nixpkgs, home-manager, quickshell, ... }:
     let
-      systems = [ "x86_64-linux" "aarch64-linux" ];
-      each = f: nixpkgs.lib.genAttrs systems (system: f system nixpkgs.legacyPackages.${system});
+      lib = nixpkgs.lib;
+      linuxSystems = [ "x86_64-linux" "aarch64-linux" ];
+      darwinSystems = [ "aarch64-darwin" "x86_64-darwin" ];
+      allSystems = linuxSystems ++ darwinSystems;
+
+      quickshellOverlay = final: prev:
+        lib.optionalAttrs (quickshell.packages ? ${prev.stdenv.hostPlatform.system}) {
+          quickshell = quickshell.packages.${prev.stdenv.hostPlatform.system}.default;
+        };
+
+      pkgsFor = system: import nixpkgs {
+        inherit system;
+        overlays = [ quickshellOverlay ];
+      };
+
+      forLinux = f: lib.genAttrs linuxSystems (system: f system (pkgsFor system));
+      forAll = f: lib.genAttrs allSystems (system: f system (pkgsFor system));
+
+      mkNixos = { system, extraModules ? [ ] }:
+        lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit self home-manager; };
+          modules = [
+            { nixpkgs.overlays = [ quickshellOverlay ]; }
+          ] ++ extraModules;
+        };
+
+      mkHome = { system, extraModules ? [ ] }:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = pkgsFor system;
+          extraSpecialArgs = { inherit self; };
+          modules = extraModules;
+        };
+
+      # Lightweight nix-darwin configuration contract (consumes modules/darwin cleanly while
+      # preserving native macOS WindowServer; import self.darwinModules.default inside nix-darwin).
+      mkDarwin = { system, hostName }:
+        lib.evalModules {
+          specialArgs = {
+            inherit self;
+            pkgs = nixpkgs.legacyPackages.${system};
+          };
+          modules = [
+            ({ lib, ... }: {
+              options = {
+                networking.hostName = lib.mkOption { type = lib.types.str; default = hostName; };
+                nix.settings = lib.mkOption { type = lib.types.attrsOf lib.types.anything; default = { }; };
+                environment.systemPackages = lib.mkOption { type = lib.types.listOf lib.types.package; default = [ ]; };
+                launchd.user.agents = lib.mkOption { type = lib.types.attrsOf lib.types.anything; default = { }; };
+                system.stateVersion = lib.mkOption { type = lib.types.int; default = 5; };
+              };
+            })
+            ./modules/darwin
+          ];
+        };
     in
     {
-      # The images an agent's code runs in. One expression per class, the same
-      # classes the sandbox surface asks for by name.
-      packages = each (system: pkgs: import ./sandbox { inherit pkgs; });
+      # Reusable NixOS modules (preserving hanzo.grid from origin/main)
+      nixosModules = {
+        default = import ./modules/nixos/hanzo-os.nix;
+        hanzo-os = import ./modules/nixos/hanzo-os.nix;
+        headless = import ./modules/nixos/headless.nix;
+        iso = import ./modules/nixos/iso.nix;
+        common = import ./modules/common;
+        grid = import ./node/grid.nix;
+        hardware-nvidia = import ./hardware/nvidia;
+        hardware-amd = import ./hardware/amd;
+        hardware-intel = import ./hardware/intel;
+        hardware-arm64 = import ./hardware/arm64;
+      };
 
-      # What a machine runs to be part of the cluster. grid's config.yaml and
-      # unit, as a module.
-      nixosModules.grid = import ./node/grid.nix;
+      # Portable Home Manager modules (Ubuntu, DGX OS, Arch, NixOS)
+      homeManagerModules = {
+        default = import ./modules/home-manager/hanzo-desktop.nix;
+        hanzo-desktop = import ./modules/home-manager/hanzo-desktop.nix;
+      };
 
-      devShells = each (system: pkgs: {
+      # nix-darwin module (preserves native macOS WindowServer)
+      darwinModules = {
+        default = import ./modules/darwin;
+        hanzo-darwin = import ./modules/darwin;
+      };
+
+      # Native NixOS system targets (x86_64-linux & aarch64-linux)
+      nixosConfigurations = {
+        # Desktop NixOS (x86_64 & aarch64)
+        hanzo-os = mkNixos {
+          system = "x86_64-linux";
+          extraModules = [ ./nixos/configuration.nix ];
+        };
+        hanzo-os-aarch64 = mkNixos {
+          system = "aarch64-linux";
+          extraModules = [
+            ./nixos/configuration.nix
+            ./hardware/arm64
+          ];
+        };
+
+        # Headless Intelligence Node (no GUI; hanzod + grid + sandbox tooling)
+        hanzo-os-headless = mkNixos {
+          system = "x86_64-linux";
+          extraModules = [
+            ./modules/nixos/headless.nix
+            {
+              boot.loader.grub.devices = [ "nodev" ];
+              fileSystems."/" = { device = "/dev/vda2"; fsType = "ext4"; };
+            }
+          ];
+        };
+        hanzo-os-headless-aarch64 = mkNixos {
+          system = "aarch64-linux";
+          extraModules = [
+            ./modules/nixos/headless.nix
+            ./hardware/arm64
+            {
+              boot.loader.grub.devices = [ "nodev" ];
+              fileSystems."/" = { device = "/dev/vda2"; fsType = "ext4"; };
+            }
+          ];
+        };
+
+        # Generic editions (personal / business)
+        hanzo-os-generic = mkNixos {
+          system = "x86_64-linux";
+          extraModules = [ ./hosts/generic ];
+        };
+        hanzo-os-business = mkNixos {
+          system = "x86_64-linux";
+          extraModules = [
+            ./hosts/generic
+            { hanzo.profile.edition = "business"; }
+          ];
+        };
+
+        # Lab physical hardware profiles (EVO = first physical migration candidate; VAN = headless witness)
+        hanzo-os-evo = mkNixos {
+          system = "x86_64-linux";
+          extraModules = [ ./hosts/evo ];
+        };
+        hanzo-os-van = mkNixos {
+          system = "x86_64-linux";
+          extraModules = [ ./hosts/van ];
+        };
+
+        # Bootable NixOS ISO images (x86_64 & aarch64)
+        hanzo-os-iso-x86_64 = mkNixos {
+          system = "x86_64-linux";
+          extraModules = [ ./modules/nixos/iso.nix ];
+        };
+        hanzo-os-iso-aarch64 = mkNixos {
+          system = "aarch64-linux";
+          extraModules = [
+            ./modules/nixos/iso.nix
+            ./hardware/arm64
+          ];
+        };
+      };
+
+      # Portable Home Manager profiles (Ubuntu, DGX OS, NixOS, Generic)
+      homeConfigurations = {
+        hanzo = mkHome {
+          system = "x86_64-linux";
+          extraModules = [ ./home/home.nix ];
+        };
+        hanzo-aarch64 = mkHome {
+          system = "aarch64-linux";
+          extraModules = [ ./home/home.nix ];
+        };
+        hanzo-ubuntu = mkHome {
+          system = "x86_64-linux";
+          extraModules = [ ./hosts/ubuntu ];
+        };
+        hanzo-ubuntu-aarch64 = mkHome {
+          system = "aarch64-linux";
+          extraModules = [ ./hosts/ubuntu ];
+        };
+        hanzo-dgx = mkHome {
+          system = "aarch64-linux";
+          extraModules = [ ./hosts/dgx ];
+        };
+        hanzo-dgx-x86_64 = mkHome {
+          system = "x86_64-linux";
+          extraModules = [ ./hosts/dgx ];
+        };
+      };
+
+      # macOS runtime/app configurations (preserves macOS WindowServer)
+      darwinConfigurations = {
+        hanzo-mac-arm64 = mkDarwin {
+          system = "aarch64-darwin";
+          hostName = "hanzo-mac-arm64";
+        };
+        hanzo-mac-x86_64 = mkDarwin {
+          system = "x86_64-darwin";
+          hostName = "hanzo-mac-x86_64";
+        };
+      };
+
+      # Packages: Hanzo OS utilities + 99-app launchers + hanzod + sandbox OCI images
+      packages = forLinux (system: pkgs:
+        (import ./apps/packages { inherit pkgs; })
+        // (import ./sandbox { inherit pkgs; })
+      ) // lib.genAttrs darwinSystems (system:
+        let pkgs = nixpkgs.legacyPackages.${system}; in
+        import ./apps/packages { inherit pkgs; }
+      );
+
+      devShells = forAll (system: pkgs: {
         default = pkgs.mkShell {
-          packages = [ pkgs.nixfmt-rfc-style pkgs.skopeo ];
+          packages = with pkgs; [
+            git
+            jq
+            python3
+            nixfmt-rfc-style
+          ] ++ lib.optionals pkgs.stdenv.isLinux [ pkgs.skopeo ];
         };
       });
 
-      formatter = each (system: pkgs: pkgs.nixfmt-rfc-style);
+      formatter = forAll (system: pkgs: pkgs.nixfmt-rfc-style);
+
+      checks = forLinux (system: pkgs:
+        let
+          hanzoPkgs = import ./apps/packages { inherit pkgs; };
+        in
+        {
+          hanzo-os-cli = hanzoPkgs.hanzo-os;
+          hanzo-app-launchers = hanzoPkgs.hanzo-app-launchers;
+          hanzod = hanzoPkgs.hanzod;
+          hanzo-theme = hanzoPkgs.hanzo-theme;
+        }
+      );
     };
 }

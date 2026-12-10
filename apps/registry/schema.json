@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Hanzo OS Canonical 99-App Catalog",
+  "description": "Schema aligned with hanzo-inc/app#779. Paid access is enforced exclusively by IAM + Entitlement service + hanzod + Cloud ingress, never bypassed by Nix.",
+  "type": "object",
+  "required": ["version", "generated", "apps"],
+  "properties": {
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "generated": { "type": "string", "format": "date-time" },
+    "source": { "type": "string", "format": "uri" },
+    "reference": { "type": "string" },
+    "entitlementOwner": { "type": "string" },
+    "apps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "url", "status", "owner", "probe", "last_verified"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string" },
+          "url": { "type": "string", "format": "uri" },
+          "status": { "type": "string", "enum": ["live", "beta", "in_development", "proposed"] },
+          "owner": { "type": "string" },
+          "probe": {
+            "type": "object",
+            "required": ["url", "expected_status"],
+            "properties": {
+              "url": { "type": "string", "format": "uri" },
+              "expected_status": { "type": "integer", "minimum": 200, "maximum": 599 }
+            }
+          },
+          "last_verified": { "type": ["string", "null"], "format": "date-time" },
+          "suite": { "type": "string" },
+          "hip": { "type": "string" },
+          "tier": { "type": "string", "enum": ["free", "founders"] },
+          "number": { "type": "integer", "minimum": 1, "maximum": 99 },
+          "workspaceRoute": { "type": "string" },
+          "embedMode": { "type": "string", "enum": ["iframe", "redirect", "native"] }
+        }
+      }
+    }
+  }
+}

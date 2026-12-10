@@ -1,0 +1,76 @@
+# hosts/van/default.nix — Native Hanzo OS headless hardware profile for VAN (Compute & Quasar Witness).
+# Hardware verified 2026-12-09:
+#   - CPU: Dual Intel Xeon E5-2680 v4 @ 2.40 GHz (56 threads, 64 GiB ECC RAM)
+#   - GPU: Matrox G200eR2 (headless server BMC framebuffer)
+#   - Storage: Crucial MX500 1TB SATA (/dev/sda)
+#   - Network: LAN 10.0.0.235
+#   - Role: Headless k3s server + Quasar consensus witness + Hanzo Cloud peer (:8010)
+# License: MIT OR Apache-2.0
+{ config, lib, pkgs, ... }:
+
+{
+  imports = [
+    ../../modules/nixos/headless.nix
+  ];
+
+  networking.hostName = "van";
+  system.stateVersion = lib.mkDefault "25.05";
+
+  boot.initrd.availableKernelModules = [
+    "ahci"
+    "ehci_pci"
+    "xhci_pci"
+    "megaraid_sas"
+    "usbhid"
+    "sd_mod"
+  ];
+  boot.kernelModules = [ "kvm-intel" "mgag200" ];
+
+  boot.loader = {
+    grub = {
+      enable = lib.mkDefault true;
+      device = lib.mkDefault "/dev/disk/by-id/ata-CT1000MX500SSD1";
+    };
+  };
+
+  hardware.cpu.intel.updateMicrocode = lib.mkDefault true;
+  hardware.enableRedistributableFirmware = lib.mkDefault true;
+
+  fileSystems."/" = lib.mkDefault {
+    device = "/dev/disk/by-label/hanzo-van-root";
+    fsType = "ext4";
+  };
+
+  environment.sessionVariables = {
+    HANZO_HOST_PROFILE = "van";
+    HANZO_HA_ROLE = "witness";
+  };
+
+  # Declarative k3s CPU guardrail alongside hanzod 200%/2G/5s guardrails in headless.nix
+  systemd.services.k3s.serviceConfig = {
+    CPUQuota = lib.mkDefault "400%";
+    TimeoutStopSec = lib.mkDefault 15;
+  };
+
+  services.openssh = {
+    enable = true;
+    settings.PasswordAuthentication = lib.mkDefault false;
+  };
+
+  networking.firewall = {
+    enable = lib.mkDefault true;
+    allowedTCPPorts = [
+      22    # SSH
+      2379  # Kine/etcd client API
+      2380  # Quasar consensus ZAP transport
+      2381  # Kine metrics/health
+      3690  # hanzod
+      5433  # PG18 witness/standby
+      5435  # hanzo-ha-proxy
+      6443  # k3s Kubernetes API
+      8010  # Hanzo Cloud peer (port 8000 reserved for graph-node-lux)
+      9653  # Hanzo Cloud ZAP
+      10250 # kubelet
+    ];
+  };
+}

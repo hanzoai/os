@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Hanzo
+Comment=Hanzo OS Wayland Desktop (Hyprland + Quickshell + hanzod) — non-destructive alongside GNOME
+Exec=hanzo-session
+TryExec=hanzo-session
+Type=Application
+DesktopNames=Hyprland;Hanzo
+Keywords=wayland;tiling;hanzo;ai;
