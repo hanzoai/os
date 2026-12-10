@@ -5,9 +5,8 @@
 {
   boot.initrd.kernelModules = [ "amdgpu" ];
 
-  hardware.opengl = {
-    enable = true;
-    driSupport = true;
+  hardware.graphics = {
+    enable = lib.mkDefault true;
     extraPackages = with pkgs; [
       mesa
       libva

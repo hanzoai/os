@@ -45,6 +45,11 @@ in
       StateDirectory = "hanzod";
       Restart = "on-failure";
       RestartSec = 3;
+      Nice = 0;
+      CPUQuota = lib.mkDefault "200%";
+      MemoryMax = lib.mkDefault "2G";
+      TimeoutStopSec = lib.mkDefault 5;
+      KillMode = "mixed";
       DynamicUser = true;
       NoNewPrivileges = true;
       ProtectSystem = "strict";
@@ -71,6 +76,11 @@ in
       StateDirectory = "hanzo-appd";
       Restart = "on-failure";
       RestartSec = 3;
+      Nice = 0;
+      CPUQuota = lib.mkDefault "200%";
+      MemoryMax = lib.mkDefault "2G";
+      TimeoutStopSec = lib.mkDefault 5;
+      KillMode = "mixed";
       DynamicUser = true;
       NoNewPrivileges = true;
       ProtectSystem = "strict";

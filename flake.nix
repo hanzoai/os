@@ -148,6 +148,16 @@
           ];
         };
 
+        # Lab physical hardware profiles (EVO = first physical migration candidate; VAN = headless witness)
+        hanzo-os-evo = mkNixos {
+          system = "x86_64-linux";
+          extraModules = [ ./hosts/evo ];
+        };
+        hanzo-os-van = mkNixos {
+          system = "x86_64-linux";
+          extraModules = [ ./hosts/van ];
+        };
+
         # Bootable NixOS ISO images (x86_64 & aarch64)
         hanzo-os-iso-x86_64 = mkNixos {
           system = "x86_64-linux";

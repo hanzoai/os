@@ -156,6 +156,11 @@ in
           ExecStart = "${hanzoPkgs.hanzod}/bin/hanzod";
           Restart = "on-failure";
           RestartSec = 3;
+          Nice = 0;
+          CPUQuota = "200%";
+          MemoryMax = "2G";
+          TimeoutStopSec = 5;
+          KillMode = "mixed";
         };
         Install.WantedBy = [ "hanzo-desktop.target" "default.target" ];
       };
@@ -178,6 +183,8 @@ in
           ExecStart = "${hanzoPkgs.hanzo-appd}/bin/hanzo-appd";
           Restart = "on-failure";
           RestartSec = 3;
+          TimeoutStopSec = 5;
+          KillMode = "mixed";
         };
         Install.WantedBy = [ "hanzo-desktop.target" "default.target" ];
       };

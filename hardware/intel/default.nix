@@ -5,9 +5,8 @@
 {
   boot.initrd.kernelModules = [ "i915" ];
 
-  hardware.opengl = {
-    enable = true;
-    driSupport = true;
+  hardware.graphics = {
+    enable = lib.mkDefault true;
     extraPackages = with pkgs; [
       intel-media-driver
       vaapiIntel

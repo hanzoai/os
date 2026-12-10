@@ -43,6 +43,34 @@ in
         default = 3690;
         description = "Localhost port for hanzod.";
       };
+      cpuQuota = lib.mkOption {
+        type = lib.types.str;
+        default = "200%";
+        description = "Systemd CPUQuota ceiling for hanzod to prevent consensus/retry CPU storms.";
+      };
+      memoryMax = lib.mkOption {
+        type = lib.types.str;
+        default = "2G";
+        description = "Systemd MemoryMax ceiling for hanzod.";
+      };
+      timeoutStopSec = lib.mkOption {
+        type = lib.types.int;
+        default = 5;
+        description = "Bounded graceful shutdown timeout (seconds) for hanzod.";
+      };
+    };
+
+    k3sGuard = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Install declarative systemd CPUQuota guardrail drop-in for k3s.service.";
+      };
+      cpuQuota = lib.mkOption {
+        type = lib.types.str;
+        default = "400%";
+        description = "Systemd CPUQuota ceiling for k3s.service during datastore leader transitions.";
+      };
     };
   };
 
@@ -136,6 +164,11 @@ in
           StateDirectory = "hanzod";
           Restart = "on-failure";
           RestartSec = 3;
+          Nice = 0;
+          CPUQuota = cfg.hanzod.cpuQuota;
+          MemoryMax = cfg.hanzod.memoryMax;
+          TimeoutStopSec = cfg.hanzod.timeoutStopSec;
+          KillMode = "mixed";
           DynamicUser = true;
           NoNewPrivileges = true;
           ProtectSystem = "strict";
@@ -165,11 +198,20 @@ in
           StateDirectory = "hanzo-appd";
           Restart = "on-failure";
           RestartSec = 3;
+          TimeoutStopSec = 5;
+          KillMode = "mixed";
           DynamicUser = true;
           NoNewPrivileges = true;
           ProtectSystem = "strict";
           PrivateTmp = true;
         };
+      };
+    })
+
+    (lib.mkIf cfg.k3sGuard.enable {
+      systemd.services.k3s.serviceConfig = {
+        CPUQuota = cfg.k3sGuard.cpuQuota;
+        TimeoutStopSec = 15;
       };
     })
   ]);
