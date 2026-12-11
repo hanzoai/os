@@ -17,9 +17,10 @@ let
       k3s crictl rmi --prune >/dev/null 2>&1 || true
     fi
     pct=$(df --output=pcent / | tail -n1 | tr -dc '0-9')
-    if [ -n "$pct" ] && [ "$pct" -ge "${toString cfg.diskGc.alertThresholdPercent}" ]; then
+    avail_gb=$(df -BG --output=avail / | tail -n1 | tr -dc '0-9')
+    if [ -n "$pct" ] && [ -n "$avail_gb" ] && { [ "$pct" -ge "${toString cfg.diskGc.alertThresholdPercent}" ] || [ "$avail_gb" -lt "${toString cfg.diskGc.minFreeReserveGiB}" ]; }; then
       logger -t hanzo-disk-gc -p user.warning \
-        "root disk usage at ''${pct}% (>= ${toString cfg.diskGc.alertThresholdPercent}% threshold)"
+        "root disk warning: ''${pct}% used (''${avail_gb}G free, threshold >=${toString cfg.diskGc.alertThresholdPercent}% or <${toString cfg.diskGc.minFreeReserveGiB}G free)"
     fi
   '';
 in
@@ -98,8 +99,14 @@ in
 
       alertThresholdPercent = lib.mkOption {
         type = lib.types.ints.between 50 99;
-        default = 80;
+        default = 95;
         description = "Root filesystem usage percentage that triggers a user.warning syslog alert.";
+      };
+
+      minFreeReserveGiB = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 50;
+        description = "Minimum free root filesystem capacity (GiB) below which a user.warning alert triggers regardless of percentage.";
       };
     };
 
