@@ -79,6 +79,10 @@
         iso = import ./modules/nixos/iso.nix;
         common = import ./modules/common;
         grid = import ./node/grid.nix;
+        hostHygiene = import ./node/host-hygiene.nix;
+        accelerators = import ./node/accelerators.nix;
+        nativeServices = import ./node/native-services.nix;
+        node = import ./node/default.nix;
         hardware-nvidia = import ./hardware/nvidia;
         hardware-amd = import ./hardware/amd;
         hardware-intel = import ./hardware/intel;
