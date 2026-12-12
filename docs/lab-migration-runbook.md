@@ -6,7 +6,7 @@ Hardware inventory and non-destructive cutover plan for the 3-node Hanzo lab (`e
 
 | Order | Host | IP / Direct Link | Hardware | Flake Target | Foundation Policy |
 |---|---|---|---|---|---|
-| 1 | `evo` | `10.0.0.57` / `192.168.77.1` | AMD Ryzen AI MAX+ 395 (Strix Halo `gfx1151`, 32T, 128 GiB), Lexar NQ790 2TB NVMe, MT7925 Wi-Fi 7 | `nixosConfigurations.hanzo-os-evo` | **First physical native Hanzo OS cutover** (explicit operator approval required before disk partition/write) |
+| 1 | `evo` | (LAN) / `192.168.77.1` | AMD Ryzen AI MAX+ 395 (Strix Halo `gfx1151`, 32T, 128 GiB), Lexar NQ790 2TB NVMe, MT7925 Wi-Fi 7 | `nixosConfigurations.hanzo-os-evo` | **First physical native Hanzo OS cutover** (explicit operator approval required before disk partition/write) |
 | 2 | `van` | `10.0.0.235` | Dual Intel Xeon E5-2680 v4 (56T, 64 GiB ECC), Matrox G200eR2, Crucial MX500 1TB SATA | `nixosConfigurations.hanzo-os-van` | Second native cutover (headless Quasar witness + k3s server) after `evo` soaks 72h |
 | 3 | `dgx` | `10.0.0.19` / `192.168.77.2` | NVIDIA GB10 Grace Blackwell (20 ARM64 cores, 128 GiB), Samsung 3.7TB NVMe | `homeConfigurations.hanzo-dgx` | **Preserve NVIDIA DGX OS foundation** via Home Manager until native CUDA/GB10 benchmark parity is verified |
 

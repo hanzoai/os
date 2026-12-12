@@ -3,7 +3,7 @@
 #   - CPU: Dual Intel Xeon E5-2680 v4 @ 2.40 GHz (56 threads, 64 GiB ECC RAM)
 #   - GPU: Matrox G200eR2 (headless server BMC framebuffer)
 #   - Storage: Crucial MX500 1TB SATA (/dev/sda)
-#   - Network: LAN 10.0.0.235
+#   - Network: LAN
 #   - Role: Headless k3s server + Quasar consensus witness + Hanzo Cloud peer (:8010)
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:

@@ -1,6 +1,6 @@
 # Hanzo OS — EVO (`x86_64`) Release Gates & Non-Destructive Migration Plan
 
-> **Safety Notice**: Physical migration of `evo` (`10.0.0.57`) or any other lab machine (`dgx`, `van`) MUST NOT occur without explicit operator authorization after all release gates pass. Do not modify host disks, bootloaders, or production services during automated verification.
+> **Safety Notice**: Physical migration of `evo` ((LAN)) or any other lab machine (`dgx`, `van`) MUST NOT occur without explicit operator authorization after all release gates pass. Do not modify host disks, bootloaders, or production services during automated verification.
 
 ## 1. Release Gates (Must Pass Before Physical Cutover)
 
