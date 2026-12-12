@@ -166,7 +166,7 @@ in
       haProxyPeers = lib.mkOption {
         type = lib.types.str;
         default = "";
-        example = "evo=10.0.0.57,dgx=10.0.0.19,van=10.0.0.235:5433";
+        example = "host-a=addr-a,host-b=addr-b:5433";
         description = "Optional comma-separated HA proxy peer list; empty runs single-node local-first.";
       };
 

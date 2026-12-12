@@ -2,7 +2,7 @@
 # Hardware verified 2026-12-09:
 #   - CPU/APU: AMD Ryzen AI MAX+ 395 w/ Radeon 8060S (Strix Halo, gfx1151, 32 threads, 128 GiB unified RAM)
 #   - Storage: Lexar NQ790 2TB NVMe (/dev/nvme0n1)
-#   - Network: Wired eno1 (LAN 10.0.0.57 + direct lab peer link 192.168.77.1) + MediaTek MT7925 Wi-Fi 7
+#   - Network: Wired eno1 (LAN + direct lab peer link) + MediaTek MT7925 Wi-Fi 7
 #   - Role: First native Hanzo OS physical migration candidate (Quasar voter + k3s server + Cloud + local AI)
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:

@@ -2,7 +2,7 @@
 # Hardware verified 2026-12-09:
 #   - SoC/GPU: NVIDIA GB10 Grace Blackwell (20 ARM64 cores Cortex-X925+A725, 128 GiB unified RAM, Device 2e12)
 #   - Storage: Samsung MZALC4T0HBL1 3.7 TB NVMe (/dev/nvme0n1)
-#   - Network: Wired enP7s7 (LAN 10.0.0.19 + direct lab peer link 192.168.77.2) + MediaTek MT7925 Wi-Fi 7
+#   - Network: Wired enP7s7 (LAN + direct lab peer link) + MediaTek MT7925 Wi-Fi 7
 # POLICY: STRICTLY preserves the NVIDIA-supported DGX OS foundation, CUDA/GB10 drivers, GNOME, APT,
 # and running inference workloads until native CUDA/GB10 qualification passes.
 # License: MIT OR Apache-2.0
