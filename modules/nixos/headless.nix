@@ -1,0 +1,90 @@
+# modules/nixos/headless.nix — Headless Intelligence Node mode (no GUI/desktop).
+# Runs hanzod + SSH + optional hanzo.grid cluster node + container/sandbox tooling.
+# License: MIT OR Apache-2.0
+{ config, lib, pkgs, ... }:
+
+let
+  hanzoPkgs = import ../../apps/packages { inherit pkgs; };
+in
+{
+  imports = [
+    ../common
+    ../../node/grid.nix
+  ];
+
+  system.stateVersion = lib.mkDefault "25.05";
+  networking.hostName = lib.mkDefault "hanzo-node";
+
+  services.openssh = {
+    enable = true;
+    settings.PermitRootLogin = lib.mkDefault "prohibit-password";
+  };
+
+  virtualisation.podman.enable = lib.mkDefault true;
+
+  environment.systemPackages = [
+    hanzoPkgs.hanzo-app-launchers
+    hanzoPkgs.hanzo-ubuntu-compat
+    hanzoPkgs.hanzod
+    hanzoPkgs.hanzo-appd
+  ];
+
+  systemd.services.hanzod = {
+    description = "Hanzo Headless Intelligence Runtime (native hanzod)";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "network.target" ];
+    environment = {
+      HOME = "/var/lib/hanzod";
+      XDG_DATA_HOME = "/var/lib/hanzod";
+      HANZOD_HOST = "127.0.0.1";
+      HANZOD_PORT = "3690";
+    };
+    serviceConfig = {
+      Type = "simple";
+      ExecStart = "${hanzoPkgs.hanzod}/bin/hanzod";
+      StateDirectory = "hanzod";
+      Restart = "on-failure";
+      RestartSec = 3;
+      Nice = 0;
+      CPUQuota = lib.mkDefault "200%";
+      MemoryMax = lib.mkDefault "2G";
+      TimeoutStopSec = lib.mkDefault 5;
+      KillMode = "mixed";
+      DynamicUser = true;
+      NoNewPrivileges = true;
+      ProtectSystem = "strict";
+      PrivateTmp = true;
+    };
+  };
+
+  systemd.services.hanzo-appd = {
+    description = "Hanzo Headless App Bundle & AI Gateway (hanzo-appd)";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "network.target" "hanzod.service" ];
+    environment = {
+      HOME = "/var/lib/hanzo-appd";
+      HANZO_APPD_HOST = "127.0.0.1";
+      HANZO_APPD_PORT = "3695";
+      HANZOD_URL = "http://127.0.0.1:3690";
+      HANZO_ENGINE_URL = lib.mkDefault "http://127.0.0.1:3692";
+      HANZO_PRIVATE_MODE = "1";
+      HANZO_APPS_REGISTRY = "${hanzoPkgs.hanzo-apps-registry}";
+    };
+    serviceConfig = {
+      Type = "simple";
+      ExecStart = "${hanzoPkgs.hanzo-appd}/bin/hanzo-appd";
+      StateDirectory = "hanzo-appd";
+      Restart = "on-failure";
+      RestartSec = 3;
+      Nice = 0;
+      CPUQuota = lib.mkDefault "200%";
+      MemoryMax = lib.mkDefault "2G";
+      TimeoutStopSec = lib.mkDefault 5;
+      KillMode = "mixed";
+      DynamicUser = true;
+      NoNewPrivileges = true;
+      ProtectSystem = "strict";
+      PrivateTmp = true;
+    };
+  };
+}

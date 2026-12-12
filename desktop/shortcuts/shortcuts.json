@@ -1,0 +1,55 @@
+{
+  "$schema": "https://hanzo.ai/schemas/os-shortcuts-v1.json",
+  "version": "1.0.0",
+  "modifier": "SUPER",
+  "categories": [
+    {
+      "id": "core",
+      "name": "Core & Launcher",
+      "bindings": [
+        { "keys": "SUPER + Return", "action": "terminal", "description": "Open Hanzo terminal" },
+        { "keys": "SUPER + Space", "action": "launcher", "description": "Toggle 99-app launcher" },
+        { "keys": "SUPER + A", "action": "agent_overlay", "description": "Toggle Hanzo AI & Agent overlay" },
+        { "keys": "SUPER + Slash", "action": "shortcuts_help", "description": "Toggle keyboard shortcuts overlay" },
+        { "keys": "SUPER + T", "action": "theme_cycle", "description": "Cycle desktop theme (Obsidian / Vantablack / Light)" },
+        { "keys": "SUPER + B", "action": "browser", "description": "Open browser (hanzo.app)" }
+      ]
+    },
+    {
+      "id": "windows",
+      "name": "Window Management",
+      "bindings": [
+        { "keys": "SUPER + Q", "action": "killactive", "description": "Close active window" },
+        { "keys": "SUPER + F", "action": "fullscreen", "description": "Toggle fullscreen" },
+        { "keys": "SUPER + V", "action": "togglefloating", "description": "Toggle floating window" },
+        { "keys": "SUPER + P", "action": "pseudo", "description": "Toggle dwindle pseudo-tiling" },
+        { "keys": "SUPER + S", "action": "togglesplit", "description": "Toggle split orientation" },
+        { "keys": "SUPER + H / J / K / L", "action": "movefocus", "description": "Move focus (left / down / up / right)" },
+        { "keys": "SUPER + SHIFT + H / J / K / L", "action": "movewindow", "description": "Move active window" },
+        { "keys": "SUPER + CTRL + H / J / K / L", "action": "resizeactive", "description": "Resize active window" }
+      ]
+    },
+    {
+      "id": "workspaces",
+      "name": "Workspaces",
+      "bindings": [
+        { "keys": "SUPER + 1..9", "action": "workspace", "description": "Switch to workspace 1-9" },
+        { "keys": "SUPER + SHIFT + 1..9", "action": "movetoworkspace", "description": "Move window to workspace 1-9" },
+        { "keys": "SUPER + 0", "action": "workspace_10", "description": "Switch to workspace 10" },
+        { "keys": "SUPER + Tab", "action": "workspace_previous", "description": "Switch to previous workspace" },
+        { "keys": "SUPER + Grave", "action": "scratchpad", "description": "Toggle scratchpad workspace" }
+      ]
+    },
+    {
+      "id": "capture",
+      "name": "Capture & Session",
+      "bindings": [
+        { "keys": "SUPER + SHIFT + S", "action": "screenshot_region", "description": "Capture region to clipboard" },
+        { "keys": "Print", "action": "screenshot_full", "description": "Capture full screen to clipboard" },
+        { "keys": "SUPER + Escape", "action": "lock", "description": "Lock session" },
+        { "keys": "SUPER + SHIFT + R", "action": "reload", "description": "Reload Hyprland and Quickshell" },
+        { "keys": "SUPER + SHIFT + E", "action": "exit", "description": "Exit Hanzo Wayland session" }
+      ]
+    }
+  ]
+}

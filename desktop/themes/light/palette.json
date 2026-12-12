@@ -1,0 +1,21 @@
+{
+  "name": "light",
+  "label": "Hanzo Light",
+  "mode": "light",
+  "bg": "#FAFAFA",
+  "surface": "#FFFFFF",
+  "surfaceElevated": "#F4F4F5",
+  "border": "#E4E4E7",
+  "borderActive": "#18181B",
+  "fg": "#09090B",
+  "fgMuted": "#52525B",
+  "fgSubtle": "#71717A",
+  "accent": "#09090B",
+  "accentMuted": "#3F3F46",
+  "success": "#16A34A",
+  "warning": "#CA8A04",
+  "danger": "#DC2626",
+  "shadow": "rgba(9, 9, 11, 0.14)",
+  "radius": 6,
+  "borderWidth": 1
+}

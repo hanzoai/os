@@ -1,0 +1,21 @@
+{
+  "name": "obsidian",
+  "label": "Hanzo Obsidian",
+  "mode": "dark",
+  "bg": "#0A0A0B",
+  "surface": "#121215",
+  "surfaceElevated": "#1A1A1F",
+  "border": "#27272E",
+  "borderActive": "#E4E4E7",
+  "fg": "#F4F4F5",
+  "fgMuted": "#A1A1AA",
+  "fgSubtle": "#71717A",
+  "accent": "#FFFFFF",
+  "accentMuted": "#D4D4D8",
+  "success": "#4ADE80",
+  "warning": "#FACC15",
+  "danger": "#F87171",
+  "shadow": "rgba(0, 0, 0, 0.65)",
+  "radius": 6,
+  "borderWidth": 1
+}

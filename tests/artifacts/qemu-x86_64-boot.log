@@ -1,0 +1,713 @@
+Disk image do not exist, creating the virtualisation disk image...
+Formatting '/home/z/.cache/gotmp/tmp.6GFNPIP1l2/tmp.SDB8ttFyR0', fmt=raw size=1073741824
+mke2fs 1.47.2 (1-Jan-2025)
+Discarding device blocks:      0/262144             done                            
+Creating filesystem with 262144 4k blocks and 65536 inodes
+Filesystem UUID: 6ace21be-0da4-459a-a629-a414589e3b34
+Superblock backups stored on blocks: 
+	32768, 98304, 163840, 229376
+
+Allocating group tables: 0/8   done                            
+Writing inode tables: 0/8   done                            
+Creating journal (8192 blocks): done
+Writing superblocks and filesystem accounting information: 0/8   done
+
+Virtualisation disk image created.
+[    0.055428] RDSEED32 is broken. Disabling the corresponding CPUID bit.
+
+[1;32m<<< NixOS Stage 1 >>>[0m
+
+loading module virtio_balloon...
+loading module virtio_console...
+loading module virtio_rng...
+loading module virtio_gpu...
+loading module dm_mod...
+running udev...
+Starting systemd-udevd version 257.10
+kbd_mode: KDSKBMODE: Inappropriate ioctl for device
+%Gstarting device mapper and LVM...
+checking /dev/disk/by-label/nixos...
+fsck (busybox 1.36.1)
+[fsck.ext4 (1) -- /mnt-root/] fsck.ext4 -a /dev/disk/by-label/nixos
+nixos: clean, 12/65536 files, 13019/262144 blocks
+mounting /dev/disk/by-label/nixos on /...
+mounting nix-store on /nix/.ro-store...
+mounting tmpfs on /nix/.rw-store...
+mounting overlay on /nix/store...
+mounting shared on /tmp/shared...
+mounting xchg on /tmp/xchg...
+
+[1;32m<<< NixOS Stage 2 >>>[0m
+
+running activation script...
+setting up /etc...
+starting systemd...
+[!p]104[?7h
+[0;1;39mWelcome to [0m[0;38;2;126;186;228mNixOS 25.05 (Warbler)[0m[0;1;39m![0m
+
+[[0;1;31m  !!  [0m] This OS version (NixOS 25.05 (Warbler)) is past its end-of-support date (2025-12-31)
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/modprobe[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/serial-getty[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mUser and Session Slice[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[[0;32m  OK  [0m] Started [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+         Expecting device [0;1;39m/dev/ttyS0[0m...
+[[0;32m  OK  [0m] Reached target [0;1;39mLocal Encrypted Volumes[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mContainers[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPath Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mRemote File Systems[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSlice Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSwaps[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mProcess Core Dump Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mCredential Encryption/Decryption[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Audit Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Socket (/dev/log)[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Sockets[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mUserspace Out-Of-Memory (OOM) Killer Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Control Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Kernel Socket[0m.
+         Mounting [0;1;39mHuge Pages File System[0m...
+         Mounting [0;1;39mPOSIX Message Queue File System[0m...
+         Mounting [0;1;39mKernel Debug File System[0m...
+         Mounting [0;1;39mKernel Trace File System[0m...
+         Starting [0;1;39mCreate List of Static Device Nodes[0m...
+         Starting [0;1;39mLoad Kernel Module 9pnet_virtio[0m...
+         Starting [0;1;39mLoad Kernel Module configfs[0m...
+         Starting [0;1;39mLoad Kernel Module drm[0m...
+         Starting [0;1;39mLoad Kernel Module efi_pstore[0m...
+         Starting [0;1;39mLoad Kernel Module fuse[0m...
+         Starting [0;1;39mmount-pstore.service[0m...
+         Starting [0;1;39mJournal Service[0m...
+         Starting [0;1;39mLoad Kernel Modules[0m...
+         Starting [0;1;39mUserspace Out-Of-Memory (OOM) Killer[0m...
+         Starting [0;1;39mRemount Root and Kernel File Systems[0m...
+         Starting [0;1;39mColdplug All udev Devices[0m...
+[[0;32m  OK  [0m] Mounted [0;1;39mHuge Pages File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mPOSIX Message Queue File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mKernel Debug File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mKernel Trace File System[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate List of Static Device Nodes[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module 9pnet_virtio[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module configfs[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module drm[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module efi_pstore[0m.
+         Mounting [0;1;39mKernel Configuration File System[0m...
+         Starting [0;1;39mCreate Static Device Nodes in /dev gracefully[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mRemount Root and Kernel File Systems[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mKernel Configuration File System[0m.
+[[0;32m  OK  [0m] Started [0;1;39mJournal Service[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module fuse[0m.
+         Starting [0;1;39mFlush Journal to Persistent Storage[0m...
+         Starting [0;1;39mLoad/Save OS Random Seed[0m...
+[[0;32m  OK  [0m] Started [0;1;39mUserspace Out-Of-Memory (OOM) Killer[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Modules[0m.
+         Starting [0;1;39mFirewall[0m...
+         Starting [0;1;39mApply Kernel Variables[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mColdplug All udev Devices[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+         Starting [0;1;39mCreate Static Device Nodes in /dev[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mLoad/Save OS Random Seed[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mFirst Boot Complete[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mFlush Journal to Persistent Storage[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mApply Kernel Variables[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Local File Systems[0m.
+         Starting [0;1;39mRule-based Manager for Device Events and Files[0m...
+[[0;32m  OK  [0m] Started [0;1;39mRule-based Manager for Device Events and Files[0m.
+         Starting [0;1;39mLoad Kernel Module fuse[0m...
+[[0;32m  OK  [0m] Found device [0;1;39m/dev/ttyS0[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module fuse[0m.
+         Starting [0;1;39mVirtual Console Setup[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mFirewall[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mVirtual Console Setup[0m.
+         Starting [0;1;39mVirtual Console Setup[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mVirtual Console Setup[0m.
+         Starting [0;1;39mVirtual Console Setup[0m...
+         Mounting [0;1;39m/run/wrappers[0m...
+         Mounting [0;1;39mFUSE Control File System[0m...
+[[0;32m  OK  [0m] Mounted [0;1;39mFUSE Control File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39m/run/wrappers[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLocal File Systems[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mBoot Entries Service Socket[0m.
+         Starting [0;1;39mCreate SUID/SGID Wrappers[0m...
+         Starting [0;1;39mSave Transient machine-id to Disk[0m...
+         Starting [0;1;39mCreate System Files and Directories[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mCreate System Files and Directories[0m.
+         Starting [0;1;39mRebuild Journal Catalog[0m...
+         Starting [0;1;39mRecord System Boot/Shutdown in UTMP[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mRecord System Boot/Shutdown in UTMP[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mRebuild Journal Catalog[0m.
+         Starting [0;1;39mUpdate is Completed[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mUpdate is Completed[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mSave Transient machine-id to Disk[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mVirtual Console Setup[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate SUID/SGID Wrappers[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mmount-pstore.service[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDiscard unused filesystem blocks once a week[0m.
+[[0;32m  OK  [0m] Started [0;1;39mlogrotate.timer[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDaily Cleanup of Temporary Directories[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mNix Daemon Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mOpenSSH Server Socket…temd-ssh-generator, AF_UNIX Local)[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mOpenSSH Server Socket (systemd-ssh-generator, AF_VSOCK)[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mHostname Service Socket[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSocket Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mBasic System[0m.
+         Starting [0;1;39mNetwork Manager Script Dispatcher Service[0m...
+         Starting [0;1;39mKernel Auditing[0m...
+         Starting [0;1;39mD-Bus System Message Bus[0m...
+         Starting [0;1;39mHome Manager environment for hanzo[0m...
+         Starting [0;1;39mLogrotate configuration check[0m...
+         Starting [0;1;39mName Service Cache Daemon (nsncd)[0m...
+[[0;32m  OK  [0m] Started [0;1;39mReset console on configuration changes[0m.
+         Starting [0;1;39mresolvconf update[0m...
+         Starting [0;1;39mSSH Host Keys Generation[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mKernel Auditing[0m.
+[[0;1;31mFAILED[0m] Failed to start [0;1;39mLogrotate configuration check[0m.
+See 'systemctl status logrotate-checkconf.service' for details.
+[[0;32m  OK  [0m] Started [0;1;39mName Service Cache Daemon (nsncd)[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mHost and Network Name Lookups[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mUser and Group Name Lookups[0m.
+         Starting [0;1;39mUser Login Management[0m...
+[[0;32m  OK  [0m] Started [0;1;39mNix Daemon[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mHost and Network Name Lookups[0m.
+         Stopping [0;1;39mHost and Network Name Lookups[0m...
+[[0;32m  OK  [0m] Stopped target [0;1;39mUser and Group Name Lookups[0m.
+         Stopping [0;1;39mUser and Group Name Lookups[0m...
+         Stopping [0;1;39mName Service Cache Daemon (nsncd)[0m...
+[[0;32m  OK  [0m] Started [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mName Service Cache Daemon (nsncd)[0m.
+         Starting [0;1;39mName Service Cache Daemon (nsncd)[0m...
+[[0;32m  OK  [0m] Started [0;1;39mNetwork Manager Script Dispatcher Service[0m.
+[[0;32m  OK  [0m] Started [0;1;39mUser Login Management[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mresolvconf update[0m.
+[[0;32m  OK  [0m] Started [0;1;39mName Service Cache Daemon (nsncd)[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Network[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mHost and Network Name Lookups[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mUser and Group Name Lookups[0m.
+         Starting [0;1;39mNetwork Manager[0m...
+         Starting [0;1;39mNetworking Setup[0m...
+         Starting [0;1;39mHostname Service[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mNetworking Setup[0m.
+[[0;32m  OK  [0m] Started [0;1;39mHostname Service[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mLoad/Save RF Kill Switch Status /dev/rfkill Watch[0m.
+[[0;32m  OK  [0m] Started [0;1;39mNetwork Manager[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mNetwork[0m.
+[[0;32m  OK  [0m] Started [0;1;39mHanzo Local Intelligence & App Runtime (native hanzod)[0m.
+[[0;32m  OK  [0m] Started [0;1;39mHanzo Local App Bundle & AI Gateway (hanzo-appd)[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mSSH Host Keys Generation[0m.
+[[0;32m  OK  [0m] Started [0;1;39mSSH Daemon[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mHost and Network Name Lookups[0m.
+         Stopping [0;1;39mHost and Network Name Lookups[0m...
+[[0;32m  OK  [0m] Stopped target [0;1;39mUser and Group Name Lookups[0m.
+         Stopping [0;1;39mUser and Group Name Lookups[0m...
+         Stopping [0;1;39mName Service Cache Daemon (nsncd)[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mName Service Cache Daemon (nsncd)[0m.
+         Starting [0;1;39mName Service Cache Daemon (nsncd)[0m...
+[[0;32m  OK  [0m] Started [0;1;39mName Service Cache Daemon (nsncd)[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mHost and Network Name Lookups[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mUser and Group Name Lookups[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mHome Manager environment for hanzo[0m.
+         Starting [0;1;39mPermit User Sessions[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mPermit User Sessions[0m.
+[[0;32m  OK  [0m] Started [0;1;39mgreetd.service[0m.
+[[0;32m  OK  [0m] Started [0;1;39mSerial Getty on ttyS0[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLogin Prompts[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mMulti-User System[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mGraphical Interface[0m.
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+
+[1;32m<<< Welcome to NixOS 25.05.20260102.ac62194 (x86_64) - ttyS0 >>>[0m
+
+Run 'nixos-help' for the NixOS manual.
+
+hanzo-os login: root (automatic login)
+
+[?2004h
+[1;31m[]0;root@hanzo-os: ~root@hanzo-os:~]#[0m cat <<'EOF' > /tmp/hanzo-guest-verify.py
+[?2004l[?2004h> import json, os, subprocess, time, urllib.error, urllib.request
+[?2004l[?2004h> 
+[?2004l[?2004h> def run(cmd, timeout=15):
+[?2004l[?2004h>     try:
+[?2004lIGNATURE=[?2004h>         p = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+[?2004l[?2004h>         return p.returncode, p.stdout.strip(), p.stderr.strip()
+[?2004l[?2004h>     except subprocess.TimeoutExpired:
+[?2004l[?2004h>         return 124, "", f"timeout after {timeout}s"
+[?2004l[?2004h> 
+[?2004l[?2004h> # Wait up to 25s for Hyprland + quickshell + hanzod + hanzo-appd
+[?2004l[?2004h> hypr_ok = False
+[?2004l[?2004h> qs_ok = False
+[?2004l[?2004h> for _ in range(25):
+[?2004l[?2004h>     rc1, out1, _ = run("pgrep -x Hyprland || pgrep -f '[H]yprland'")
+[?2004l[?2004h>     rc2, out2, _ = run("pgrep -f '[q]uickshell'")
+[?2004l[?2004h>     if rc1 == 0 and rc2 == 0:
+[?2004l[?2004h>         hypr_ok = True
+[?2004l[?2004h>         qs_ok = True
+[?2004l[?2004h>         break
+[?2004l[?2004h>     time.sleep(1)
+[?2004l[?2004h> 
+[?2004l[?2004h> opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+[?2004l[?2004h> 
+[?2004l[?2004h> def http_get(url):
+[?2004l[?2004h>     with opener.open(url, timeout=5) as r:
+[?2004l[?2004h>         return r.status, r.read().decode("utf-8", errors="replace")
+[?2004l[?2004h> 
+[?2004l[?2004h> def http_post(url, body):
+[?2004l[?2004h>     req = urllib.request.Request(
+[?2004l[?2004h>         url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}, method="POST"
+[?2004l[?2004h>     )
+[?2004l[?2004h>     try:
+[?2004l[?2004h>         with opener.open(req, timeout=10) as r:
+[?2004l[?2004h>             return r.status, r.read().decode("utf-8", errors="replace")
+[?2004l[?2004h>     except urllib.error.HTTPError as e:
+[?2004l[?2004h>         return e.code, e.read().decode("utf-8", errors="replace")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Wait for hanzod (:3690) and hanzo-appd (:3695) to be reachable
+[?2004l[?2004h> for _ in range(20):
+[?2004l[?2004h>     try:
+[?2004l[?2004h>         r1, _ = http_get("http://127.0.0.1:3690/healthz")
+[?2004l[?2004h>         r2, _ = http_get("http://127.0.0.1:3695/healthz")
+[?2004l[?2004h>         if r1 == 200 and r2 == 200:
+[?2004l[?2004h>             break
+[?2004l[?2004h>     except Exception:
+[?2004l[?2004h>         time.sleep(0.5)
+[?2004l[?2004h> 
+[?2004l[?2004h> _, uname, _ = run("uname -a")
+[?2004l[?2004h> _, hanzod_state, _ = run("systemctl is-active hanzod.service")
+[?2004l[?2004h> _, appd_state, _ = run("systemctl is-active hanzo-appd.service")
+[?2004l[?2004h> _, hanzod_ver, _ = run("hanzod --version || true")
+[?2004l[?2004h> try:
+[?2004l[?2004h>     hanzod_rc, hanzod_health = http_get("http://127.0.0.1:3690/healthz")
+[?2004l[?2004h>     ai_rc, ai_raw = http_get("http://127.0.0.1:3695/v1/ai/status")
+[?2004l[?2004h> except Exception as exc:
+[?2004l[?2004h>     _, j_out, _ = run("journalctl -u hanzod.service -u hanzo-appd.service -n 40 --no-pager")
+[?2004l[?2004h>     print("DIAG_JOURNAL:\n" + j_out)
+[?2004l[?2004h>     raise
+[?2004l[?2004h> ai_status = json.loads(ai_raw)
+[?2004l[?2004h> 
+[?2004lt[?2004h> # Negative test: no inference engine running -> must fail closed with 503
+[?2004l[?2004h> chat_no_engine_rc, chat_no_engine_raw = http_post(
+[?2004l[?2004h>     "http://127.0.0.1:3695/v1/chat/completions",
+[?2004l[?2004h>     {"model": "nonexistent-local-model", "messages": [{"role": "user", "content": "ping"}]},
+[?2004l[?2004h> )
+[?2004lnt[?2004h> 
+[?2004l([?2004h> # Local bundle install + serve test
+[?2004l[?2004h> inst_rc, inst_raw = http_post("http://127.0.0.1:3695/v1/apps/install", {"app": "chat"})
+[?2004l[?2004h> ent_chat_rc, ent_chat_raw = http_get("http://127.0.0.1:3695/v1/entitlements/check?app=chat")
+[?2004l[?2004h> ent_agents_rc, ent_agents_raw = http_get("http://127.0.0.1:3695/v1/entitlements/check?app=agents")
+[?2004l[?2004h> app_html_rc, app_html = http_get("http://127.0.0.1:3695/apps/chat/")
+[?2004l[?2004h> 
+[?2004l[?2004h> open_chat_rc, open_chat_out, _ = run("hanzo-desktop-open chat --print-url")
+[?2004l[?2004h> open_agents_rc, _, open_agents_err = run("hanzo-desktop-open agents --print-url")
+[?2004l[?2004h> _, desktop_count_s, _ = run("ls /run/current-system/sw/share/applications/hanzo-app-*.desktop | wc -l")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Capture real Wayland screenshot from user hanzo's Hyprland session
+[?2004l[?2004h> _, hanzo_uid, _ = run("id -u hanzo")
+[?2004l[?2004h> _, wayland_sock, _ = run(f"ls /run/user/{hanzo_uid}/wayland-[0-9] 2>/dev/null | head -n1 | xargs -r basename")
+[?2004l[?2004h> wayland_disp = wayland_sock or "wayland-1"
+[?2004l[?2004h> _, hypr_sig, _ = run(f"ls /run/user/{hanzo_uid}/hypr 2>/dev/null | head -n1")
+[?2004l[?2004h> time.sleep(2)
+[?2004l[?2004h> shot_rc, shot_out, shot_err = run(
+[?2004l[?2004h>     f"runuser -u hanzo -- env XDG_RUNTIME_DIR=/run/user/{hanzo_uid} WAYLAND_DISPLAY={wayland_disp} HYPRLAND_INSTANCE_SIGNATURE={hypr_sig} sh -c 'hyprctl dispatch exec \"grim /tmp/hanzo-desktop.png\" && sleep 2 && test -s /tmp/hanzo-desktop.png'",
+[?2004l[?2004h>     timeout=15,
+[?2004l[?2004h> )
+[?2004l[?2004h> shot_b64 = ""
+[?2004l[?2004h> if shot_rc == 0 and os.path.isfile("/tmp/hanzo-desktop.png"):
+[?2004l[?2004h>     import base64
+[?2004l[?2004h>     shot_b64 = base64.b64encode(open("/tmp/hanzo-desktop.png", "rb").read()).decode("ascii")
+[?2004l[?2004h> 
+[?2004l[?2004h> _, ps_after, _ = run("ps -ef | grep -E 'Hypr|quick' | grep -v grep || true")
+[?2004l[?2004h> _, qs_log, _ = run("cat /tmp/quickshell.log 2>&1 || true")
+[?2004l[?2004h> _, mons, _ = run(f"runuser -u hanzo -- env XDG_RUNTIME_DIR=/run/user/{hanzo_uid} WAYLAND_DISPLAY={wayland_disp} HYPRLAND_INSTANCE_SIGNATURE={hypr_sig} hyprctl monitors 2>&1 || true")
+[?2004l[?2004h> diag_info = {"shot_rc": shot_rc, "shot_err": shot_err, "wayland_disp": wayland_disp, "hypr_sig": hypr_sig, "ps_after": ps_after, "monitors": mons, "qs_log": qs_log}
+[?2004l[?2004h> if not (hypr_ok and qs_ok and shot_rc == 0):
+[?2004l[?2004h>     _, diag_info["greetd_journal"], _ = run("journalctl -u greetd.service -n 30 --no-pager")
+[?2004l[?2004h>     _, diag_info["session_log"], _ = run("cat /tmp/hanzo-session.log 2>&1 || true")
+[?2004l[?2004h>     _, diag_info["quickshell_log"], _ = run("cat /tmp/quickshell.log 2>&1 || true")
+[?2004l[?2004h>     _, diag_info["drm_devs"], _ = run("ls -la /dev/dri /run/user/1000 2>&1 || true")
+[?2004l[?2004h>     _, diag_info["hypr_logs"], _ = run("sed -n '45,100p' $(ls /home/hanzo/.cache/hyprland/hyprlandCrashReport*.txt 2>/dev/null | head -n1) 2>&1 || true")
+[?2004l[?2004h>     _, diag_info["ps_desktop"], _ = run("ps -ef | grep -E 'Hypr|quick|greet|hanzo-session' | grep -v grep || true")
+[?2004l[?2004h>     _, diag_info["qs_cfg"], _ = run("ls -la /home/hanzo/.config/hypr /home/hanzo/.config/quickshell/hanzo 2>&1 || true")
+[?2004l[?2004h>     _, diag_info["hyprctl_monitors"], _ = run(
+[?2004l[?2004h>         f"runuser -u hanzo -- env XDG_RUNTIME_DIR=/run/user/{hanzo_uid} WAYLAND_DISPLAY={wayland_disp} HYPRLAND_INSTANCE_SIGNATURE=$(ls /run/user/{hanzo_uid}/hypr 2>/dev/null | head -n1) hyprctl monitors 2>&1 || true",
+[?2004l[?2004h>         timeout=10,
+[?2004l[?2004h>     )
+[?2004l[?2004h> 
+[?2004l[?2004h> result = {
+[?2004l[?2004h>     "uname": uname,
+[?2004l[?2004h>     "hyprland_running": hypr_ok,
+[?2004l[?2004h>     "quickshell_running": qs_ok,
+[?2004l[?2004h>     "diag_info": diag_info,
+[?2004l[?2004h>     "hanzod_service": hanzod_state,
+[?2004l[?2004h>     "hanzod_version": hanzod_ver,
+[?2004l[?2004h>     "hanzo_appd_service": appd_state,
+[?2004l[?2004h>     "hanzod_health_rc": hanzod_rc,
+[?2004l[?2004h>     "ai_status": ai_status,
+[?2004l[?2004h>     "no_engine_chat_rc": chat_no_engine_rc,
+[?2004l[?2004h>     "no_engine_chat_body": json.loads(chat_no_engine_raw),
+[?2004l[?2004h>     "bundle_install_rc": inst_rc,
+[?2004l[?2004h>     "entitlement_chat": json.loads(ent_chat_raw),
+[?2004l[?2004h>     "entitlement_agents": json.loads(ent_agents_raw),
+[?2004l[?2004h>     "local_chat_app_rc": app_html_rc,
+[?2004l[?2004h>     "local_chat_app_title": ("HANZO CHAT" in app_html),
+[?2004l[?2004h>     "open_chat_rc": open_chat_rc,
+[?2004l[?2004h>     "open_chat_url": open_chat_out,
+[?2004l[?2004h>     "open_agents_rc": open_agents_rc,
+[?2004l[?2004h>     "desktop_count": int(desktop_count_s),
+[?2004l[?2004h>     "screenshot_ok": bool(shot_b64),
+[?2004l[?2004h>     "screenshot_b64_len": len(shot_b64),
+[?2004l[?2004h> }
+[?2004l[?2004h> print("=== HANZO_VM_JSON_START ===")
+[?2004l[?2004h> print(json.dumps(result))
+[?2004l[?2004h> print("=== HANZO_VM_JSON_END ===")
+[?2004l[?2004h> if shot_b64:
+[?2004l[?2004h>     print("=== HANZO_SCREENSHOT_START ===")
+[?2004l[?2004h>     print(shot_b64)
+[?2004l[?2004h>     print("=== HANZO_SCREENSHOT_END ===")
+[?2004l[?2004h> EOF
+[?2004l[?2004h
+[1;31m[]0;root@hanzo-os: ~root@hanzo-os:~]#[0m python3 /tmp/hanzo-guest-verify.py
+[?2004l=== HANZO_VM_JSON_START ===
+{"uname": "Linux hanzo-os 6.12.63 #1-NixOS SMP PREEMPT_DYNAMIC Thu Dec 18 12:55:23 UTC 2025 x86_64 GNU/Linux", "hyprland_running": true, "quickshell_running": true, "diag_info": {"shot_rc": 0, "shot_err": "", "wayland_disp": "wayland-1", "hypr_sig": "9958d297641b5c84dcff93f9039d80a5ad37ab00_1796867371_1737004057", "ps_after": "hanzo       1160    1146 62 01:49 tty1     00:00:05 /run/current-system/sw/bin/Hyprland --config /etc/hanzo/hyprland-vm.conf\nhanzo       1227       1  8 01:49 tty1     00:00:00 quickshell -p /home/hanzo/.config/quickshell/hanzo/shell.qml", "monitors": "Monitor Virtual-1 (ID 0):\n\t1280x800@60.00000 at 0x0\n\tdescription: Red Hat Inc. QEMU Monitor\n\tmake: Red Hat, Inc.\n\tmodel: QEMU Monitor\n\tserial: \n\tactive workspace: 1 (1)\n\tspecial workspace: 0 ()\n\treserved: 0 32 0 0\n\tscale: 1.00\n\ttransform: 0\n\tfocused: yes\n\tdpmsStatus: 1\n\tvrr: false\n\tsolitary: 0\n\tactivelyTearing: false\n\tdirectScanoutTo: 0\n\tdisabled: false\n\tcurrentFormat: XRGB8888\n\tmirrorOf: none\n\tavailableModes: 1280x800@74.99Hz 1920x1080@60.00Hz 1920x1080@50.00Hz 1600x1200@60.00Hz 1680x1050@59.95Hz 1400x1050@59.98Hz 1280x1024@60.02Hz 1440x900@59.89Hz 1280x960@60.00Hz 1360x768@60.02Hz 1280x768@59.87Hz 1024x768@60.00Hz 800x600@60.32Hz 640x480@60.00Hz 640x480@59.94Hz", "qs_log": "\u001b[32m  INFO\u001b[0m: Launching config: \"/home/hanzo/.config/quickshell/hanzo/shell.qml\"\n\u001b[32m  INFO\u001b[0m: Shell ID: \"6ac8900943b51b93562ea464c1ff6fbb\" Path ID \"6ac8900943b51b93562ea464c1ff6fbb\"\n\u001b[32m  INFO\u001b[0m: Saving logs to \"/run/user/1000/quickshell/by-id/3ylq3tpt/log.qslog\"\nlibEGL warning: pci id for fd 26: 1234:1111, driver (null)\n\npci id for fd 27: 1234:1111, driver (null)\nkmsro: driver missing\nlibEGL warning: egl: failed to create dri2 screen\nlibEGL warning: egl: failed to create dri2 screen\n\u001b[32m  INFO\u001b[0m: Configuration Loaded\n\u001b[33m  WARN\u001b[97m scene\u001b[0m: QML FileView at @shell.qml[49:5]: Read of /home/hanzo/.cache/hanzo/shell-cmd failed: File does not exist.\n\u001b[33m  WARN\u001b[97m qt.qpa.services\u001b[0m: Failed to register with host portal QDBusError(\"org.freedesktop.portal.Error.Failed\", \"Could not register app ID: Connection already associated with an application ID\")"}, "hanzod_service": "active", "hanzod_version": "hanzod 0.6.1 (dev=hanzo-gen harness=hanzo-gen/0.2.0 chain=steward engine=managed)", "hanzo_appd_service": "active", "hanzod_health_rc": 200, "ai_status": {"status": "ok", "healthy": true, "service": "hanzod+hanzo-appd", "mode": "no-engine", "hanzod_online": true, "inference_configured": true, "inference_ready": false, "active_model": null, "models": [], "private_mode": true, "cloud_fallback": false, "active_agents": 0, "agents": [], "entitlement_tier": "free", "catalog_count": 99}, "no_engine_chat_rc": 503, "no_engine_chat_body": {"error": {"code": "local_inference_unavailable", "message": "No local inference engine is running. Start llama-server or configure HANZO_ENGINE_URL."}}, "bundle_install_rc": 200, "entitlement_chat": {"app": "chat", "tier": "free", "allowed": true, "local_installed": true, "bundle_sha256": "aa48c16c0d8bce9752f7ed3c875a31c066993feb46e161920c692336f13c406f", "private_mode": true, "entitlement_owner": "iam+entitlement-service+hanzod+cloud-ingress", "reason": "free_tier"}, "entitlement_agents": {"app": "agents", "tier": "founders", "allowed": false, "local_installed": false, "bundle_sha256": null, "private_mode": true, "entitlement_owner": "iam+entitlement-service+hanzod+cloud-ingress", "reason": "requires_iam_entitlement"}, "local_chat_app_rc": 200, "local_chat_app_title": true, "open_chat_rc": 0, "open_chat_url": "http://127.0.0.1:3695/apps/chat/", "open_agents_rc": 3, "desktop_count": 99, "screenshot_ok": true, "screenshot_b64_len": 21588}
+=== HANZO_VM_JSON_END ===
+=== HANZO_SCREENSHOT_START ===
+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Hbv7PnFQ6s9Ux5x5Xv6CuCWOV7XLiabvM++evbxub2vm0751yZMX1/9rwVXRSfuDpX+k1+Z5f/Wlyst2J3/nqqbNuuHNw1drvB2w8STqTDtls7oPfJEkqHQq5QkhnikK28YNbk1Q69dER3EI+99/fokm6qCjJNa68KzaUbHfCd87Yduo9V10zcF5DKO2031cvOPP84xZe+9jExvYHffkLHYbeetEjFTWFpNVOX/npGafs997Nr65uPzGwATqeuEPbA3q2PWSbJQOnL3xh4rzHxqx6uyRJkiRJpUI+9/Gf4yRVlA7Z7Apn0abS6UIut7Zl5ypW7ql0uhCSombNile4ce2jrXK8dYqDJJ1Ocrl8KpX6+OnAqxstpIpL0yH/0W3p1AezK0y797zjHy80P+z39x2SfIrXaloydejwuelmXXbY7eTvpquuvm/Uun6u0tol7fY564dHtV+8OLRts+DpW+56c1HLvb5+4cHFVfVFZa2Kpj1+y1/fWBDar9gXxf2OPvv4niVlzUN1XcO0/9x874gW+5xx4QHpqmyz1i2WDfrLzY9X1K20zfBsWKFukrYHnPnjQysfvPrPg5sf+O0zw33XPDtn/R7Gbc957MmL+6XyIUlCoRDSuSFXfu5rbx//yP07/fmoHzxTvd4PR+tjb37+usNbhHzD4vGP/+YHv3zy/abugS3e+sTf3HnVca1euODQi56vCSGEVOejrrrruq/0a1FYMuruC8/65WvrkS0t9/zBX/50/h7lRfXTnrzirIsfmdoYQijd9pTf3nnFkcVPfvuIn76+ljgoP+bmJy+tuez4n75cFUIo2+X8W+646OCORfUznv31t354b8Va90B9+idmte69Xdncec369m7937XF0iEPXP/L31x9xZ1ju39uQJeVb0na7bZvx6F33XjjzTfc/V6HvXdstzHPY0tCTWb3K5596vu9N8a++EyrMOONp9+etKShYcH4sXNKO3Vs3pThsrWVixZWle5yymn9Ku7+04szmzzFdJeDv3hA/Uv/GLhwo7ycpfJ1ixcuXLBw4YIly3JNHCtpvecxB4W3nn63sslTS+dnvvPKmCW1ixcuXNapf5+ad96asuE7IULItCgrzJowZVF944IpUyuLyppv4Jn0IYQQmnXv1XHOoDcrFtc3Lhrz5rCabr06NWU4YL2kynf98hXX3XTrdTfcev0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oCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIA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AFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAPP/7deBAAAAAIAgf+tBLosAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACABQEGAABgQYABAABYEGAAAAAWBBgAAIAFAQYAAGBBgAEAAFgQYAAAABYEGAAAgAUBBgAAYEGAAQAAWBBgAAAAFgQYAACAhQCsGlpP299TTwAAAABJRU5ErkJggg==
+=== HANZO_SCREENSHOT_END ===
+[?2004h
+[1;31m[]0;root@hanzo-os: ~root@hanzo-os:~]#[0m echo "GUEST_VERIFY_EXIT=$?"
+[?2004lGUEST_VERIFY_EXIT=0
+[?2004h
+[1;31m[]0;root@hanzo-os: ~root@hanzo-os:~]#[0m poweroff
+[?2004l[?2004h
+         Stopping [0;1;39mSession 1 of User hanzo[0m...
+[1;31m[]0;root@han[[0;32m  OK  [0m] Stopped target [0;1;39mGraphical Interface[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mMulti-User System[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLogin Prompts[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mContainers[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mHost and Network Name Lookups[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDiscard unused filesystem blocks once a week[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mlogrotate.timer[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDaily Cleanup of Temporary Directories[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mLoad/Save RF Kill Switch Status /dev/rfkill Watch[0m.
+         Mounting [0;1;39m/run/initramfs[0m...
+         Stopping [0;1;39mKernel Auditing[0m...
+         Stopping [0;1;39mgreetd.service[0m...
+         Stopping [0;1;39mHanzo Local App Bundle & AI Gateway (hanzo-appd)[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mmount-pstore.service[0m.
+         Stopping [0;1;39mNix Daemon[0m...
+         Stopping [0;1;39mAuthorization Manager[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mReset console on configuration changes[0m.
+         Stopping [0;1;39mRealtimeKit Scheduling Policy Service[0m...
+         Starting [0;1;39mSave Hardware Clock[0m...
+         Stopping [0;1;39mSerial Getty on ttyS0[0m...
+         Stopping [0;1;39mSSH Daemon[0m...
+         Stopping [0;1;39mHostname Service[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mSave Transient machine-id to Disk[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mFirst Boot Complete[0m.
+         Stopping [0;1;39mLoad/Save OS Random Seed[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mNix Daemon[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mHostname Service[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mHanzo Local App Bundle & AI Gateway (hanzo-appd)[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSSH Daemon[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mgreetd.service[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSerial Getty on ttyS0[0m.
+[!p]104[?7h[6n[32766;32766H[6n[[0;32m  OK  [0m] Stopped [0;1;39mRealtimeKit Scheduling Policy Service[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mAuthorization Manager[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39m/run/initramfs[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mKernel Auditing[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSession 1 of User hanzo[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSession 3 of User root[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/serial-getty[0m.
+         Starting [0;1;39mGenerate shutdown ramfs[0m...
+         Stopping [0;1;39mHanzo Local Intelligence & App Runtime (native hanzod)[0m...
+         Stopping [0;1;39mPermit User Sessions[0m...
+         Stopping [0;1;39mUser Manager for UID 0[0m...
+         Stopping [0;1;39mUser Manager for UID 1000[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mHanzo Local Intelligence & App Runtime (native hanzod)[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mPermit User Sessions[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mNetwork[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mRemote File Systems[0m.
+         Stopping [0;1;39mNetwork Manager[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mNetworking Setup[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/user/1000/doc[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Manager for UID 1000[0m.
+         Stopping [0;1;39mUser Runtime Directory /run/user/1000[0m...
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/user/1000[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Runtime Directory /run/user/1000[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /user/1000[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Manager for UID 0[0m.
+         Stopping [0;1;39mUserspace Out-Of-Memory (OOM) Killer[0m...
+         Stopping [0;1;39mUser Runtime Directory /run/user/0[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mUserspace Out-Of-Memory (OOM) Killer[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mGenerate shutdown ramfs[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/user/0[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Runtime Directory /run/user/0[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /user/0[0m.
+         Stopping [0;1;39mUser Login Management[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Login Management[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mUser and Group Name Lookups[0m.
+         Stopping [0;1;39mName Service Cache Daemon (nsncd)[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mName Service Cache Daemon (nsncd)[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mSave Hardware Clock[0m.
+[[0m[0;31m*     [0m] (1 of 2) A stop job is running for …d/Save OS Random Seed (3s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (1 of 2) A stop job is running for …d/Save OS Random Seed (3s / 10min)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for …d/Save OS Random Seed (4s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for Network Manager (4s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (2 of 2) A stop job is running for Network Manager (5s / 1min 30s)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for Network Manager (5s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for …d/Save OS Random Seed (6s / 10min)
+M[K[     [0;31m*[0m] (1 of 2) A stop job is running for …d/Save OS Random Seed (6s / 10min)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for …d/Save OS Random Seed (7s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for Network Manager (7s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (2 of 2) A stop job is running for Network Manager (8s / 1min 30s)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for Network Manager (8s / 1min 30s)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for …d/Save OS Random Seed (9s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (1 of 2) A stop job is running for …d/Save OS Random Seed (9s / 10min)
+M[K[[0m[0;31m*     [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (10s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for Network Manager (10s / 1min 30s)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (2 of 2) A stop job is running for Network Manager (11s / 1min 30s)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for Network Manager (11s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (12s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (1 of 2) A stop job is running for …/Save OS Random Seed (12s / 10min)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for …/Save OS Random Seed (13s / 10min)
+M[K[     [0;31m*[0m] (2 of 2) A stop job is running for Network Manager (13s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (2 of 2) A stop job is running for Network Manager (14s / 1min 30s)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for Network Manager (14s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (15s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (15s / 10min)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (16s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for Network Manager (16s / 1min 30s)
+M[K[[0m[0;31m*     [0m] (2 of 2) A stop job is running for Network Manager (17s / 1min 30s)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for Network Manager (17s / 1min 30s)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (18s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (18s / 10min)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (19s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for Network Manager (19s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (2 of 2) A stop job is running for Network Manager (20s / 1min 30s)
+M[K[     [0;31m*[0m] (2 of 2) A stop job is running for Network Manager (20s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for …/Save OS Random Seed (21s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (1 of 2) A stop job is running for …/Save OS Random Seed (21s / 10min)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (22s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for Network Manager (22s / 1min 30s)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (2 of 2) A stop job is running for Network Manager (23s / 1min 30s)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for Network Manager (23s / 1min 30s)
+M[K[[0m[0;31m*     [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (24s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (24s / 10min)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (25s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for Network Manager (25s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (2 of 2) A stop job is running for Network Manager (26s / 1min 30s)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for Network Manager (26s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for …/Save OS Random Seed (27s / 10min)
+M[K[     [0;31m*[0m] (1 of 2) A stop job is running for …/Save OS Random Seed (27s / 10min)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for …/Save OS Random Seed (28s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for Network Manager (28s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (2 of 2) A stop job is running for Network Manager (29s / 1min 30s)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for Network Manager (29s / 1min 30s)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (30s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (30s / 10min)
+M[K[[0m[0;31m*     [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (31s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for Network Manager (31s / 1min 30s)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (2 of 2) A stop job is running for Network Manager (32s / 1min 30s)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for Network Manager (32s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (33s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (1 of 2) A stop job is running for …/Save OS Random Seed (33s / 10min)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for …/Save OS Random Seed (34s / 10min)
+M[K[     [0;31m*[0m] (2 of 2) A stop job is running for Network Manager (34s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (2 of 2) A stop job is running for Network Manager (35s / 1min 30s)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for Network Manager (35s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (36s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (36s / 10min)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (37s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for Network Manager (37s / 1min 30s)
+M[K[[0m[0;31m*     [0m] (2 of 2) A stop job is running for Network Manager (38s / 1min 30s)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for Network Manager (38s / 1min 30s)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (39s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (39s / 10min)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (40s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for Network Manager (40s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (2 of 2) A stop job is running for Network Manager (41s / 1min 30s)
+M[K[     [0;31m*[0m] (2 of 2) A stop job is running for Network Manager (41s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for …/Save OS Random Seed (42s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (1 of 2) A stop job is running for …/Save OS Random Seed (42s / 10min)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (43s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for Network Manager (43s / 1min 30s)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (2 of 2) A stop job is running for Network Manager (44s / 1min 30s)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for Network Manager (44s / 1min 30s)
+M[K[[0m[0;31m*     [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (45s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (45s / 10min)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (46s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for Network Manager (46s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (2 of 2) A stop job is running for Network Manager (47s / 1min 30s)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for Network Manager (47s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for …/Save OS Random Seed (48s / 10min)
+M[K[     [0;31m*[0m] (1 of 2) A stop job is running for …/Save OS Random Seed (48s / 10min)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for …/Save OS Random Seed (49s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for Network Manager (49s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (2 of 2) A stop job is running for Network Manager (50s / 1min 30s)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for Network Manager (50s / 1min 30s)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (51s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (51s / 10min)
+M[K[[0m[0;31m*     [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (52s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for Network Manager (52s / 1min 30s)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (2 of 2) A stop job is running for Network Manager (53s / 1min 30s)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for Network Manager (53s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (54s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (1 of 2) A stop job is running for …/Save OS Random Seed (54s / 10min)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for …/Save OS Random Seed (55s / 10min)
+M[K[     [0;31m*[0m] (2 of 2) A stop job is running for Network Manager (55s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (2 of 2) A stop job is running for Network Manager (56s / 1min 30s)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for Network Manager (56s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (57s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (57s / 10min)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for …/Save OS Random Seed (58s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for Network Manager (58s / 1min 30s)
+M[K[[0m[0;31m*     [0m] (2 of 2) A stop job is running for Network Manager (59s / 1min 30s)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for Network Manager (59s / 1min 30s)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for …Save OS Random Seed (1min / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (1 of 2) A stop job is running for …Save OS Random Seed (1min / 10min)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for …e OS Random Seed (1min 1s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for …twork Manager (1min 1s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (2 of 2) A stop job is running for …twork Manager (1min 2s / 1min 30s)
+M[K[     [0;31m*[0m] (2 of 2) A stop job is running for …twork Manager (1min 2s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for …e OS Random Seed (1min 3s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (1 of 2) A stop job is running for …e OS Random Seed (1min 3s / 10min)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for …e OS Random Seed (1min 4s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for …twork Manager (1min 4s / 1min 30s)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (2 of 2) A stop job is running for …twork Manager (1min 5s / 1min 30s)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for …twork Manager (1min 5s / 1min 30s)
+M[K[[0m[0;31m*     [0m] (1 of 2) A stop job is running for …e OS Random Seed (1min 6s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (1 of 2) A stop job is running for …e OS Random Seed (1min 6s / 10min)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for …e OS Random Seed (1min 7s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for …twork Manager (1min 7s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (2 of 2) A stop job is running for …twork Manager (1min 8s / 1min 30s)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for …twork Manager (1min 8s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for …e OS Random Seed (1min 9s / 10min)
+M[K[     [0;31m*[0m] (1 of 2) A stop job is running for …e OS Random Seed (1min 9s / 10min)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for … OS Random Seed (1min 10s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for …work Manager (1min 10s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (2 of 2) A stop job is running for …work Manager (1min 11s / 1min 30s)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for …work Manager (1min 11s / 1min 30s)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 12s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 12s / 10min)
+M[K[[0m[0;31m*     [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 13s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for …work Manager (1min 13s / 1min 30s)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (2 of 2) A stop job is running for …work Manager (1min 14s / 1min 30s)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for …work Manager (1min 14s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 15s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (1 of 2) A stop job is running for … OS Random Seed (1min 15s / 10min)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for … OS Random Seed (1min 16s / 10min)
+M[K[     [0;31m*[0m] (2 of 2) A stop job is running for …work Manager (1min 16s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (2 of 2) A stop job is running for …work Manager (1min 17s / 1min 30s)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for …work Manager (1min 17s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 18s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 18s / 10min)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 19s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for …work Manager (1min 19s / 1min 30s)
+M[K[[0m[0;31m*     [0m] (2 of 2) A stop job is running for …work Manager (1min 20s / 1min 30s)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for …work Manager (1min 20s / 1min 30s)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 21s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 21s / 10min)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 22s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for …work Manager (1min 22s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (2 of 2) A stop job is running for …work Manager (1min 23s / 1min 30s)
+M[K[     [0;31m*[0m] (2 of 2) A stop job is running for …work Manager (1min 23s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for … OS Random Seed (1min 24s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (1 of 2) A stop job is running for … OS Random Seed (1min 24s / 10min)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 25s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for …work Manager (1min 25s / 1min 30s)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (2 of 2) A stop job is running for …work Manager (1min 26s / 1min 30s)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for …work Manager (1min 26s / 1min 30s)
+M[K[[0m[0;31m*     [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 27s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 27s / 10min)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 28s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for …work Manager (1min 28s / 1min 30s)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (2 of 2) A stop job is running for …work Manager (1min 29s / 1min 30s)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for …work Manager (1min 29s / 1min 30s)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for … OS Random Seed (1min 30s / 10min)
+M[K[     [0;31m*[0m] (1 of 2) A stop job is running for … OS Random Seed (1min 30s / 10min)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for … OS Random Seed (1min 31s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for Network Manager (1min 31s / 3min)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (2 of 2) A stop job is running for Network Manager (1min 32s / 3min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for Network Manager (1min 32s / 3min)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 33s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 33s / 10min)
+M[K[[0m[0;31m*     [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 34s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for Network Manager (1min 34s / 3min)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (2 of 2) A stop job is running for Network Manager (1min 35s / 3min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) A stop job is running for Network Manager (1min 35s / 3min)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 36s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (1 of 2) A stop job is running for … OS Random Seed (1min 36s / 10min)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) A stop job is running for … OS Random Seed (1min 37s / 10min)
+M[K[     [0;31m*[0m] (2 of 2) A stop job is running for Network Manager (1min 37s / 3min)
+M[K[    [0;31m*[0;1;31m*[0m] (2 of 2) A stop job is running for Network Manager (1min 38s / 3min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for Network Manager (1min 38s / 3min)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 39s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 39s / 10min)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 40s / 10min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for Network Manager (1min 40s / 3min)
+M[K[[0m[0;31m*     [0m] (2 of 2) A stop job is running for Network Manager (1min 41s / 3min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (2 of 2) A stop job is running for Network Manager (1min 41s / 3min)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 42s / 10min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 42s / 10min)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (1 of 2) A stop job is running for … OS Random Seed (1min 43s / 10min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) A stop job is running for Network Manager (1min 43s / 3min)
+M[K[    [0;31m*[0;1;31m*[0m] (2 of 2) A stop job is running for Network Manager (1min 44s / 3min)
+M[K[     [0;31m*[0m] (2 of 2) A stop job is running for Network Manager (1min 44s / 3min)
+M[K[[0;32m  OK  [0m] Stopped [0;1;39mLoad/Save OS Random Seed[0m.
+[K[[0;32m  OK  [0m] Stopped [0;1;39mNetwork Manager[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPreparation for Network[0m.
+         Stopping [0;1;39mD-Bus System Message Bus[0m...
+         Stopping [0;1;39mFirewall[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mresolvconf update[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mBasic System[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPath Units[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSlice Units[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mUser and Session Slice[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSocket Units[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mNix Daemon Socket[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mOpenSSH Server Socket (systemd-ssh-generator, AF_UNIX Local)[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mOpenSSH Server Socket (systemd-ssh-generator, AF_VSOCK)[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mHostname Service Socket[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLocal Encrypted Volumes[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mUserspace Out-Of-Memory (OOM) Killer Socket[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mApply Kernel Variables[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mProcess Core Dump Socket[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUpdate is Completed[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mRebuild Journal Catalog[0m.
+         Stopping [0;1;39mRecord System Boot/Shutdown in UTMP[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mRecord System Boot/Shutdown in UTMP[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate System Files and Directories[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLocal File Systems[0m.
+         Unmounting [0;1;39m/nix/.ro-store[0m...
+         Unmounting [0;1;39m/nix/.rw-store[0m...
+         Unmounting [0;1;39m/run/keys[0m...
+         Unmounting [0;1;39m/run/wrappers[0m...
+         Unmounting [0;1;39m/tmp/shared[0m...
+         Unmounting [0;1;39m/tmp/xchg[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mFirewall[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/nix/.ro-store[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/nix/.rw-store[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/keys[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/wrappers[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSwaps[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mLoad Kernel Modules[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/tmp/shared[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/tmp/xchg[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPreparation for Local File Systems[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mUnmount All Filesystems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mRemount Root and Kernel File Systems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Shutdown[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLate Shutdown Services[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mSystem Power Off[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Power Off[0m.
+[6n[32766;32766H[6n[!p]104[?7h[  123.404093] reboot: Power down
