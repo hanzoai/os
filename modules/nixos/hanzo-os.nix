@@ -1,11 +1,47 @@
-# modules/nixos/hanzo-os.nix — Native NixOS Hanzo OS Desktop Module.
-# Combines Hyprland + Quickshell + PipeWire + Wayland + Distrobox Ubuntu compat + hanzod service.
+# modules/nixos/hanzo-os.nix — Native NixOS Hanzo OS Desktop & Node Module.
+# Combines Hyprland + Quickshell + PipeWire + Wayland + Distrobox Ubuntu compat +
+# native hanzod + native hanzo-kube (/etc/hanzo/kube with Hanzo IAM OIDC) + 99 Hanzo apps.
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:
 
 let
   cfg = config.hanzo.os;
   hanzoPkgs = import ../../apps/packages { inherit pkgs; };
+
+  kubeConfigEtcPath = lib.removePrefix "/etc/" "${cfg.kube.configDir}/config.yaml";
+
+  hanzoKubeBin = pkgs.writeShellScriptBin "hanzo-kube" ''
+    exec ${cfg.kube.package}/bin/k3s "$@"
+  '';
+
+  kubeConfigYaml =
+    let
+      serverBlock = lib.optionalString (cfg.kube.role == "server") ''
+        write-kubeconfig: "${cfg.kube.configDir}/kubeconfig.yaml"
+        write-kubeconfig-mode: "0600"
+        disable:
+          - traefik
+          - servicelb
+        kube-apiserver-arg:
+          - "oidc-issuer-url=${cfg.kube.iamIssuer}"
+          - "oidc-client-id=${cfg.kube.iamClientId}"
+          - "oidc-username-claim=email"
+          - "oidc-groups-claim=groups"
+          - "oidc-username-prefix=hanzo:"
+          - "oidc-groups-prefix=hanzo:"
+      '';
+      agentBlock = lib.optionalString (cfg.kube.role == "agent" && cfg.kube.serverAddr != "") ''
+        server: "${cfg.kube.serverAddr}"
+      '';
+      tokenBlock = lib.optionalString (cfg.kube.tokenFile != null) ''
+        token-file: "${toString cfg.kube.tokenFile}"
+      '';
+    in
+    ''
+      # Managed declaratively by Hanzo OS (hanzo.os.kube).
+      # Canonical config directory: ${cfg.kube.configDir}
+      data-dir: "${cfg.kube.dataDir}"
+    '' + serverBlock + agentBlock + tokenBlock;
 in
 {
   imports = [
@@ -30,6 +66,92 @@ in
       type = lib.types.bool;
       default = true;
       description = "Enable Distrobox + Podman Ubuntu 24.04 compatibility layer.";
+    };
+
+    apps99 = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = cfg.enableDesktop;
+        defaultText = lib.literalExpression "config.hanzo.os.enableDesktop";
+        description = "Wire all 99 cataloged Hanzo apps (desktop launchers, catalog registry, qualification matrix, and verified local bundles) into the system profile.";
+      };
+    };
+
+    kube = {
+      enable = lib.mkEnableOption "native hanzo-kube Kubernetes runtime using /etc/hanzo/kube and Hanzo IAM OIDC";
+
+      role = lib.mkOption {
+        type = lib.types.enum [ "server" "agent" ];
+        default = "server";
+        description = "Node role for hanzo-kube (server control-plane or agent worker).";
+      };
+
+      configDir = lib.mkOption {
+        type = lib.types.str;
+        default = "/etc/hanzo/kube";
+        description = "Canonical Hanzo Kubernetes configuration directory.";
+      };
+
+      dataDir = lib.mkOption {
+        type = lib.types.str;
+        default = "/var/lib/hanzo/kube";
+        description = "State and datastore directory for hanzo-kube.";
+      };
+
+      iamIssuer = lib.mkOption {
+        type = lib.types.str;
+        default = "https://hanzo.id";
+        description = "Hanzo IAM OIDC issuer URL for Kubernetes API authentication.";
+      };
+
+      iamClientId = lib.mkOption {
+        type = lib.types.str;
+        default = "hanzo-kube";
+        description = "Hanzo IAM OIDC client ID for Kubernetes API authentication.";
+      };
+
+      cpuQuota = lib.mkOption {
+        type = lib.types.str;
+        default = "400%";
+        description = "Systemd CPUQuota ceiling for hanzo-kube.service during datastore/leader transitions.";
+      };
+
+      timeoutStopSec = lib.mkOption {
+        type = lib.types.int;
+        default = 15;
+        description = "Bounded graceful shutdown timeout (seconds) for hanzo-kube.service.";
+      };
+
+      package = lib.mkOption {
+        type = lib.types.package;
+        default = pkgs.k3s;
+        defaultText = lib.literalExpression "pkgs.k3s";
+        description = "Kubernetes runtime package wrapped by hanzo-kube.";
+      };
+
+      serverAddr = lib.mkOption {
+        type = lib.types.str;
+        default = "";
+        description = "Control-plane API URL (https://<server>:6443) when role = \"agent\".";
+      };
+
+      tokenFile = lib.mkOption {
+        type = lib.types.nullOr lib.types.path;
+        default = null;
+        description = "Optional runtime-only join token file path outside the Nix store.";
+      };
+
+      environmentFile = lib.mkOption {
+        type = lib.types.nullOr lib.types.path;
+        default = null;
+        description = "Optional runtime-only EnvironmentFile path outside the Nix store.";
+      };
+
+      extraArgs = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "Additional CLI arguments appended to hanzo-kube.service ExecStart.";
+      };
     };
 
     hanzod = {
@@ -64,12 +186,12 @@ in
       enable = lib.mkOption {
         type = lib.types.bool;
         default = false;
-        description = "Install declarative systemd CPUQuota guardrail drop-in for k3s.service.";
+        description = "Legacy opt-in only: install declarative systemd CPUQuota guardrail drop-in for legacy k3s.service (disabled by default; use hanzo.os.kube on native Hanzo OS hosts).";
       };
       cpuQuota = lib.mkOption {
         type = lib.types.str;
         default = "400%";
-        description = "Systemd CPUQuota ceiling for k3s.service during datastore leader transitions.";
+        description = "Legacy opt-in only: systemd CPUQuota ceiling for k3s.service during datastore leader transitions.";
       };
     };
   };
@@ -81,7 +203,6 @@ in
 
       environment.systemPackages = [
         pkgs.python3
-        hanzoPkgs.hanzo-app-launchers
         hanzoPkgs.hanzo-session
       ] ++ lib.optionals cfg.enableDesktop (with pkgs; [
         foot
@@ -98,6 +219,100 @@ in
         quickshell
       ] ++ lib.optional (pkgs ? ghostty) pkgs.ghostty);
     }
+
+    (lib.mkIf cfg.apps99.enable {
+      environment.systemPackages = [
+        hanzoPkgs.hanzo-app-launchers
+        hanzoPkgs.hanzo-app-bundles
+        hanzoPkgs.hanzo-desktop-open
+      ];
+
+      environment.etc = {
+        "hanzo/app-catalog.json".source = ../../apps/registry/app-catalog.json;
+        "hanzo/app-qualification-matrix.json".source = ../../apps/registry/qualification-matrix.json;
+      };
+
+      environment.sessionVariables = {
+        HANZO_APPS_CATALOG = "/etc/hanzo/app-catalog.json";
+        HANZO_APPS_REGISTRY = "/etc/hanzo/apps-registry.json";
+        HANZO_APP_BUNDLES_DIR = "/etc/hanzo/app-bundles";
+      };
+    })
+
+    (lib.mkIf (cfg.hanzod.enable || cfg.apps99.enable) {
+      environment.etc."hanzo/app-bundles".source = hanzoPkgs.hanzo-app-bundles;
+    })
+
+    (lib.mkIf cfg.kube.enable {
+      assertions = [
+        {
+          assertion = lib.hasPrefix "/etc/" cfg.kube.configDir;
+          message = "hanzo.os.kube.configDir must live under /etc/ (default: /etc/hanzo/kube).";
+        }
+      ];
+
+      boot.kernelModules = [ "br_netfilter" "overlay" ];
+
+      environment.systemPackages = [
+        hanzoKubeBin
+        pkgs.kubectl
+      ];
+
+      environment.etc.${kubeConfigEtcPath} = {
+        text = kubeConfigYaml;
+        mode = "0600";
+      };
+
+      environment.sessionVariables = {
+        HANZO_KUBE_CONFIG_DIR = cfg.kube.configDir;
+        HANZO_KUBE_DATA_DIR = cfg.kube.dataDir;
+        KUBECONFIG = lib.mkDefault "${cfg.kube.configDir}/kubeconfig.yaml";
+      };
+
+      systemd.tmpfiles.rules = [
+        "d ${cfg.kube.configDir} 0750 root root -"
+        "d ${cfg.kube.dataDir} 0750 root root -"
+      ];
+
+      networking.firewall.allowedTCPPorts = lib.mkIf (cfg.kube.role == "server") [ 6443 ];
+
+      systemd.services.hanzo-kube = {
+        description = "Hanzo Native Kubernetes Runtime (hanzo-kube ${cfg.kube.role})";
+        wantedBy = [ "multi-user.target" ];
+        after = [ "local-fs.target" "network.target" ];
+        wants = [ "local-fs.target" ];
+        path = with pkgs; [ iproute2 iptables nftables kmod util-linux coreutils ];
+        environment = {
+          HANZO_KUBE_CONFIG_DIR = cfg.kube.configDir;
+          HANZO_KUBE_DATA_DIR = cfg.kube.dataDir;
+          KUBECONFIG = "${cfg.kube.configDir}/kubeconfig.yaml";
+        };
+        serviceConfig = {
+          Type = if cfg.kube.role == "server" then "notify" else "exec";
+          ExecStartPre = "${pkgs.coreutils}/bin/mkdir -p ${cfg.kube.configDir} ${cfg.kube.dataDir}";
+          ExecStart = lib.concatStringsSep " " (
+            [
+              "${hanzoKubeBin}/bin/hanzo-kube"
+              cfg.kube.role
+              "--config=${cfg.kube.configDir}/config.yaml"
+            ]
+            ++ cfg.kube.extraArgs
+          );
+          KillMode = "process";
+          Delegate = true;
+          LimitNOFILE = 1048576;
+          LimitNPROC = "infinity";
+          LimitCORE = "infinity";
+          TasksMax = "infinity";
+          CPUQuota = cfg.kube.cpuQuota;
+          TimeoutStopSec = cfg.kube.timeoutStopSec;
+          Restart = "always";
+          RestartSec = "5s";
+        } // lib.optionalAttrs (cfg.kube.environmentFile != null) {
+          EnvironmentFile = "-${toString cfg.kube.environmentFile}";
+        };
+      };
+    })
 
     (lib.mkIf cfg.enableDesktop {
       hardware.graphics.enable = lib.mkDefault true;
@@ -175,8 +390,6 @@ in
           PrivateTmp = true;
         };
       };
-
-      environment.etc."hanzo/app-bundles".source = hanzoPkgs.hanzo-app-bundles;
 
       systemd.services.hanzo-appd = {
         description = "Hanzo Local App Bundle & AI Gateway (hanzo-appd)";

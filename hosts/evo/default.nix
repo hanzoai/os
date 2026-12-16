@@ -3,7 +3,7 @@
 #   - CPU/APU: AMD Ryzen AI MAX+ 395 w/ Radeon 8060S (Strix Halo, gfx1151, 32 threads, 128 GiB unified RAM)
 #   - Storage: Lexar NQ790 2TB NVMe (/dev/nvme0n1)
 #   - Network: Wired eno1 (LAN + direct lab peer link) + MediaTek MT7925 Wi-Fi 7
-#   - Role: First native Hanzo OS physical migration candidate (Quasar voter + k3s server + Cloud + local AI)
+#   - Role: First native Hanzo OS physical migration candidate (Quasar voter + hanzo-kube server + Cloud + local AI + 99 apps)
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:
 
@@ -41,7 +41,7 @@
   hardware.cpu.amd.updateMicrocode = lib.mkDefault true;
   hardware.enableRedistributableFirmware = lib.mkDefault true;
 
-  # Declarative label-based filesystems so physical installation preserves /data (models, PG18, local-prod)
+  # Declarative label-based filesystems so physical installation preserves /data (models, PG18, zt-data, local-prod, Quasar voter keys)
   fileSystems."/" = lib.mkDefault {
     device = "/dev/disk/by-label/hanzo-evo-root";
     fsType = "ext4";
@@ -50,10 +50,24 @@
     device = "/dev/disk/by-label/HANZO-EFI";
     fsType = "vfat";
   };
+  fileSystems."/data" = lib.mkDefault {
+    device = "/dev/disk/by-label/hanzo-evo-data";
+    fsType = "ext4";
+    options = [ "nofail" "x-systemd.device-timeout=5s" ];
+  };
 
-  # ROCm / HIP & Vulkan compute environment for Radeon 8060S (gfx1151)
+  # Ensure canonical /etc/hanzo and preserved /data directories exist
+  systemd.tmpfiles.rules = [
+    "d /etc/hanzo 0755 root root -"
+    "d /data 0755 root root -"
+  ];
+
+  # Canonical /etc/hanzo paths + ROCm / HIP & Vulkan compute environment for Radeon 8060S (gfx1151)
   environment.sessionVariables = {
     HANZO_HOST_PROFILE = "evo";
+    HANZO_CONFIG_DIR = "/etc/hanzo";
+    HANZO_DATA_DIR = "/data";
+    KUBECONFIG = "/etc/hanzo/kube/kubeconfig.yaml";
     HSA_OVERRIDE_GFX_VERSION = "11.5.1";
     AMD_VULKAN_ICD = "RADV";
     LIBVA_DRIVER_NAME = "radeonsi";
@@ -63,19 +77,25 @@
     enable = true;
     enableDesktop = lib.mkDefault true;
     ubuntuCompat.enable = lib.mkDefault true;
+    apps99.enable = true;
     hanzod = {
       enable = true;
       cpuQuota = "200%";
       memoryMax = "2G";
       timeoutStopSec = 5;
     };
-    k3sGuard = {
+    kube = {
       enable = true;
+      role = "server";
+      configDir = "/etc/hanzo/kube";
+      dataDir = "/var/lib/hanzo/kube";
+      iamIssuer = "https://hanzo.id";
+      iamClientId = "hanzo-kube";
       cpuQuota = "400%";
     };
   };
 
-  # Preserve SSH + Quasar/Kine/k3s lab ports on LAN & direct peer link
+  # Preserve SSH + Quasar/Kine/hanzo-kube lab ports on LAN & direct peer link
   services.openssh = {
     enable = true;
     settings.PasswordAuthentication = lib.mkDefault false;
@@ -91,7 +111,7 @@
       3690  # hanzod
       5432  # PG18 local/replication
       5435  # hanzo-ha-proxy
-      6443  # k3s Kubernetes API
+      6443  # hanzo-kube Kubernetes API
       8000  # Hanzo Cloud production
       8002  # Hanzo Cloud testnet
       9653  # Hanzo Cloud ZAP

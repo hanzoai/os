@@ -28,6 +28,7 @@
 
 ## 3. Cutover & Rollback (Only After Explicit Operator Authorization)
 
-- **Target Flake**: `.#nixosConfigurations.hanzo-os` (`x86_64-linux`) or `.#nixosConfigurations.hanzo-os-headless` (if headless node role).
-- **Hardware Module**: Ensure `nixosModules.hardware-amd` / `hardware-intel` / `hardware-nvidia` matches `evo` hardware before `nixos-install`.
+- **Target Flake**: `.#evo` (alias of `.#hanzo-os-evo`, `x86_64-linux`), which declaratively enables `hanzo.os.kube` (`/etc/hanzo/kube` + Hanzo IAM OIDC `https://hanzo.id`, zero `/etc/rancher`), `hanzo.os.hanzod`, and `hanzo.os.apps99` (all 99 cataloged Hanzo apps).
+- **Safe Pre-Flight & Cutover Tool**: Run `installers/migrate-evo-hanzo-os.sh` (dry-run by default) to verify `/data` (`models`, `PG18`, `zt-data`, `local-prod`, Quasar voter keys) is on its preserved partition or verified `--backup-dir` before invoking `--execute` (`nixos-install --root /mnt --flake .#evo`).
+- **Hardware Module**: `hosts/evo/default.nix` imports `hardware/amd` with Strix Halo (`gfx1151`) + MediaTek MT7925 Wi-Fi 7 kernel settings.
 - **Rollback**: Keep existing Ubuntu/host EFI boot entry intact during dual-boot staging so `efibootmgr` can revert to the prior OS if needed.
