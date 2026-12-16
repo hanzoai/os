@@ -69,6 +69,10 @@
             ./modules/darwin
           ];
         };
+      evoSystem = mkNixos {
+        system = "x86_64-linux";
+        extraModules = [ ./hosts/evo ];
+      };
     in
     {
       # Reusable NixOS modules (preserving hanzo.grid from origin/main)
@@ -153,10 +157,8 @@
         };
 
         # Lab physical hardware profiles (EVO = first physical migration candidate; VAN = headless witness)
-        hanzo-os-evo = mkNixos {
-          system = "x86_64-linux";
-          extraModules = [ ./hosts/evo ];
-        };
+        evo = evoSystem;
+        hanzo-os-evo = evoSystem;
         hanzo-os-van = mkNixos {
           system = "x86_64-linux";
           extraModules = [ ./hosts/van ];

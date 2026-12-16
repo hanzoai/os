@@ -11,7 +11,7 @@ export PATH="/nix/var/nix/profiles/default/bin:${HOME}/.nix-profile/bin:${PATH}"
 echo "== hanzoai/os declarative module checks =="
 
 # 1. Verify bash syntax of helper scripts.
-for sh_file in "$root/node/scripts/"*.sh; do
+for sh_file in "$root/node/scripts/"*.sh "$root/installers/migrate-evo-hanzo-os.sh"; do
   [ -f "$sh_file" ] || continue
   bash -n "$sh_file"
   echo "ok: bash -n ${sh_file#$root/}"
@@ -20,6 +20,11 @@ done
 # 2. Parse every .nix file with nix-instantiate --parse if Nix is present.
 nix_files=(
   "$root/flake.nix"
+  "$root/hosts/evo/default.nix"
+  "$root/modules/common/default.nix"
+  "$root/modules/nixos/hanzo-os.nix"
+  "$root/apps/registry/default.nix"
+  "$root/apps/bundles/default.nix"
   "$root/node/default.nix"
   "$root/node/grid.nix"
   "$root/node/host-hygiene.nix"
@@ -86,13 +91,56 @@ for needle in [
 assert "network-online.target" not in native.replace("`network-online.target`", ""), \
     "native services must not require network-online.target for local-first boot"
 
-# 4. Guard against hardcoded secret assignments across node/.
+# 3b. Verify native hanzo-kube (/etc/hanzo/kube + Hanzo IAM OIDC), apps99, and evo convergence.
+hanzo_os_nix = (root / "modules/nixos/hanzo-os.nix").read_text()
+for needle in [
+    'configDir = lib.mkOption',
+    'default = "/etc/hanzo/kube"',
+    'default = "/var/lib/hanzo/kube"',
+    'default = "https://hanzo.id"',
+    'default = "hanzo-kube"',
+    'default = "400%"',
+    'write-kubeconfig:',
+    'write-kubeconfig-mode: "0600"',
+    '- traefik',
+    '- servicelb',
+    'oidc-issuer-url=',
+    'oidc-client-id=',
+    'systemd.services.hanzo-kube',
+    'apps99 = {',
+]:
+    assert needle in hanzo_os_nix, f"missing {needle!r} in modules/nixos/hanzo-os.nix"
+
+evo_nix = (root / "hosts/evo/default.nix").read_text()
+for needle in [
+    'apps99.enable = true',
+    'configDir = "/etc/hanzo/kube"',
+    'dataDir = "/var/lib/hanzo/kube"',
+    'iamIssuer = "https://hanzo.id"',
+    'iamClientId = "hanzo-kube"',
+    'HANZO_CONFIG_DIR = "/etc/hanzo"',
+    'KUBECONFIG = "/etc/hanzo/kube/kubeconfig.yaml"',
+]:
+    assert needle in evo_nix, f"missing {needle!r} in hosts/evo/default.nix"
+assert "k3sGuard" not in evo_nix, "hosts/evo/default.nix must not enable legacy k3sGuard"
+
+flake_nix = (root / "flake.nix").read_text()
+assert "evo = evoSystem;" in flake_nix and "hanzo-os-evo = evoSystem;" in flake_nix, \
+    "flake.nix must expose both .#evo and .#hanzo-os-evo"
+
+for check_dir in [root / "hosts/evo", root / "modules/nixos"]:
+    for f in check_dir.rglob("*"):
+        if f.is_file():
+            assert "/etc/rancher" not in f.read_text(), f"forbidden /etc/rancher reference in {f}"
+
+# 4. Guard against hardcoded secret assignments across node/, hosts/evo/, modules/nixos/.
 import re
 secret_re = re.compile(r'(?i)(initialPassword|hashedPassword|password|api[_-]?key|secret[_-]?key|bearer\s+[A-Za-z0-9._-]{16,})\s*=\s*"[^"]+"')
-for f in (root / "node").rglob("*"):
-    if f.is_file():
-        m = secret_re.search(f.read_text())
-        assert m is None, f"potential hardcoded secret in {f}: {m.group(0)}"
+for check_dir in [root / "node", root / "hosts/evo", root / "modules/nixos"]:
+    for f in check_dir.rglob("*"):
+        if f.is_file():
+            m = secret_re.search(f.read_text())
+            assert m is None, f"potential hardcoded secret in {f}: {m.group(0)}"
 
 print("ok: declarative invariants & zero-secret checks passed")
 PY

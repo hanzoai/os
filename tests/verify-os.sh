@@ -49,6 +49,7 @@ SCRIPTS=(
   "installers/ubuntu/rollback.sh"
   "installers/ubuntu/uninstall.sh"
   "installers/nixos/install.sh"
+  "installers/migrate-evo-hanzo-os.sh"
   "installers/iso/build-iso.sh"
   "tests/verify-os.sh"
 )
@@ -197,6 +198,11 @@ bash "${REPO_ROOT}/installers/nixos/install.sh" --dry-run > "${TMP_DIR}/nixos-in
 grep -q "nixos-rebuild switch" "${TMP_DIR}/nixos-install.log"
 ok "installers/nixos/install.sh --dry-run"
 
+bash "${REPO_ROOT}/installers/migrate-evo-hanzo-os.sh" > "${TMP_DIR}/evo-migrate.log"
+grep -q "DRY-RUN" "${TMP_DIR}/evo-migrate.log"
+grep -q "nixos-install --root /mnt --flake" "${TMP_DIR}/evo-migrate.log"
+ok "installers/migrate-evo-hanzo-os.sh (default dry-run)"
+
 bash "${REPO_ROOT}/installers/iso/build-iso.sh" aarch64 --dry-run > "${TMP_DIR}/iso-build.log"
 grep -q "hanzo-os-iso-aarch64" "${TMP_DIR}/iso-build.log"
 ok "installers/iso/build-iso.sh aarch64 --dry-run"
@@ -211,6 +217,9 @@ if command -v nix >/dev/null 2>&1; then
   # Evaluate key NixOS, Home Manager, ISO, Headless, and Darwin outputs across architectures
   EVAL_TARGETS=(
     "nixosConfigurations.hanzo-os.config.networking.hostName"
+    "nixosConfigurations.evo.config.networking.hostName"
+    "nixosConfigurations.evo.config.hanzo.os.kube.enable"
+    "nixosConfigurations.evo.config.hanzo.os.apps99.enable"
     "nixosConfigurations.hanzo-os-aarch64.config.networking.hostName"
     "nixosConfigurations.hanzo-os-headless.config.networking.hostName"
     "nixosConfigurations.hanzo-os-headless-aarch64.config.networking.hostName"
