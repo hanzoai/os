@@ -3,6 +3,10 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
+    # NixOS 25.11 carries OpenSSL 3.6.x (native NIST PQC: X25519MLKEM768,
+    # ML-KEM, ML-DSA, SLH-DSA) for the sovereign distroless container base
+    # image family without perturbing the 25.05 NixOS/Home Manager/sandbox pins.
+    nixpkgs-distroless.url = "github:NixOS/nixpkgs/nixos-25.11";
     home-manager = {
       url = "github:nix-community/home-manager/release-25.05";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -12,7 +16,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, quickshell, ... }:
+  outputs = { self, nixpkgs, nixpkgs-distroless, home-manager, quickshell, ... }:
     let
       lib = nixpkgs.lib;
       linuxSystems = [ "x86_64-linux" "aarch64-linux" ];
@@ -218,10 +222,11 @@
         };
       };
 
-      # Packages: Hanzo OS utilities + 99-app launchers + hanzod + sandbox OCI images
+      # Packages: Hanzo OS utilities + 99-app launchers + hanzod + sandbox & distroless OCI images
       packages = forLinux (system: pkgs:
         (import ./apps/packages { inherit pkgs; })
         // (import ./sandbox { inherit pkgs; })
+        // (import ./distroless { pkgs = nixpkgs-distroless.legacyPackages.${system}; })
       ) // lib.genAttrs darwinSystems (system:
         let pkgs = nixpkgs.legacyPackages.${system}; in
         import ./apps/packages { inherit pkgs; }

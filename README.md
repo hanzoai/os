@@ -42,6 +42,7 @@ runtime/
 installers/     Non-destructive Ubuntu/DGX install/uninstall/rollback, NixOS install, ISO builder
 node/           hanzo.grid NixOS cluster module
 sandbox/        Reproducible OCI agent sandbox images (exec, dev, desktop, admin)
+distroless/     Sovereign multi-arch OCI distroless base images (static, cc, base) with OpenSSL 3.5+ PQ
 tests/          End-to-end validation suite + QEMU aarch64 boot verification
 ```
 
@@ -67,6 +68,10 @@ nix flake check
 
 # Build bootable NixOS ISO
 ./installers/iso/build-iso.sh x86_64   # or aarch64
+
+# Build & verify sovereign multi-arch Distroless base images (oci.hanzo.ai/hanzoai/os:{static,cc,base})
+nix build .#distroless-static .#distroless-cc .#distroless-base
+./tests/distroless_test.sh
 ```
 
 ## License

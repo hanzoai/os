@@ -193,3 +193,6 @@ test:
   - name: declarative host-hygiene and accelerator modules
     run: |
       bash scripts/test-nix-modules.sh
+  - name: sovereign distroless base image invariants
+    run: |
+      bash tests/distroless_test.sh

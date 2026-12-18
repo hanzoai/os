@@ -11,7 +11,7 @@ export PATH="/nix/var/nix/profiles/default/bin:${HOME}/.nix-profile/bin:${PATH}"
 echo "== hanzoai/os declarative module checks =="
 
 # 1. Verify bash syntax of helper scripts.
-for sh_file in "$root/node/scripts/"*.sh "$root/installers/migrate-evo-hanzo-os.sh"; do
+for sh_file in "$root/node/scripts/"*.sh "$root/installers/migrate-evo-hanzo-os.sh" "$root/tests/distroless_test.sh"; do
   [ -f "$sh_file" ] || continue
   bash -n "$sh_file"
   echo "ok: bash -n ${sh_file#$root/}"
@@ -31,6 +31,7 @@ nix_files=(
   "$root/node/accelerators.nix"
   "$root/node/native-services.nix"
   "$root/sandbox/default.nix"
+  "$root/distroless/default.nix"
 )
 if command -v nix-instantiate >/dev/null 2>&1; then
   for nf in "${nix_files[@]}"; do
