@@ -40,7 +40,7 @@ runtime/
   hanzod/       Single local intelligence + .zip app server + MCP/ZAP + entitlement cache
   systemd/      hanzod.service and hanzo-desktop.target units
 installers/     Non-destructive Ubuntu/DGX install/uninstall/rollback, NixOS install, ISO builder
-node/           hanzo.grid NixOS cluster module
+node/           hanzo.grid, host-hygiene, accelerators, native-services, and SI @ Home NixOS modules & hardware profiles
 sandbox/        Reproducible OCI agent sandbox images (exec, dev, desktop, admin)
 distroless/     Sovereign multi-arch OCI distroless base images (static, cc, base) with OpenSSL 3.5+ PQ
 tests/          End-to-end validation suite + QEMU aarch64 boot verification
@@ -72,6 +72,105 @@ nix flake check
 # Build & verify sovereign multi-arch Distroless base images (oci.hanzo.ai/hanzoai/os:{static,cc,base})
 nix build .#distroless-static .#distroless-cc .#distroless-base
 ./tests/distroless_test.sh
+```
+
+## SI @ Home
+
+`node/si-at-home.nix` (`nixosModules.siAtHome`) turns any supported Linux machine
+into a local private AI server (`127.0.0.1:36900`) and a leaderless Hanzo Mainnet
+AI Coin node (`hanzod` supervising `hanzo-engine`).
+
+```nix
+hanzo.siAtHome = {
+  enable = true;
+  profile = "auto";
+  modelTier = "auto";
+  walletAddressFile = "/var/lib/hanzo/wallet-address";
+  workClasses = [ "inference" "rlvr-rollout" "blind-eval" ];
+  onlyWhenOnAC = false;
+  pauseOnGameProcess = true;
+  powerLimitWatts = 140; # optional quiet living-room cap
+};
+```
+
+Key design invariants:
+
+- **Outbound-only networking**: Mainnet traffic connects outbound to `mainnetUrl`
+  (default `https://api.hanzo.ai`). Zero inbound ports are opened in the firewall
+  and no UPnP or router port-forwarding is required.
+- **No secrets in `/nix/store`**: `walletAddressFile` is delivered to the
+  unprivileged `hanzo` user at runtime via systemd `LoadCredential` and asserted
+  never to point inside `/nix/store`.
+- **Zero env-var tuning spaghetti**: hardware detection and kernel selection live
+  in `hanzo-engine`'s built-in `AutoHardwareProfile`, not hand-maintained shell
+  environment flags.
+- **Clean lifecycle**: `SIGTERM` stops `hanzod` and tears down `hanzo-engine`
+  cleanly so VRAM is released; on handhelds, `onlyWhenOnAC` pairs systemd
+  `ConditionACPower` with `udev` mains triggers for zero-polling unplug shutdown.
+
+### Hardware Profiles
+
+| module | configuration | hardware | defaults |
+|---|---|---|---|
+| `nixosModules.bc250` | `nixosConfigurations.hanzo-bc250` | AMD BC-250 (harvested PS5 Oberon RDNA 2 APU, 16 GB unified GDDR6 @ 448 GB/s) | Mesa RADV Vulkan, `amdgpu.sg_display=0`, zram/swap off for unified memory, `zen7-mini` |
+| `nixosModules.rogAllyX` | `nixosConfigurations.hanzo-rog-ally-x` | ASUS ROG Xbox Ally X (Ryzen Z2 Extreme RDNA 3.5, 24 GB LPDDR5x) | UEFI dual-boot GRUB (`useOSProber = true`), Mesa RADV Vulkan, `onlyWhenOnAC = true`, `zen7-mini` |
+| `nixosModules.gamingPc` | `nixosConfigurations.hanzo-gaming-pc` | Generic x86_64 dual-boot Gaming PC (Vulkan / ROCm / CUDA) | UEFI dual-boot GRUB (`useOSProber = true`), `pauseOnGameProcess = true`, `modelTier = "auto"` |
+
+### Console & Hardware Honesty Note
+
+- **Retail PS5**: Sony's retail PlayStation 5 ships with a cryptographically
+  locked bootloader and hypervisor. It cannot boot bare-metal Linux / Hanzo OS
+  without exploits, which Hanzo OS does not rely on or ship.
+- **AMD BC-250**: Harvested PS5 Oberon APU compute boards expose standard UEFI
+  firmware and boot bare-metal Hanzo OS (`hanzo-bc250`) cleanly over Mesa RADV
+  Vulkan.
+- **Xbox Series X|S**: Retail Xbox consoles do not boot bare-metal Linux; they
+  run SI @ Home via Microsoft's **Official Developer Mode** as a native DX12 /
+  `wgpu` app outside this NixOS flake.
+- **ROG Xbox Ally X & x86_64 Gaming PCs**: Standard UEFI x86_64 machines that
+  dual-boot **Windows Gaming ↔ Hanzo OS** via GRUB `os-prober`.
+
+### Build & Boot SI @ Home
+
+```bash
+# Inspect flake outputs
+nix flake show github:hanzoai/os
+
+# Provision the runtime wallet address outside /nix/store
+sudo install -d -m 0750 /var/lib/hanzo
+printf '%s\n' '<your-wallet-address>' | sudo install -m 0400 /dev/stdin /var/lib/hanzo/wallet-address
+
+# Switch directly to a hardware profile
+sudo nixos-rebuild switch --flake github:hanzoai/os#hanzo-bc250
+# or: #hanzo-rog-ally-x | #hanzo-gaming-pc
+```
+
+Or compose a hardware profile module into your host's own `flake.nix` alongside
+its generated `hardware-configuration.nix`:
+
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
+    hanzo-os.url = "github:hanzoai/os";
+  };
+
+  outputs = { nixpkgs, hanzo-os, ... }: {
+    nixosConfigurations.living-room = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        ./hardware-configuration.nix
+        hanzo-os.nixosModules.bc250
+        {
+          hanzo.siAtHome = {
+            walletAddressFile = "/var/lib/hanzo/wallet-address";
+            powerLimitWatts = 140;
+          };
+        }
+      ];
+    };
+  };
+}
 ```
 
 ## License

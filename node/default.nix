@@ -9,5 +9,6 @@
     ./host-hygiene.nix
     ./accelerators.nix
     ./native-services.nix
+    ./si-at-home.nix
   ];
 }

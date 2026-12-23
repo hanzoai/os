@@ -77,6 +77,25 @@
         system = "x86_64-linux";
         extraModules = [ ./hosts/evo ];
       };
+      mkSiAtHomeHost = { hostName, hwModule }:
+        mkNixos {
+          system = "x86_64-linux";
+          extraModules = [
+            hwModule
+            ({ lib, ... }: {
+              networking.hostName = lib.mkDefault hostName;
+              system.stateVersion = "25.05";
+
+              # Default root mount so the flake evaluates standalone; real
+              # installs overlay their generated hardware-configuration.nix
+              # or label the root filesystem `hanzo-root`.
+              fileSystems."/" = lib.mkDefault {
+                device = "/dev/disk/by-label/hanzo-root";
+                fsType = "ext4";
+              };
+            })
+          ];
+        };
     in
     {
       # Reusable NixOS modules (preserving hanzo.grid from origin/main)
@@ -91,6 +110,10 @@
         accelerators = import ./node/accelerators.nix;
         nativeServices = import ./node/native-services.nix;
         node = import ./node/default.nix;
+        siAtHome = ./node/si-at-home.nix;
+        bc250 = ./node/hw-bc250.nix;
+        rogAllyX = ./node/hw-rog-ally-x.nix;
+        gamingPc = ./node/hw-gaming-pc.nix;
         hardware-nvidia = import ./hardware/nvidia;
         hardware-amd = import ./hardware/amd;
         hardware-intel = import ./hardware/intel;
@@ -166,6 +189,20 @@
         hanzo-os-van = mkNixos {
           system = "x86_64-linux";
           extraModules = [ ./hosts/van ];
+        };
+
+        # SI @ Home hardware targets (local private AI + leaderless Hanzo Mainnet AI Coin)
+        hanzo-bc250 = mkSiAtHomeHost {
+          hostName = "hanzo-bc250";
+          hwModule = self.nixosModules.bc250;
+        };
+        hanzo-rog-ally-x = mkSiAtHomeHost {
+          hostName = "hanzo-rog-ally-x";
+          hwModule = self.nixosModules.rogAllyX;
+        };
+        hanzo-gaming-pc = mkSiAtHomeHost {
+          hostName = "hanzo-gaming-pc";
+          hwModule = self.nixosModules.gamingPc;
         };
 
         # Bootable NixOS ISO images (x86_64 & aarch64)

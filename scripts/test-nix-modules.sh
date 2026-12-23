@@ -30,6 +30,10 @@ nix_files=(
   "$root/node/host-hygiene.nix"
   "$root/node/accelerators.nix"
   "$root/node/native-services.nix"
+  "$root/node/si-at-home.nix"
+  "$root/node/hw-bc250.nix"
+  "$root/node/hw-rog-ally-x.nix"
+  "$root/node/hw-gaming-pc.nix"
   "$root/sandbox/default.nix"
   "$root/distroless/default.nix"
 )
@@ -128,6 +132,70 @@ assert "k3sGuard" not in evo_nix, "hosts/evo/default.nix must not enable legacy 
 flake_nix = (root / "flake.nix").read_text()
 assert "evo = evoSystem;" in flake_nix and "hanzo-os-evo = evoSystem;" in flake_nix, \
     "flake.nix must expose both .#evo and .#hanzo-os-evo"
+
+# 3c. Verify SI @ Home module, hardware profiles, and flake exports.
+si_at_home = (root / "node/si-at-home.nix").read_text()
+for needle in [
+    "options.hanzo.siAtHome",
+    '"https://api.hanzo.ai"',
+    "walletAddressFile",
+    "LoadCredential",
+    "builtins.storeDir",
+    '"127.0.0.1:36900"',
+    '"inference"',
+    '"rlvr-rollout"',
+    '"blind-eval"',
+    '"zen7-nano"',
+    '"zen7-mini"',
+    '"zen7-35b-a3b"',
+    "onlyWhenOnAC",
+    "pauseOnGameProcess",
+    "powerLimitWatts",
+    "systemd.services.hanzo-si-at-home",
+    'KillSignal = "SIGTERM"',
+    "ConditionACPower",
+]:
+    assert needle in si_at_home, f"missing {needle!r} in node/si-at-home.nix"
+
+bc250 = (root / "node/hw-bc250.nix").read_text()
+for needle in [
+    '"amdgpu.sg_display=0"',
+    "hardware.graphics.enable = true;",
+    "zramSwap.enable = lib.mkDefault false;",
+    'profile = lib.mkDefault "bc250";',
+    'modelTier = lib.mkDefault "zen7-mini";',
+]:
+    assert needle in bc250, f"missing {needle!r} in node/hw-bc250.nix"
+
+ally = (root / "node/hw-rog-ally-x.nix").read_text()
+for needle in [
+    "useOSProber = lib.mkDefault true;",
+    "enable = true;",
+    'profile = lib.mkDefault "rog-ally-x";',
+    'modelTier = lib.mkDefault "zen7-mini";',
+    "onlyWhenOnAC = lib.mkDefault true;",
+]:
+    assert needle in ally, f"missing {needle!r} in node/hw-rog-ally-x.nix"
+
+gaming = (root / "node/hw-gaming-pc.nix").read_text()
+for needle in [
+    "useOSProber = lib.mkDefault true;",
+    'profile = lib.mkDefault "gaming-pc";',
+    'modelTier = lib.mkDefault "auto";',
+    "pauseOnGameProcess = lib.mkDefault true;",
+]:
+    assert needle in gaming, f"missing {needle!r} in node/hw-gaming-pc.nix"
+
+for export_needle in [
+    "siAtHome = ./node/si-at-home.nix;",
+    "bc250 = ./node/hw-bc250.nix;",
+    "rogAllyX = ./node/hw-rog-ally-x.nix;",
+    "gamingPc = ./node/hw-gaming-pc.nix;",
+    "hanzo-bc250 = mkSiAtHomeHost",
+    "hanzo-rog-ally-x = mkSiAtHomeHost",
+    "hanzo-gaming-pc = mkSiAtHomeHost",
+]:
+    assert export_needle in flake_nix, f"missing {export_needle!r} in flake.nix"
 
 for check_dir in [root / "hosts/evo", root / "modules/nixos"]:
     for f in check_dir.rglob("*"):
