@@ -14,7 +14,7 @@
   };
 
   environment.sessionVariables = {
-    LIBVA_DRIVER_NAME = "radeonsi";
-    AMD_VULKAN_ICD = "RADV";
+    LIBVA_DRIVER_NAME = lib.mkDefault "radeonsi";
+    AMD_VULKAN_ICD = lib.mkDefault "RADV";
   };
 }

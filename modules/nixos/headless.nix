@@ -15,6 +15,10 @@ in
   system.stateVersion = lib.mkDefault "25.05";
   networking.hostName = lib.mkDefault "hanzo-node";
 
+  # Headless nodes strictly omit GNOME / X11 display stacks.
+  services.xserver.enable = lib.mkDefault false;
+  services.xserver.desktopManager.gnome.enable = lib.mkDefault false;
+
   services.openssh = {
     enable = true;
     settings.PermitRootLogin = lib.mkDefault "prohibit-password";
@@ -46,6 +50,9 @@ in
       Restart = "on-failure";
       RestartSec = 3;
       Nice = 0;
+      MemoryAccounting = true;
+      MemoryLow = lib.mkDefault "512M";
+      OOMScoreAdjust = lib.mkDefault (-500);
       CPUQuota = lib.mkDefault "200%";
       MemoryMax = lib.mkDefault "2G";
       TimeoutStopSec = lib.mkDefault 5;
@@ -77,6 +84,9 @@ in
       Restart = "on-failure";
       RestartSec = 3;
       Nice = 0;
+      MemoryAccounting = true;
+      MemoryLow = lib.mkDefault "512M";
+      OOMScoreAdjust = lib.mkDefault (-500);
       CPUQuota = lib.mkDefault "200%";
       MemoryMax = lib.mkDefault "2G";
       TimeoutStopSec = lib.mkDefault 5;

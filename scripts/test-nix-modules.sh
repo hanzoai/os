@@ -21,13 +21,18 @@ done
 nix_files=(
   "$root/flake.nix"
   "$root/hosts/evo/default.nix"
+  "$root/hosts/van/default.nix"
   "$root/modules/common/default.nix"
   "$root/modules/nixos/hanzo-os.nix"
+  "$root/modules/nixos/headless.nix"
+  "$root/hardware/amd/default.nix"
+  "$root/hardware/arm64/default.nix"
   "$root/apps/registry/default.nix"
   "$root/apps/bundles/default.nix"
   "$root/node/default.nix"
   "$root/node/grid.nix"
   "$root/node/host-hygiene.nix"
+  "$root/node/mem-io-tuning.nix"
   "$root/node/accelerators.nix"
   "$root/node/native-services.nix"
   "$root/node/si-at-home.nix"
@@ -62,6 +67,8 @@ root = pathlib.Path(sys.argv[1])
 hygiene = (root / "node/host-hygiene.nix").read_text()
 for needle in [
     'default = "200M"',
+    'default = "64M"',
+    'RuntimeMaxUse=',
     'default = "7day"',
     'default = "30s"',
     'default = 1000',
@@ -70,6 +77,55 @@ for needle in [
     'hanzo-rust-autoclean',
 ]:
     assert needle in hygiene, f"missing {needle!r} in node/host-hygiene.nix"
+
+tuning = (root / "node/mem-io-tuning.nix").read_text()
+for needle in [
+    "options.hanzo.tuning",
+    '"vm.swappiness"',
+    '"vm.vfs_cache_pressure"',
+    '"vm.dirty_background_ratio"',
+    '"vm.dirty_ratio"',
+    '"vm.watermark_scale_factor"',
+    '"vm.page-cluster"',
+    "transparent_hugepage=",
+    "/sys/kernel/mm/transparent_hugepage/enabled",
+    "/sys/kernel/mm/transparent_hugepage/defrag",
+    "/sys/kernel/mm/lru_gen/enabled",
+    "if pkgs.stdenv.hostPlatform.isAarch64 then 3 else 7",
+    "zramSwap",
+    'algorithm = lib.mkDefault "zstd"',
+    "zswap.compressor=zstd",
+    "/sys/kernel/mm/ksm/run",
+    "services.earlyoom",
+    "cloud-hypervisor",
+    "virtiofsd",
+    'KERNEL=="nvme[0-9]*n[0-9]*"',
+    'ATTR{queue/scheduler}="none"',
+    'ATTR{queue/read_ahead_kb}=',
+    "services.postfix.enable",
+    "virtualisation.libvirtd.enable",
+    "systemd.slices.build",
+    'default = "400%"',
+    'default = "8G"',
+    'default = "12G"',
+    'default = "2G"',
+    "hanzo-build",
+    "hanzo-win-ondemand",
+    "systemd.sockets.hanzo-win-ondemand",
+    "systemd.slices.hanzo-vm",
+]:
+    assert needle in tuning, f"missing {needle!r} in node/mem-io-tuning.nix"
+
+common_nix = (root / "modules/common/default.nix").read_text()
+for needle in [
+    "../../node/host-hygiene.nix",
+    "../../node/mem-io-tuning.nix",
+    "hanzo.tuning.enable = lib.mkDefault true;",
+    "hanzo.hostHygiene",
+    'systemMaxUse = lib.mkDefault "200M";',
+    'runtimeMaxUse = lib.mkDefault "64M";',
+]:
+    assert needle in common_nix, f"missing {needle!r} in modules/common/default.nix"
 
 accel = (root / "node/accelerators.nix").read_text()
 for profile in [
@@ -119,6 +175,11 @@ for needle in [
 evo_nix = (root / "hosts/evo/default.nix").read_text()
 for needle in [
     'apps99.enable = true',
+    'gnome.enable = lib.mkDefault true',
+    'profile = "amd-strix-halo-rocm"',
+    'memoryLow = "1G"',
+    'ksm.enable = lib.mkDefault true',
+    'winOndemand.enable = lib.mkDefault true',
     'configDir = "/etc/hanzo/kube"',
     'dataDir = "/var/lib/hanzo/kube"',
     'iamIssuer = "https://hanzo.id"',
@@ -129,9 +190,15 @@ for needle in [
     assert needle in evo_nix, f"missing {needle!r} in hosts/evo/default.nix"
 assert "k3sGuard" not in evo_nix, "hosts/evo/default.nix must not enable legacy k3sGuard"
 
+van_nix = (root / "hosts/van/default.nix").read_text()
+assert "services.xserver.desktopManager.gnome.enable = lib.mkForce false;" in van_nix, \
+    "hosts/van/default.nix must explicitly keep GNOME disabled on headless host"
+
 flake_nix = (root / "flake.nix").read_text()
 assert "evo = evoSystem;" in flake_nix and "hanzo-os-evo = evoSystem;" in flake_nix, \
     "flake.nix must expose both .#evo and .#hanzo-os-evo"
+assert "memIoTuning = import ./node/mem-io-tuning.nix;" in flake_nix, \
+    "flake.nix must export nixosModules.memIoTuning"
 
 # 3c. Verify SI @ Home module, hardware profiles, and flake exports.
 si_at_home = (root / "node/si-at-home.nix").read_text()
@@ -202,14 +269,18 @@ for check_dir in [root / "hosts/evo", root / "modules/nixos"]:
         if f.is_file():
             assert "/etc/rancher" not in f.read_text(), f"forbidden /etc/rancher reference in {f}"
 
-# 4. Guard against hardcoded secret assignments across node/, hosts/evo/, modules/nixos/.
+# 4. Guard against hardcoded secrets and private LAN IPs across node/, hosts/{evo,van}/, modules/nixos/.
 import re
 secret_re = re.compile(r'(?i)(initialPassword|hashedPassword|password|api[_-]?key|secret[_-]?key|bearer\s+[A-Za-z0-9._-]{16,})\s*=\s*"[^"]+"')
-for check_dir in [root / "node", root / "hosts/evo", root / "modules/nixos"]:
+lan_ip_re = re.compile(r'\b10\.(0\.0|44\.\d+)\.\d+\b')
+for check_dir in [root / "node", root / "hosts/evo", root / "hosts/van", root / "modules/nixos"]:
     for f in check_dir.rglob("*"):
         if f.is_file():
-            m = secret_re.search(f.read_text())
+            text = f.read_text()
+            m = secret_re.search(text)
             assert m is None, f"potential hardcoded secret in {f}: {m.group(0)}"
+            ipm = lan_ip_re.search(text)
+            assert ipm is None, f"forbidden private LAN IP in {f}: {ipm.group(0)}"
 
 print("ok: declarative invariants & zero-secret checks passed")
 PY

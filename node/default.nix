@@ -7,6 +7,7 @@
   imports = [
     ./grid.nix
     ./host-hygiene.nix
+    ./mem-io-tuning.nix
     ./accelerators.nix
     ./native-services.nix
     ./si-at-home.nix

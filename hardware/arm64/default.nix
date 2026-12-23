@@ -6,7 +6,7 @@
   hardware.enableRedistributableFirmware = lib.mkDefault true;
 
   # Serial console on ttyAMA0 (PL011 UART, standard on ARM64 / QEMU virt) and ttyS0
-  boot.kernelParams = lib.mkDefault [
+  boot.kernelParams = [
     "console=ttyAMA0,115200"
     "console=tty0"
   ];

@@ -51,6 +51,8 @@ SCRIPTS=(
   "installers/nixos/install.sh"
   "installers/migrate-evo-hanzo-os.sh"
   "installers/iso/build-iso.sh"
+  "node/scripts/hanzo-build.sh"
+  "node/scripts/hanzo-win-ondemand.sh"
   "tests/verify-os.sh"
 )
 for s in "${SCRIPTS[@]}"; do
@@ -220,6 +222,10 @@ if command -v nix >/dev/null 2>&1; then
     "nixosConfigurations.evo.config.networking.hostName"
     "nixosConfigurations.evo.config.hanzo.os.kube.enable"
     "nixosConfigurations.evo.config.hanzo.os.apps99.enable"
+    "nixosConfigurations.evo.config.hanzo.os.gnome.enable"
+    "nixosConfigurations.evo.config.hanzo.tuning.enable"
+    "nixosConfigurations.evo.config.hanzo.tuning.winOndemand.enable"
+    "nixosConfigurations.hanzo-os-van.config.hanzo.tuning.enable"
     "nixosConfigurations.hanzo-os-aarch64.config.networking.hostName"
     "nixosConfigurations.hanzo-os-headless.config.networking.hostName"
     "nixosConfigurations.hanzo-os-headless-aarch64.config.networking.hostName"

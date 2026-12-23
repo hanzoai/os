@@ -17,6 +17,12 @@ let
   acc = config.hanzo.accelerator;
 
   resourceOptions = defaults: {
+    memoryLow = lib.mkOption {
+      type = lib.types.str;
+      default = defaults.memoryLow or "";
+      description = "Best-effort cgroup memory protection floor (systemd MemoryLow, empty disables).";
+    };
+
     memoryHigh = lib.mkOption {
       type = lib.types.str;
       default = defaults.memoryHigh;
@@ -27,6 +33,12 @@ let
       type = lib.types.str;
       default = defaults.memoryMax;
       description = "Hard cgroup memory cap (systemd MemoryMax).";
+    };
+
+    oomScoreAdjust = lib.mkOption {
+      type = lib.types.nullOr (lib.types.ints.between (-1000) 1000);
+      default = defaults.oomScoreAdjust or null;
+      description = "Optional OOMScoreAdjust (negative protects critical daemons like hanzod).";
     };
 
     cpuQuota = lib.mkOption {
@@ -69,6 +81,10 @@ let
     IOWeight = res.ioWeight;
     Nice = res.nice;
     TimeoutStopSec = res.timeoutStopSec;
+  } // lib.optionalAttrs (res.memoryLow != "") {
+    MemoryLow = res.memoryLow;
+  } // lib.optionalAttrs (res.oomScoreAdjust != null) {
+    OOMScoreAdjust = res.oomScoreAdjust;
   } // lib.optionalAttrs (res.cpuQuota != "") {
     CPUQuota = res.cpuQuota;
   };
@@ -183,8 +199,10 @@ in
       };
 
       resources = resourceOptions {
+        memoryLow = "512M";
         memoryHigh = "3G";
         memoryMax = "4G";
+        oomScoreAdjust = -500;
         cpuQuota = "200%";
         ioWeight = 200;
         nice = -10;

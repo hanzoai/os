@@ -6,6 +6,22 @@ let
   hanzoPkgs = import ../../apps/packages { inherit pkgs; };
 in
 {
+  imports = [
+    ../../node/host-hygiene.nix
+    ../../node/mem-io-tuning.nix
+  ];
+
+  # Out-of-the-box bare-metal memory, NVMe I/O, journald, build.slice, and zero-bloat tuning
+  hanzo.tuning.enable = lib.mkDefault true;
+  hanzo.hostHygiene = {
+    enable = lib.mkDefault true;
+    journald = {
+      enable = lib.mkDefault true;
+      systemMaxUse = lib.mkDefault "200M";
+      runtimeMaxUse = lib.mkDefault "64M";
+    };
+  };
+
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
     auto-optimise-store = lib.mkDefault true;

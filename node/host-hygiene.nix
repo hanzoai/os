@@ -41,6 +41,12 @@ in
         description = "Hard upper bound for persistent journal storage (SystemMaxUse).";
       };
 
+      runtimeMaxUse = lib.mkOption {
+        type = lib.types.str;
+        default = "64M";
+        description = "Hard upper bound for volatile runtime journal storage in /run (RuntimeMaxUse).";
+      };
+
       maxRetentionSec = lib.mkOption {
         type = lib.types.str;
         default = "7day";
@@ -159,6 +165,7 @@ in
     (lib.mkIf cfg.journald.enable {
       services.journald.extraConfig = ''
         SystemMaxUse=${cfg.journald.systemMaxUse}
+        RuntimeMaxUse=${cfg.journald.runtimeMaxUse}
         MaxRetentionSec=${cfg.journald.maxRetentionSec}
         RateLimitIntervalSec=${cfg.journald.rateLimitIntervalSec}
         RateLimitBurst=${toString cfg.journald.rateLimitBurst}
@@ -207,6 +214,7 @@ in
       systemd.services.hanzo-rust-autoclean = {
         description = "Hanzo Rust target/ & zccache Bounded Autoclean";
         after = [ "local-fs.target" ];
+        unitConfig.ConditionPathExists = "/home/${cfg.rustAutoclean.user}";
         path = with pkgs; [ bash coreutils findutils gawk gnugrep procps ];
         environment = {
           RUST_TARGET_BUDGET_GB = toString cfg.rustAutoclean.budgetGb;

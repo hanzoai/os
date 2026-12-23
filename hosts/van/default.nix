@@ -46,6 +46,14 @@
     HANZO_HA_ROLE = "witness";
   };
 
+  # Headless server profile: GNOME UI strictly disabled; inherits out-of-box mem/io/build.slice tuning
+  services.xserver.enable = lib.mkForce false;
+  services.xserver.desktopManager.gnome.enable = lib.mkForce false;
+  hanzo.tuning = {
+    enable = true;
+    winOndemand.enable = lib.mkDefault false;
+  };
+
   # Declarative k3s CPU guardrail alongside hanzod 200%/2G/5s guardrails in headless.nix
   systemd.services.k3s.serviceConfig = {
     CPUQuota = lib.mkDefault "400%";

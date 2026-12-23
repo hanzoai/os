@@ -109,6 +109,7 @@
         common = import ./modules/common;
         grid = import ./node/grid.nix;
         hostHygiene = import ./node/host-hygiene.nix;
+        memIoTuning = import ./node/mem-io-tuning.nix;
         accelerators = import ./node/accelerators.nix;
         nativeServices = import ./node/native-services.nix;
         node = import ./node/default.nix;

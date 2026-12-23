@@ -62,6 +62,14 @@ in
       description = "Enable Wayland + Hyprland + PipeWire desktop stack.";
     };
 
+    gnome = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Opt-in basic GNOME Wayland UI (GDM + minimal GNOME Shell with bloat stripped). Recommended for workstation/GPU profiles like evo; disabled on headless profiles like van.";
+      };
+    };
+
     ubuntuCompat.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -170,10 +178,20 @@ in
         default = "200%";
         description = "Systemd CPUQuota ceiling for hanzod to prevent consensus/retry CPU storms.";
       };
+      memoryLow = lib.mkOption {
+        type = lib.types.str;
+        default = "512M";
+        description = "Systemd MemoryLow protection floor for hanzod so builds or memory pressure never evict it.";
+      };
       memoryMax = lib.mkOption {
         type = lib.types.str;
         default = "2G";
         description = "Systemd MemoryMax ceiling for hanzod.";
+      };
+      oomScoreAdjust = lib.mkOption {
+        type = lib.types.ints.between (-1000) 1000;
+        default = -500;
+        description = "OOMScoreAdjust protecting hanzod against OOM kills.";
       };
       timeoutStopSec = lib.mkOption {
         type = lib.types.int;
@@ -336,13 +354,43 @@ in
 
       services.displayManager.sessionPackages = [ hanzoPkgs.hanzo-session ];
 
-      services.greetd = {
+      services.greetd = lib.mkIf (!cfg.gnome.enable) {
         enable = lib.mkDefault true;
         settings.default_session = {
           command = lib.mkOverride 900 "${hanzoPkgs.hanzo-session}/bin/hanzo-session";
           user = lib.mkOverride 900 "hanzo";
         };
       };
+    })
+
+    (lib.mkIf (cfg.enableDesktop && cfg.gnome.enable) {
+      services.xserver.enable = lib.mkDefault true;
+      services.xserver.displayManager.gdm = {
+        enable = lib.mkDefault true;
+        wayland = lib.mkDefault true;
+      };
+      services.xserver.desktopManager.gnome.enable = lib.mkDefault true;
+      services.gnome.games.enable = lib.mkDefault false;
+
+      # Basic GNOME UI only: strip non-essential desktop apps and bloat.
+      environment.gnome.excludePackages = lib.concatLists [
+        (lib.optional (pkgs ? epiphany) pkgs.epiphany)
+        (lib.optional (pkgs ? geary) pkgs.geary)
+        (lib.optional (pkgs ? totem) pkgs.totem)
+        (lib.optional (pkgs ? cheese) pkgs.cheese)
+        (lib.optional (pkgs ? gnome-music) pkgs.gnome-music)
+        (lib.optional (pkgs ? gnome-maps) pkgs.gnome-maps)
+        (lib.optional (pkgs ? gnome-weather) pkgs.gnome-weather)
+        (lib.optional (pkgs ? gnome-tour) pkgs.gnome-tour)
+        (lib.optional (pkgs ? gnome-contacts) pkgs.gnome-contacts)
+        (lib.optional (pkgs ? gnome-software) pkgs.gnome-software)
+        (lib.optional (pkgs ? simple-scan) pkgs.simple-scan)
+        (lib.optional (pkgs ? yelp) pkgs.yelp)
+        (lib.optional (pkgs ? tali) pkgs.tali)
+        (lib.optional (pkgs ? iagno) pkgs.iagno)
+        (lib.optional (pkgs ? hitori) pkgs.hitori)
+        (lib.optional (pkgs ? atomix) pkgs.atomix)
+      ];
     })
 
     (lib.mkIf cfg.ubuntuCompat.enable {
@@ -380,6 +428,9 @@ in
           Restart = "on-failure";
           RestartSec = 3;
           Nice = 0;
+          MemoryAccounting = true;
+          MemoryLow = cfg.hanzod.memoryLow;
+          OOMScoreAdjust = cfg.hanzod.oomScoreAdjust;
           CPUQuota = cfg.hanzod.cpuQuota;
           MemoryMax = cfg.hanzod.memoryMax;
           TimeoutStopSec = cfg.hanzod.timeoutStopSec;
