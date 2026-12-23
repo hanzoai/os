@@ -82,9 +82,11 @@
           system = "x86_64-linux";
           extraModules = [
             hwModule
-            ({ lib, ... }: {
+            ({ lib, pkgs, ... }: {
               networking.hostName = lib.mkDefault hostName;
               system.stateVersion = "25.05";
+
+              hanzo.siAtHome.hanzodPackage = lib.mkDefault (import ./apps/packages { inherit pkgs; }).hanzod;
 
               # Default root mount so the flake evaluates standalone; real
               # installs overlay their generated hardware-configuration.nix
@@ -205,7 +207,7 @@
           hwModule = self.nixosModules.gamingPc;
         };
 
-        # Bootable NixOS ISO images (x86_64 & aarch64)
+        # Bootable NixOS ISO images (x86_64, aarch64, and dedicated BC-250 SI @ Home)
         hanzo-os-iso-x86_64 = mkNixos {
           system = "x86_64-linux";
           extraModules = [ ./modules/nixos/iso.nix ];
@@ -215,6 +217,27 @@
           extraModules = [
             ./modules/nixos/iso.nix
             ./hardware/arm64
+          ];
+        };
+        hanzo-bc250-iso-x86_64 = mkNixos {
+          system = "x86_64-linux";
+          extraModules = [
+            ({ lib, pkgs, modulesPath, ... }: {
+              imports = [
+                "${modulesPath}/installer/cd-dvd/installation-cd-minimal.nix"
+                ./node/hw-bc250.nix
+              ];
+              isoImage.isoBaseName = lib.mkDefault "hanzo-bc250";
+              isoImage.squashfsCompression = lib.mkDefault "zstd -Xcompression-level 6";
+              networking.hostName = lib.mkForce "hanzo-bc250-live";
+              system.stateVersion = "25.05";
+              boot.loader.systemd-boot.enable = lib.mkForce false;
+              hanzo.siAtHome.hanzodPackage = lib.mkDefault (import ./apps/packages { inherit pkgs; }).hanzod;
+              environment.etc."hanzo/install-nixos.sh" = {
+                source = ./installers/nixos/install.sh;
+                mode = "0755";
+              };
+            })
           ];
         };
       };

@@ -9,24 +9,20 @@
 let
   inherit (pkgs) lib;
 
-  version = "1.19.6";
+  version = "0.6.20";
 
   hanzodSources = {
     x86_64-linux = {
       url = "https://github.com/hanzoai/node/releases/download/v${version}/hanzod-linux-amd64.tar.gz";
-      sha256 = "09da137a9819a2d674fd4546c912832fd97f601b7d6ab1a8dc2316d26468412f";
+      sha256 = "c4880262a46afdfd7cb4c23d1c2c096d06a92480e85a9dc9c711492b97d83fff";
     };
     aarch64-linux = {
       url = "https://github.com/hanzoai/node/releases/download/v${version}/hanzod-linux-arm64.tar.gz";
-      sha256 = "243ee167d3df500fda3f27a3a4712639d8e27825557d6d7726b635bc4f40a5ae";
-    };
-    x86_64-darwin = {
-      url = "https://github.com/hanzoai/node/releases/download/v${version}/hanzod-darwin-amd64.tar.gz";
-      sha256 = "662e94226f3c1fdff57c6d9256da2c11a13da0852d20c403fbc8a339dbe62282";
+      sha256 = "9a064282c82722e32942b048980d49e974ddc50e4e7a2b11ea4d63c14a545d49";
     };
     aarch64-darwin = {
       url = "https://github.com/hanzoai/node/releases/download/v${version}/hanzod-darwin-arm64.tar.gz";
-      sha256 = "0408ca06beed10870357695038c9b069ae8a3910fde2dce5fb2cc006f29e8c17";
+      sha256 = "0c67ea7d7cef34c61fd01622fd3844bbd065d22691d6875ee9ce7646faceb066";
     };
   };
 
