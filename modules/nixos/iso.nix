@@ -8,7 +8,7 @@
     ./headless.nix
   ];
 
-  isoImage.isoBaseName = lib.mkDefault "hanzo-os";
+  isoImage.isoBaseName = lib.mkForce "hanzo-os";
   isoImage.squashfsCompression = lib.mkDefault "zstd -Xcompression-level 6";
 
   networking.hostName = lib.mkForce "hanzo-os-live";

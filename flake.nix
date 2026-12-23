@@ -207,7 +207,7 @@
           hwModule = self.nixosModules.gamingPc;
         };
 
-        # Bootable NixOS ISO images (x86_64, aarch64, and dedicated BC-250 SI @ Home)
+        # Bootable NixOS ISO images (x86_64, aarch64, and dedicated SI @ Home hardware)
         hanzo-os-iso-x86_64 = mkNixos {
           system = "x86_64-linux";
           extraModules = [ ./modules/nixos/iso.nix ];
@@ -227,11 +227,37 @@
                 "${modulesPath}/installer/cd-dvd/installation-cd-minimal.nix"
                 ./node/hw-bc250.nix
               ];
-              isoImage.isoBaseName = lib.mkDefault "hanzo-bc250";
+              isoImage.isoBaseName = lib.mkForce "hanzo-bc250";
               isoImage.squashfsCompression = lib.mkDefault "zstd -Xcompression-level 6";
               networking.hostName = lib.mkForce "hanzo-bc250-live";
               system.stateVersion = "25.05";
               boot.loader.systemd-boot.enable = lib.mkForce false;
+              hanzo.siAtHome.hanzodPackage = lib.mkDefault (import ./apps/packages { inherit pkgs; }).hanzod;
+              environment.etc."hanzo/install-nixos.sh" = {
+                source = ./installers/nixos/install.sh;
+                mode = "0755";
+              };
+            })
+          ];
+        };
+        hanzo-rog-ally-x-iso-x86_64 = mkNixos {
+          system = "x86_64-linux";
+          extraModules = [
+            ({ lib, pkgs, modulesPath, ... }: {
+              imports = [
+                "${modulesPath}/installer/cd-dvd/installation-cd-minimal.nix"
+                ./node/hw-rog-ally-x.nix
+              ];
+              isoImage.isoBaseName = lib.mkForce "hanzo-rog-ally-x";
+              isoImage.squashfsCompression = lib.mkDefault "zstd -Xcompression-level 6";
+              networking.hostName = lib.mkForce "hanzo-rog-ally-x-live";
+              system.stateVersion = "25.05";
+              boot.loader.grub.enable = lib.mkForce false;
+              # linuxPackages_latest (6.18+) is newer than nixos-25.05's zfs-kernel;
+              # installation-cd-minimal pulls ZFS by default, so disable it on the live ISO.
+              boot.supportedFilesystems.zfs = lib.mkForce false;
+              # hw-rog-ally-x enables NetworkManager, which conflicts with installation-cd-minimal's wpa_supplicant.
+              networking.wireless.enable = lib.mkForce false;
               hanzo.siAtHome.hanzodPackage = lib.mkDefault (import ./apps/packages { inherit pkgs; }).hanzod;
               environment.etc."hanzo/install-nixos.sh" = {
                 source = ./installers/nixos/install.sh;
