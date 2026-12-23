@@ -266,6 +266,29 @@
             })
           ];
         };
+        hanzo-gaming-pc-iso-x86_64 = mkNixos {
+          system = "x86_64-linux";
+          extraModules = [
+            ({ lib, pkgs, modulesPath, ... }: {
+              imports = [
+                "${modulesPath}/installer/cd-dvd/installation-cd-minimal.nix"
+                ./node/hw-gaming-pc.nix
+              ];
+              isoImage.isoBaseName = lib.mkForce "hanzo-gaming-pc";
+              isoImage.squashfsCompression = lib.mkDefault "zstd -Xcompression-level 6";
+              networking.hostName = lib.mkForce "hanzo-gaming-pc-live";
+              system.stateVersion = "25.05";
+              boot.loader.grub.enable = lib.mkForce false;
+              # hw-gaming-pc enables NetworkManager, which conflicts with installation-cd-minimal's wpa_supplicant.
+              networking.wireless.enable = lib.mkForce false;
+              hanzo.siAtHome.hanzodPackage = lib.mkDefault (import ./apps/packages { inherit pkgs; }).hanzod;
+              environment.etc."hanzo/install-nixos.sh" = {
+                source = ./installers/nixos/install.sh;
+                mode = "0755";
+              };
+            })
+          ];
+        };
       };
 
       # Portable Home Manager profiles (Ubuntu, DGX OS, NixOS, Generic)
