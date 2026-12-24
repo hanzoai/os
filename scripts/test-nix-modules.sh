@@ -205,6 +205,13 @@ si_at_home = (root / "node/si-at-home.nix").read_text()
 for needle in [
     "options.hanzo.siAtHome",
     '"https://api.hanzo.ai"',
+    "settlementContract",
+    '"0xc591B82e48bFeCC1c649925FCD11ae90018fd66F"',
+    "evoEpochRegistry",
+    '"0xb5A54Dd0488906Ea8214822d2110d29bB3a348Ac"',
+    "--settlement-contract",
+    "--evo-registry",
+    "^0x[0-9a-fA-F]{40}$",
     "walletAddressFile",
     "LoadCredential",
     "builtins.storeDir",

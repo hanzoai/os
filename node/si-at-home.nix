@@ -28,6 +28,8 @@ let
     {
       profile = cfg.profile;
       mainnetUrl = cfg.mainnetUrl;
+      settlementContract = cfg.settlementContract;
+      evoEpochRegistry = cfg.evoEpochRegistry;
       workClasses = cfg.workClasses;
       modelTier = cfg.modelTier;
       localApiBind = cfg.localApiBind;
@@ -71,6 +73,8 @@ let
       --model-tier ${lib.escapeShellArg cfg.modelTier}
       --local-api-bind ${lib.escapeShellArg cfg.localApiBind}
       --mainnet-url ${lib.escapeShellArg cfg.mainnetUrl}
+      --settlement-contract ${lib.escapeShellArg cfg.settlementContract}
+      --evo-registry ${lib.escapeShellArg cfg.evoEpochRegistry}
       --engine-bin ${lib.escapeShellArg engineBin}
     )
     ${workClassesFlag}${onlyOnAcFlag}${pauseOnGameFlag}${walletFlag}
@@ -124,6 +128,24 @@ in
         Outbound control and relay endpoint for leaderless Hanzo Mainnet
         participation. All connections are initiated outbound — zero inbound
         ports or router forwarding are required.
+      '';
+    };
+
+    settlementContract = lib.mkOption {
+      type = lib.types.str;
+      default = "0xc591B82e48bFeCC1c649925FCD11ae90018fd66F";
+      description = ''
+        Canonical Hanzo Mainnet (chainId 36963) PouiSettlement CREATE2 contract
+        address used to settle Proof-of-Useful-Intelligence work receipts.
+      '';
+    };
+
+    evoEpochRegistry = lib.mkOption {
+      type = lib.types.str;
+      default = "0xb5A54Dd0488906Ea8214822d2110d29bB3a348Ac";
+      description = ''
+        Canonical Hanzo Mainnet (chainId 36963) EvoEpochRegistry CREATE2
+        contract address tracking verified evolutionary epoch checkpoints.
       '';
     };
 
@@ -248,6 +270,14 @@ in
           cfg.walletAddressFile == null
           || !(lib.hasPrefix builtins.storeDir (toString cfg.walletAddressFile));
         message = "hanzo.siAtHome.walletAddressFile must be a runtime path outside ${builtins.storeDir} (the Nix store is world-readable).";
+      }
+      {
+        assertion = builtins.match "^0x[0-9a-fA-F]{40}$" cfg.settlementContract != null;
+        message = "hanzo.siAtHome.settlementContract must be a valid 20-byte hex EVM address matching ^0x[0-9a-fA-F]{40}$ (got ${cfg.settlementContract}).";
+      }
+      {
+        assertion = builtins.match "^0x[0-9a-fA-F]{40}$" cfg.evoEpochRegistry != null;
+        message = "hanzo.siAtHome.evoEpochRegistry must be a valid 20-byte hex EVM address matching ^0x[0-9a-fA-F]{40}$ (got ${cfg.evoEpochRegistry}).";
       }
     ];
 
