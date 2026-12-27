@@ -97,8 +97,8 @@ for needle in [
     "zswap.compressor=zstd",
     "/sys/kernel/mm/ksm/run",
     "services.earlyoom",
-    "cloud-hypervisor",
-    "virtiofsd",
+    "pkgs.hanzo-vm or null",
+    'serviceConfig.SupplementaryGroups = [ "kvm" ]',
     'KERNEL=="nvme[0-9]*n[0-9]*"',
     'ATTR{queue/scheduler}="none"',
     'ATTR{queue/read_ahead_kb}=',
@@ -115,6 +115,11 @@ for needle in [
     "systemd.slices.hanzo-vm",
 ]:
     assert needle in tuning, f"missing {needle!r} in node/mem-io-tuning.nix"
+
+native = tuning.split("(lib.mkIf cfg.vmRuntime.enable {", 1)[1].split("(lib.mkIf cfg.buildIsolation.enable", 1)[0]
+assert "cfg.vmRuntime.package" in native and "systemd.slices.hanzo-vm" in native
+for tool in ("cloud-hypervisor", "virtiofsd", "containerd-shim", "runsc"):
+    assert tool not in native, f"external runtime {tool} in native VM profile"
 
 common_nix = (root / "modules/common/default.nix").read_text()
 for needle in [
@@ -179,7 +184,7 @@ for needle in [
     'profile = "amd-strix-halo-rocm"',
     'memoryLow = "1G"',
     'ksm.enable = lib.mkDefault true',
-    'winOndemand.enable = lib.mkDefault true',
+    'winOndemand.enable = lib.mkDefault false',
     'configDir = "/etc/hanzo/kube"',
     'dataDir = "/var/lib/hanzo/kube"',
     'iamIssuer = "https://hanzo.id"',

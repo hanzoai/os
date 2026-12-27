@@ -7,7 +7,7 @@
 #   - 39x I/O stall drop under dirty writeback + NVMe queue/scheduler=none tuning
 #   - Minimal bare-metal footprint ("ONLY hanzod"): zero local MTA (port 25 closed),
 #     zero 24/7 QEMU/libvirt, capped build.slice + hanzo-build wrapper, and optional
-#     socket-activated on-demand Windows build VM via cloud-hypervisor + virtiofsd.
+#     socket-activated Windows helper outside the native VM profile.
 #
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:
@@ -183,7 +183,7 @@ in
       forbidAlwaysOnLibvirt = lib.mkOption {
         type = lib.types.bool;
         default = true;
-        description = "Explicitly keep 24/7 libvirtd/QEMU disabled in favor of native KVM + cloud-hypervisor + virtiofsd.";
+        description = "Keep persistent libvirtd/QEMU disabled on Hanzo VM hosts.";
       };
     };
 
@@ -191,7 +191,13 @@ in
       enable = lib.mkOption {
         type = lib.types.bool;
         default = true;
-        description = "Install native KVM microVM runtime tools (cloud-hypervisor + virtiofsd) and define hanzo-vm.slice.";
+        description = "Enable the native Hanzo VM runtime on KVM and protect hanzo-vm.slice.";
+      };
+
+      package = lib.mkOption {
+        type = lib.types.nullOr lib.types.package;
+        default = pkgs.hanzo-vm or null;
+        description = "Hanzo VM package. With no package, provision hanzo-vm alongside hanzod.";
       };
 
       memoryLow = lib.mkOption {
@@ -409,19 +415,28 @@ in
       assertions = [
         {
           assertion = !config.virtualisation.libvirtd.enable;
-          message = "Hanzo OS bare-metal hygiene forbids 24/7 libvirtd/QEMU; use native KVM + cloud-hypervisor + virtiofsd via hanzod/hanzo-vm or hanzo-win-ondemand.";
+          message = "Hanzo OS hosts run native hanzo-vm on KVM. Disable libvirtd.";
         }
       ];
     })
 
     # 8. Native KVM microVM tooling + protected hanzo-vm.slice
     (lib.mkIf cfg.vmRuntime.enable {
-      environment.systemPackages =
-        (lib.optional (pkgs ? cloud-hypervisor) pkgs.cloud-hypervisor)
-        ++ (lib.optional (pkgs ? virtiofsd) pkgs.virtiofsd);
+      environment.systemPackages = lib.optional (cfg.vmRuntime.package != null) cfg.vmRuntime.package;
+
+      # Only the node service opens /dev/kvm. Limit the group to that unit.
+      systemd.services.hanzo-hanzod = lib.mkIf
+        ((config.hanzo.nativeServices.enable or false) && (config.hanzo.nativeServices.hanzod.enable or false))
+        {
+          path = [
+            (if cfg.vmRuntime.package != null then cfg.vmRuntime.package
+             else builtins.dirOf (builtins.dirOf config.hanzo.nativeServices.hanzod.execPath))
+          ];
+          serviceConfig.SupplementaryGroups = [ "kvm" ];
+        };
 
       systemd.slices.hanzo-vm = {
-        description = "Hanzo Native MicroVM Slice (cloud-hypervisor + virtiofsd via hanzod/hanzo-vm)";
+        description = "Hanzo VM on KVM";
         sliceConfig = {
           CPUAccounting = true;
           MemoryAccounting = true;

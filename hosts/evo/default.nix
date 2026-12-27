@@ -4,7 +4,7 @@
 #   - GPU/Compute: amdgpu + ROCm (gfx1151) + Mesa RADV Vulkan
 #   - Storage: Dual NVMe (primary root/EFI + secondary/preserved /data NVMe; persistent udev scheduler=none, read_ahead_kb=128)
 #   - UI: Basic GNOME Wayland UI opt-in (GDM + minimal GNOME Shell) + Hanzo Hyprland session option
-#   - Virtualization: Zero 24/7 QEMU/libvirt; native KVM + cloud-hypervisor + virtiofsd + socket-activated hanzo-win-ondemand opt-in
+#   - Virtualization uses native Hanzo VM on KVM.
 #   - Role: First native Hanzo OS physical rollout (Quasar voter + hanzo-kube server + local AI + 99 apps)
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:
@@ -137,8 +137,7 @@ in
       memoryMax = lib.mkDefault "12G";
       memorySwapMax = lib.mkDefault "2G";
     };
-    # Socket-activated on-demand Windows build VM helper (zero 24/7 QEMU/libvirt)
-    winOndemand.enable = lib.mkDefault true;
+    winOndemand.enable = lib.mkDefault false;
   };
 
   # Canonical /etc/hanzo paths + ROCm / HIP & Vulkan compute environment for Radeon 8060S (gfx1151)

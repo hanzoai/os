@@ -1,0 +1,17 @@
+name: Hanzo OS
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+jobs:
+  cicd:
+    uses: hanzoai/ci/.github/workflows/build.yml@bff0c630bf04f22093f60c6a961f379646ca0b56
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    with:
+      gates: ${{ github.event_name == 'pull_request' && 'sandbox image build invariants,declarative host-hygiene and accelerator modules,sovereign distroless base image invariants' || '' }}

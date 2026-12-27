@@ -1,5 +1,10 @@
 # os
 
+The native Linux VM profile uses `hanzo-vm` on KVM. Supply the pinned package
+through `hanzo.tuning.vmRuntime.package` or provision the binary beside
+`hanzod` in the host bin directory. Only the node service receives the KVM
+group through this module. EVO leaves the separate Windows helper disabled.
+
 **Org:** hanzoai  ·  **Ecosystem:** hanzo  ·  **Path:** `/Users/a/work/hanzo/hanzoai/os`
 **Origin:** https://github.com/hanzoai/os.git
 
