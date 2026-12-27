@@ -9,13 +9,13 @@ Edit `LLM.md` directly. `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md` are relative s
 
 ## Where to look first
 
-- `README.md` — human-facing overview, Ubuntu NixOS overlay quick start, and SI @ Home profiles
-- `flake.nix` / `flake.lock` — pinned `nixos-25.05` + `home-manager/release-25.05` + `nixos-25.11` distroless flake
-- `hosts/ubuntu/` & `hosts/dgx/` — non-destructive NixOS-on-Ubuntu / DGX OS Home Manager profiles (`x86_64` & `aarch64`, CUDA & AMD Strix Halo `gfx1151` ROCm)
-- `installers/ubuntu/` — idempotent Ubuntu overlay installer (`install.sh`), host KVM/FD/sysctl/OOM drop-in manager (`apply-host-overlay.sh`), `rollback.sh`, and `uninstall.sh`
-- `modules/` & `node/` — NixOS modules (`hanzo-os.nix`, `headless.nix`, `mem-io-tuning.nix`, `host-hygiene.nix`, `accelerators.nix`, `native-services.nix`, `si-at-home.nix`) and Home Manager desktop module (`hanzo-desktop.nix`)
-- `.hanzo/workflows/os-overlay-ci.yml` — Factory Actions CI validating Nix modules, Ubuntu overlay lifecycle, shellcheck, and zero-legacy invariants
-- `scripts/test-nix-modules.sh`, `scripts/test-ubuntu-overlay.sh`, `tests/verify-os.sh` — validation suites
+- `README.md` — human-facing overview, Linux overlay quick start, native Hanzo OS, and SI @ Home profiles
+- `flake.nix` / `flake.lock` — pinned 25.05 + `home-manager/release-25.05` + 25.11 distroless flake
+- `hosts/linux/` & `hosts/dgx/` — non-destructive Hanzo OS Linux / DGX OS Home Manager profiles (`x86_64` & `aarch64`, CUDA & AMD Strix Halo `gfx1151` ROCm)
+- `installers/linux/` — idempotent Linux overlay installer (`install.sh`), host KVM/FD/sysctl/OOM drop-in manager (`apply-host-overlay.sh`), `rollback.sh`, and `uninstall.sh`
+- `modules/system/` & `node/` — native Hanzo OS system modules (`hanzo-os.nix`, `headless.nix`, `iso.nix`, `mem-io-tuning.nix`, `host-hygiene.nix`, `accelerators.nix`, `native-services.nix`, `si-at-home.nix`) and Home Manager desktop module (`hanzo-desktop.nix`)
+- `.hanzo/workflows/os-overlay-ci.yml` — Factory Actions CI validating Hanzo OS system modules, Linux overlay lifecycle, shellcheck, and zero-legacy invariants
+- `scripts/test-os-modules.sh`, `scripts/test-linux-overlay.sh`, `tests/verify-os.sh` — validation suites
 
 ## Canonical Native Stack Invariants (2026-12)
 

@@ -1,11 +1,11 @@
-# hosts/nixos/default.nix — Native NixOS Hanzo OS desktop host profile.
-# Shares the exact same Hanzo Desktop modules as Ubuntu/DGX and supports disposable QEMU VM testing.
+# hosts/native/default.nix — Native Hanzo OS desktop host profile.
+# Shares the exact same Hanzo Desktop modules as Linux overlay / DGX and supports disposable QEMU VM testing.
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, home-manager ? null, ... }:
 
 {
   imports = [
-    ../../modules/nixos/hanzo-os.nix
+    ../../modules/system/hanzo-os.nix
   ] ++ lib.optional (home-manager != null) home-manager.nixosModules.home-manager;
 
   networking.hostName = lib.mkDefault "hanzo-os";
@@ -43,7 +43,7 @@
   hanzo.os = {
     enable = true;
     enableDesktop = lib.mkDefault true;
-    ubuntuCompat.enable = lib.mkDefault true;
+    linuxCompat.enable = lib.mkDefault true;
     hanzod.enable = true;
   };
 
@@ -62,7 +62,7 @@
     );
     services.getty.autologinUser = lib.mkDefault "root";
     hanzo.os.enableDesktop = lib.mkDefault true;
-    hanzo.os.ubuntuCompat.enable = lib.mkForce false;
+    hanzo.os.linuxCompat.enable = lib.mkForce false;
     environment.etc."hanzo/hyprland-vm.conf".text = ''
       source = ~/.config/hypr/hyprland.conf
       monitor = ,1280x800@60,0x0,1,bitdepth,8

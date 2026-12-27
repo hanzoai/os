@@ -1,4 +1,4 @@
-# modules/common/default.nix — Shared NixOS base settings, fonts, CLI tools, and Hanzo runtime base.
+# modules/common/default.nix — Shared Hanzo OS base settings, fonts, CLI tools, and Hanzo runtime base.
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:
 

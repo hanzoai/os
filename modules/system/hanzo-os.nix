@@ -1,5 +1,5 @@
-# modules/nixos/hanzo-os.nix — Native NixOS Hanzo OS Desktop & Node Module.
-# Combines Hyprland + Quickshell + PipeWire + Wayland + Distrobox Ubuntu compat +
+# modules/system/hanzo-os.nix — Native Hanzo OS Desktop & Node Module.
+# Combines Hyprland + Quickshell + PipeWire + Wayland + Distrobox Linux OCI compat +
 # native hanzod + native hanzo-kube (/etc/hanzo/kube with Hanzo IAM OIDC) + 99 Hanzo apps.
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:
@@ -70,10 +70,10 @@ in
       };
     };
 
-    ubuntuCompat.enable = lib.mkOption {
+    linuxCompat.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Enable Distrobox + Podman Ubuntu 24.04 compatibility layer.";
+      description = "Enable Distrobox + Podman generic Linux OCI container compatibility layer.";
     };
 
     apps99 = {
@@ -217,6 +217,23 @@ in
   config = lib.mkIf cfg.enable (lib.mkMerge [
     {
       system.stateVersion = lib.mkDefault "25.05";
+      system.nixos = {
+        distroName = lib.mkDefault "Hanzo OS";
+        distroId = lib.mkDefault "hanzo";
+        vendorName = lib.mkDefault "Hanzo AI";
+        vendorId = lib.mkDefault "hanzo";
+        extraOSReleaseArgs = {
+          VERSION = lib.mkDefault "${config.system.nixos.release} (Sovereign)";
+          VERSION_CODENAME = lib.mkDefault "sovereign";
+          PRETTY_NAME = lib.mkDefault "Hanzo OS ${config.system.nixos.release} (Sovereign)";
+          LOGO = lib.mkDefault "hanzo-os";
+          HOME_URL = lib.mkDefault "https://hanzo.ai/os";
+          VENDOR_URL = lib.mkDefault "https://hanzo.ai";
+          DOCUMENTATION_URL = lib.mkDefault "https://docs.hanzo.ai/os";
+          SUPPORT_URL = lib.mkDefault "https://hanzo.ai/support";
+        };
+      };
+      boot.loader.grub.configurationName = lib.mkDefault "Hanzo OS";
       networking.networkmanager.enable = lib.mkDefault true;
 
       environment.systemPackages = [
@@ -393,14 +410,14 @@ in
       ];
     })
 
-    (lib.mkIf cfg.ubuntuCompat.enable {
+    (lib.mkIf cfg.linuxCompat.enable {
       virtualisation.podman = {
         enable = true;
         dockerCompat = lib.mkDefault false;
       };
       environment.systemPackages = [
         pkgs.distrobox
-        hanzoPkgs.hanzo-ubuntu-compat
+        hanzoPkgs.hanzo-linux-compat
       ];
     })
 

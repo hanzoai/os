@@ -1,4 +1,4 @@
-# SI @ Home, as a NixOS module.
+# SI @ Home, as a Hanzo OS system module.
 #
 # Turns any supported Linux machine into a local private AI server plus a
 # leaderless Hanzo Mainnet AI Coin node (hanzod supervising hanzo-engine).

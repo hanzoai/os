@@ -1,4 +1,4 @@
-# hardware/amd/default.nix — Declarative AMD GPU (RADV/Mesa/VA-API) configuration for native NixOS.
+# hardware/amd/default.nix — Declarative AMD GPU (RADV/Mesa/VA-API) configuration for native Hanzo OS.
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:
 

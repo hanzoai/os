@@ -21,7 +21,7 @@ let
 in
 {
   imports = [
-    ../../modules/nixos/hanzo-os.nix
+    ../../modules/system/hanzo-os.nix
     ../../hardware/amd
     ../../node/accelerators.nix
   ];
@@ -157,7 +157,7 @@ in
     enableDesktop = lib.mkDefault true;
     # Opt-in basic GNOME Wayland UI on workstation/GPU host evo (zero GNOME bloat)
     gnome.enable = lib.mkDefault true;
-    ubuntuCompat.enable = lib.mkDefault true;
+    linuxCompat.enable = lib.mkDefault true;
     apps99.enable = true;
     hanzod = {
       enable = true;

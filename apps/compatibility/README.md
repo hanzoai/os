@@ -1,3 +1,3 @@
 # apps/compatibility
 
-Hanzo OS layer placeholder. See ../README.md doctrine; wire via flake once the layer lands.
+Generic Linux OCI container compatibility layer (`hanzo-linux` via Distrobox + Podman), enabled declaratively via `hanzo.os.linuxCompat.enable = true`.

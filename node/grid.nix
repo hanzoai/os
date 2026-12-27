@@ -1,9 +1,9 @@
-# grid, as a NixOS module.
+# grid, as a Hanzo OS system module.
 #
 # What this replaces is a config.yaml and a unit file edited by hand on each
 # machine, read only at start, reconciled by nothing — so a rebuilt node lost
 # every line and the lines were load-bearing. Here the node IS the expression,
-# and `nixos-rebuild --rollback` undoes a bad one atomically instead of leaving
+# and `hanzo-os rollback` undoes a bad one atomically instead of leaving
 # someone to remember what it used to say.
 { config, lib, pkgs, ... }:
 

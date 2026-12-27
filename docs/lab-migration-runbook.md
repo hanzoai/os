@@ -21,7 +21,7 @@ Before any physical disk modification on `evo` (or `van`):
    - `/etc/rancher/k3s` node token & TLS state, `~/.config/systemd/user/`, `~/.ssh/`
    - Verify backup checksums (`sha256sum -c`) and restore-test `pg_dumpall` on `dgx` before touching `evo` disks.
 3. **Dual-boot / Rollback Path**:
-   - Keep existing Ubuntu root partition intact (shrink or install Hanzo OS onto a separate partition/drive, e.g., dedicated NVMe partition `hanzo-evo-root`) so UEFI `systemd-boot` can boot back into Ubuntu in <60s with zero data loss.
+   - Keep existing prior-OS root partition intact (shrink or install Hanzo OS onto a separate partition/drive, e.g., dedicated NVMe partition `hanzo-evo-root`) so UEFI `systemd-boot` can boot back into the prior OS in <60s with zero data loss.
 
 ## Declarative Control-Plane Resource Guardrails
 

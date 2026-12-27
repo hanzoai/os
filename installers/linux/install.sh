@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# installers/ubuntu/install.sh — Non-destructive Hanzo OS NixOS-on-Ubuntu overlay installer (Ubuntu 24.04/26.04 & DGX OS).
+# installers/linux/install.sh — Non-destructive Hanzo OS Linux overlay installer (Linux & NVIDIA DGX OS).
 #
 # Guarantees:
-#   - NEVER removes GNOME, APT packages, NVIDIA/CUDA/GB10 or AMD ROCm drivers, or running inference services.
+#   - NEVER removes GNOME, host system packages, NVIDIA/CUDA/GB10 or AMD ROCm drivers, or running inference services.
 #   - Installs Nix (only if absent), applies the pinned release-25.05 Home Manager hanzo-desktop profile,
 #     optionally stages host KVM/FD/sysctl/earlyoom drop-ins via apply-host-overlay.sh,
 #     and registers /usr/share/wayland-sessions/hanzo-desktop.desktop side-by-side with GNOME.
@@ -40,14 +40,14 @@ usage() {
   cat <<'EOF'
 Usage: install.sh [options]
 
-Non-destructively installs the Hanzo OS NixOS-on-Ubuntu overlay alongside GNOME
-on Ubuntu 24.04/26.04 (x86_64 & aarch64) and NVIDIA DGX OS.
+Non-destructively installs the Hanzo OS Linux overlay alongside GNOME
+on existing Linux hosts (x86_64 & aarch64) and NVIDIA DGX OS.
 
 Options:
   --dry-run                                 Preview all actions without modifying the host
-  --profile <dgx|ubuntu|rocm|cuda|<attr>>   Override auto-detected Home Manager host profile
+  --profile <dgx|linux|rocm|cuda|<attr>>    Override auto-detected Home Manager host profile
   --flake <ref>                             Flake path or URI (default: local repo root)
-  --host-overlay                            Also apply Ubuntu host KVM/FD/sysctl/earlyoom drop-ins
+  --host-overlay                            Also apply Linux host KVM/FD/sysctl/earlyoom drop-ins
   --r8127-stability                         Include Realtek r8127/r8169 stability modprobe drop-in (with --host-overlay)
   --no-session                              Skip registering /usr/share/wayland-sessions/hanzo-desktop.desktop
   --no-start-hanzod                         Do not enable/start user hanzod.service during install
@@ -84,14 +84,14 @@ detect_profile() {
       dgx)
         [[ "$ARCH" == "aarch64" ]] && echo "hanzo-dgx" || echo "hanzo-dgx-x86_64"
         ;;
-      ubuntu)
-        [[ "$ARCH" == "aarch64" ]] && echo "hanzo-ubuntu-aarch64" || echo "hanzo-ubuntu"
+      linux)
+        [[ "$ARCH" == "aarch64" ]] && echo "hanzo-linux-aarch64" || echo "hanzo-linux"
         ;;
       rocm)
-        echo "hanzo-ubuntu-rocm"
+        echo "hanzo-linux-rocm"
         ;;
       cuda)
-        [[ "$ARCH" == "aarch64" ]] && echo "hanzo-ubuntu-cuda-aarch64" || echo "hanzo-ubuntu-cuda"
+        [[ "$ARCH" == "aarch64" ]] && echo "hanzo-linux-cuda-aarch64" || echo "hanzo-linux-cuda"
         ;;
       *)
         echo "$PROFILE"
@@ -103,17 +103,17 @@ detect_profile() {
   if [[ -f /etc/dgx-release ]] || grep -qi 'nvidia\|dgx' /proc/version 2>/dev/null; then
     [[ "$ARCH" == "aarch64" ]] && echo "hanzo-dgx" || echo "hanzo-dgx-x86_64"
   elif [[ "$ARCH" == "x86_64" ]] && { [[ -e /dev/kfd ]] || grep -qs "0x1002" /sys/class/drm/card*/device/vendor 2>/dev/null; }; then
-    echo "hanzo-ubuntu-rocm"
+    echo "hanzo-linux-rocm"
   elif [[ -e /dev/nvidia0 ]] || [[ -d /proc/driver/nvidia ]]; then
-    [[ "$ARCH" == "aarch64" ]] && echo "hanzo-ubuntu-cuda-aarch64" || echo "hanzo-ubuntu-cuda"
+    [[ "$ARCH" == "aarch64" ]] && echo "hanzo-linux-cuda-aarch64" || echo "hanzo-linux-cuda"
   else
-    [[ "$ARCH" == "aarch64" ]] && echo "hanzo-ubuntu-aarch64" || echo "hanzo-ubuntu"
+    [[ "$ARCH" == "aarch64" ]] && echo "hanzo-linux-aarch64" || echo "hanzo-linux"
   fi
 }
 
 HM_ATTR="$(detect_profile)"
 log "Target arch: ${ARCH} | Home Manager profile: ${FLAKE_REF}#${HM_ATTR} (${HOME_MANAGER_RELEASE})"
-log "Safety check: GNOME, APT, NVIDIA/CUDA drivers, and running services will NOT be touched."
+log "Safety check: GNOME, host system packages, NVIDIA/CUDA/ROCm drivers, and running services will NOT be touched."
 
 # 1. Snapshot rollback state before touching user config
 log "Recording rollback snapshot at ${BACKUP_DIR}"
@@ -160,7 +160,7 @@ run nix --extra-experimental-features 'nix-command flakes' \
   run "home-manager/${HOME_MANAGER_RELEASE}" -- \
   switch --flake "${FLAKE_REF}#${HM_ATTR}" -b hanzo-backup
 
-# 4. Optional Ubuntu host-level KVM/FD/sysctl/earlyoom overlay drop-ins
+# 4. Optional Linux host-level KVM/FD/sysctl/earlyoom overlay drop-ins
 if [[ "$APPLY_HOST_OVERLAY" -eq 1 ]]; then
   OVERLAY_ARGS=(--arch "$ARCH")
   if [[ "$R8127_STABILITY" -eq 1 ]]; then

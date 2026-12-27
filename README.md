@@ -2,20 +2,20 @@
 
 [![Open in Hanzo](https://hanzo.app/badges/open-in-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/hanzoai/os&ref=main&action=open) [![Edit with Hanzo](https://hanzo.app/badges/edit-with-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/hanzoai/os&ref=main&action=edit)
 
-**One Hanzo OS, Multiple Foundations.**
+**One Sovereign OS, Multiple Foundations.**
 
 Hanzo OS is the declarative, agent-first operating system and desktop layer built on Nix, Hyprland, Quickshell, Home Manager, and `hanzod`. One unified desktop, theme system, shortcut map, and 99-app ecosystem runs identically across:
 
-- **Native NixOS (`hanzo-os`, `hanzo-os-aarch64`, `hanzo-os-headless`, `evo`, `van`, bootable ISO)** — full declarative system + desktop + `hanzo-vm` (`/dev/kvm` single-binary VMM) + `hanzoai/vfs` + `hanzod` + `hanzo-engine` + `hanzo.grid` cluster module + sovereign distroless images. Zero Docker daemon requirement (HIP-1414).
-- **Ubuntu & NVIDIA DGX OS NixOS Overlay (`hosts/ubuntu`, `hosts/dgx`, `installers/ubuntu/`)** — non-destructive side-by-side Wayland session (`Hanzo` at GDM/SDDM login) alongside GNOME for Ubuntu 24.04/26.04 (`x86_64` & `aarch64`, CUDA & AMD Strix Halo `gfx1151` ROCm), plus idempotent host KVM/FD (`LimitNOFILE=2097152`), `earlyoom`/`systemd-oomd`, `sysctl`, NVMe udev, and `build.slice` hardening (`apply-host-overlay.sh`). Never removes GNOME, APT, NVIDIA/CUDA/ROCm drivers, or running inference workloads.
+- **Native Hanzo OS (`hanzo-os`, `hanzo-os-aarch64`, `hanzo-os-headless`, `evo`, `van`, bootable ISO)** — full declarative system + desktop + `hanzo-vm` (`/dev/kvm` single-binary VMM) + `hanzoai/vfs` + `hanzod` + `hanzo-engine` + `hanzo.grid` cluster module + sovereign distroless images. Zero Docker daemon requirement (HIP-1414).
+- **Linux & NVIDIA DGX OS Overlay (`hosts/linux`, `hosts/dgx`, `installers/linux/`)** — non-destructive side-by-side Wayland session (`Hanzo` at GDM/SDDM login) alongside GNOME for existing Linux hosts (`x86_64` & `aarch64`, CUDA & AMD Strix Halo `gfx1151` ROCm) and NVIDIA DGX OS, plus idempotent host KVM/FD (`LimitNOFILE=2097152`), `earlyoom`/`systemd-oomd`, `sysctl`, NVMe udev, and `build.slice` hardening (`apply-host-overlay.sh`). Never removes GNOME, host system packages, NVIDIA/CUDA/ROCm drivers, or running inference workloads.
 - **macOS (`modules/darwin`, `darwinConfigurations`)** — declarative `nix-darwin` runtime, `hanzo` CLI, `hanzod`, and app ecosystem while preserving native macOS WindowServer.
 
 ## Architecture & Security Boundaries (HIP-1414)
 
 - **Nix** distributes open-source software, desktop configurations, themes, launchers, and reproducible system/container definitions cleanly.
-- **Native Stack (2026-12 Canonical)**: `hanzo-vm` (`/dev/kvm` single-binary VMM), `hanzoai/vfs` (S3-backed local disks), `hanzod` (`hanzo.service` / `hanzod.service`), `hanzo` CLI, `hanzo-engine`, and `hanzo-desktop`. All GPU/LLM workloads are scheduled and supervised via `hanzod` (zero out-of-band LLM daemons).
+- **Native Stack (2026-12 Canonical)**: `hanzo-vm` (`/dev/kvm` single-binary VMM), `hanzoai/vfs` (S3-backed local disks), `hanzod` (`hanzo.service` / `hanzod.service`), `hanzo` CLI, `hanzo-os` CLI, `hanzo-engine`, and `hanzo-desktop`. All GPU/LLM workloads are scheduled and supervised via `hanzod` (zero out-of-band LLM daemons).
 - **IAM + Entitlement service + `hanzod` + Cloud ingress** own paid access, workspace boundaries (`personal` vs `business`), and licensing (aligned with the canonical 99-app catalog). Nix never bypasses or replaces entitlement gating.
-- **Strict License Firewall:** All first-party code and packaging in this repository is dual-licensed under `MIT OR Apache-2.0` (plus standard upstream NixOS/Hyprland/Quickshell/Home Manager packages).
+- **Strict License Firewall:** All first-party code and packaging in this repository is dual-licensed under `MIT OR Apache-2.0` (plus standard upstream Hyprland/Quickshell/Home Manager/Nix packages).
 
 ## Repository Layout
 
@@ -28,20 +28,21 @@ desktop/
   session/      Display-manager session entry (hanzo-desktop.desktop, hanzo-session)
 modules/
   common/       Shared Nix settings, fonts, CLI tools, hanzo base
-  home-manager/ Portable Hanzo Desktop module (Ubuntu, DGX, Arch, NixOS)
-  nixos/        Native NixOS desktop, headless intelligence node, and bootable ISO modules
+  home-manager/ Portable Hanzo Desktop module (Linux overlay, DGX OS, native Hanzo OS)
+  system/       Native Hanzo OS desktop, headless intelligence node, and bootable ISO modules
   darwin/       nix-darwin runtime/app module (preserves macOS WindowServer)
-hosts/          Concrete host profiles: ubuntu, dgx, nixos, generic
+system/         Native Hanzo OS configuration entrypoint (configuration.nix)
+hosts/          Concrete host profiles: linux, dgx, native, evo, van, generic
 hardware/       Declarative hardware modules: nvidia, amd, intel, arm64
 apps/
   registry/     Canonical 99-app catalog schema, sync, generator -> .desktop + Nix packages
-  packages/     Generated/declared Nix app package set
-  compatibility/ Distrobox Ubuntu compatibility helper
+  packages/     Generated/declared Nix app package set + hanzo-os CLI
+  compatibility/ Distrobox generic Linux OCI container compatibility helper
 runtime/
   hanzod/       Single local intelligence + .zip app server + MCP/ZAP + entitlement cache
   systemd/      hanzod.service and hanzo-desktop.target units
-installers/     Non-destructive Ubuntu/DGX install/uninstall/rollback, NixOS install, ISO builder
-node/           hanzo.grid, host-hygiene, accelerators, native-services, and SI @ Home NixOS modules & hardware profiles
+installers/     Non-destructive Linux/DGX overlay install/uninstall/rollback, native install, ISO builder
+node/           hanzo.grid, host-hygiene, accelerators, native-services, and SI @ Home system modules & hardware profiles
 sandbox/        Reproducible OCI agent sandbox images (exec, dev, desktop, admin)
 distroless/     Sovereign multi-arch OCI distroless base images (static, cc, base) with OpenSSL 3.5+ PQ
 tests/          End-to-end validation suite + QEMU aarch64 boot verification
@@ -49,19 +50,19 @@ tests/          End-to-end validation suite + QEMU aarch64 boot verification
 
 ## Quick Start
 
-### Non-Destructive Install on Ubuntu / DGX OS
+### Non-Destructive Install on Linux / DGX OS
 
 ```bash
-./installers/ubuntu/install.sh --dry-run --host-overlay  # preview user + host overlay safely
-./installers/ubuntu/install.sh --host-overlay            # Nix + Home Manager (release-25.05) + host KVM/FD/sysctl drop-ins
-./installers/ubuntu/apply-host-overlay.sh --check        # read-only production hygiene audit
-./installers/ubuntu/rollback.sh --host-overlay           # roll back Home Manager generation + host drop-ins
-./installers/ubuntu/uninstall.sh --host-overlay          # remove Hanzo session/drop-ins and restore defaults
+./installers/linux/install.sh --dry-run --host-overlay  # preview user + host overlay safely
+./installers/linux/install.sh --host-overlay            # Nix + Home Manager (release-25.05) + host KVM/FD/sysctl drop-ins
+./installers/linux/apply-host-overlay.sh --check        # read-only production hygiene audit
+./installers/linux/rollback.sh --host-overlay           # roll back Home Manager generation + host drop-ins
+./installers/linux/uninstall.sh --host-overlay          # remove Hanzo session/drop-ins and restore defaults
 ```
 
 **Network & download etiquette**: When syncing large model weights or artifacts over LAN/WAN, prefer bounded concurrency and `r8127` stability tuning (`--r8127-stability` on Realtek 10GbE NICs) so interactive SSH/SSE traffic stays stall-free.
 
-### Native NixOS & Bootable ISO
+### Native Hanzo OS & Bootable ISO
 
 ```bash
 # Evaluate all flake outputs (x86_64-linux & aarch64-linux)
@@ -70,8 +71,12 @@ nix flake check
 # Build & verify in QEMU (aarch64)
 ./tests/verify-os.sh --vm
 
-# Build bootable NixOS ISO
+# Build bootable Hanzo OS ISO
 ./installers/iso/build-iso.sh x86_64   # or aarch64
+
+# Switch or roll back a native Hanzo OS system profile
+hanzo-os switch github:hanzoai/os#hanzo-os
+hanzo-os rollback
 
 # Build & verify sovereign multi-arch Distroless base images (oci.hanzo.ai/hanzoai/os:{static,cc,base})
 nix build .#distroless-static .#distroless-cc .#distroless-base
@@ -130,7 +135,7 @@ Key design invariants:
   Vulkan.
 - **Xbox Series X|S**: Retail Xbox consoles do not boot bare-metal Linux; they
   run SI @ Home via Microsoft's **Official Developer Mode** as a native DX12 /
-  `wgpu` app outside this NixOS flake.
+  `wgpu` app outside this Hanzo OS flake.
 - **ROG Xbox Ally X & x86_64 Gaming PCs**: Standard UEFI x86_64 machines that
   dual-boot **Windows Gaming ↔ Hanzo OS** via GRUB `os-prober`.
 
@@ -145,7 +150,7 @@ sudo install -d -m 0750 /var/lib/hanzo
 printf '%s\n' '<your-wallet-address>' | sudo install -m 0400 /dev/stdin /var/lib/hanzo/wallet-address
 
 # Switch directly to a hardware profile
-sudo nixos-rebuild switch --flake github:hanzoai/os#hanzo-bc250
+hanzo-os switch github:hanzoai/os#hanzo-bc250
 # or: #hanzo-rog-ally-x | #hanzo-gaming-pc
 ```
 

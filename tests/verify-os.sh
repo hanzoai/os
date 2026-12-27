@@ -2,7 +2,7 @@
 # tests/verify-os.sh — End-to-end validation suite for Hanzo OS.
 # Validates shell scripts, JSON schemas, QML syntax, 99-app generator, theme switcher,
 # non-destructive installers (--dry-run), Nix flake evaluation (x86_64 & aarch64 & darwin),
-# and real QEMU aarch64 NixOS VM boot + hanzod + entitlement verification.
+# and real QEMU aarch64 Hanzo OS VM boot + hanzod + entitlement verification.
 # License: MIT OR Apache-2.0
 set -euo pipefail
 
@@ -45,11 +45,11 @@ SCRIPTS=(
   "desktop/themes/hanzo-theme"
   "desktop/session/hanzo-session"
   "apps/registry/sync-catalog.sh"
-  "installers/ubuntu/install.sh"
-  "installers/ubuntu/apply-host-overlay.sh"
-  "installers/ubuntu/rollback.sh"
-  "installers/ubuntu/uninstall.sh"
-  "installers/nixos/install.sh"
+  "installers/linux/install.sh"
+  "installers/linux/apply-host-overlay.sh"
+  "installers/linux/rollback.sh"
+  "installers/linux/uninstall.sh"
+  "installers/native/install.sh"
   "installers/migrate-evo-hanzo-os.sh"
   "installers/iso/build-iso.sh"
   "node/scripts/hanzo-build.sh"
@@ -185,25 +185,25 @@ ok "hanzo-theme switched obsidian -> ${CUR_THEME} cleanly"
 
 # 6. Non-destructive installer dry-run tests
 step "6. Non-destructive installer dry-run tests"
-bash "${REPO_ROOT}/installers/ubuntu/install.sh" --dry-run > "${TMP_DIR}/ubuntu-install.log"
-grep -q "GNOME, APT, NVIDIA/CUDA drivers, and running services will NOT be touched" "${TMP_DIR}/ubuntu-install.log"
-ok "installers/ubuntu/install.sh --dry-run"
+bash "${REPO_ROOT}/installers/linux/install.sh" --dry-run > "${TMP_DIR}/linux-install.log"
+grep -q "GNOME, host system packages, NVIDIA/CUDA/ROCm drivers, and running services will NOT be touched" "${TMP_DIR}/linux-install.log"
+ok "installers/linux/install.sh --dry-run"
 
-bash "${REPO_ROOT}/installers/ubuntu/apply-host-overlay.sh" --dry-run > "${TMP_DIR}/ubuntu-host-overlay.log"
-grep -q "90-hanzo-os-overlay.conf" "${TMP_DIR}/ubuntu-host-overlay.log"
-ok "installers/ubuntu/apply-host-overlay.sh --dry-run"
+bash "${REPO_ROOT}/installers/linux/apply-host-overlay.sh" --dry-run > "${TMP_DIR}/linux-host-overlay.log"
+grep -q "90-hanzo-os-overlay.conf" "${TMP_DIR}/linux-host-overlay.log"
+ok "installers/linux/apply-host-overlay.sh --dry-run"
 
-bash "${REPO_ROOT}/installers/ubuntu/rollback.sh" --dry-run > "${TMP_DIR}/ubuntu-rollback.log"
-grep -q "Dry-run rollback preview" "${TMP_DIR}/ubuntu-rollback.log"
-ok "installers/ubuntu/rollback.sh --dry-run"
+bash "${REPO_ROOT}/installers/linux/rollback.sh" --dry-run > "${TMP_DIR}/linux-rollback.log"
+grep -q "Dry-run rollback preview" "${TMP_DIR}/linux-rollback.log"
+ok "installers/linux/rollback.sh --dry-run"
 
-bash "${REPO_ROOT}/installers/ubuntu/uninstall.sh" --dry-run > "${TMP_DIR}/ubuntu-uninstall.log"
-grep -q "GNOME, APT, NVIDIA/CUDA drivers, and Nix remain intact" "${TMP_DIR}/ubuntu-uninstall.log"
-ok "installers/ubuntu/uninstall.sh --dry-run"
+bash "${REPO_ROOT}/installers/linux/uninstall.sh" --dry-run > "${TMP_DIR}/linux-uninstall.log"
+grep -q "GNOME, host system packages, NVIDIA/CUDA/ROCm drivers, and Nix remain intact" "${TMP_DIR}/linux-uninstall.log"
+ok "installers/linux/uninstall.sh --dry-run"
 
-bash "${REPO_ROOT}/installers/nixos/install.sh" --dry-run > "${TMP_DIR}/nixos-install.log"
-grep -q "nixos-rebuild switch" "${TMP_DIR}/nixos-install.log"
-ok "installers/nixos/install.sh --dry-run"
+bash "${REPO_ROOT}/installers/native/install.sh" --dry-run > "${TMP_DIR}/native-install.log"
+grep -q "nixos-rebuild switch" "${TMP_DIR}/native-install.log"
+ok "installers/native/install.sh --dry-run"
 
 bash "${REPO_ROOT}/installers/migrate-evo-hanzo-os.sh" > "${TMP_DIR}/evo-migrate.log"
 grep -q "DRY-RUN" "${TMP_DIR}/evo-migrate.log"
@@ -221,9 +221,11 @@ if command -v nix >/dev/null 2>&1; then
   "${NIX[@]}" flake show "${REPO_ROOT}" --no-write-lock-file >/dev/null
   ok "nix flake show"
 
-  # Evaluate key NixOS, Home Manager, ISO, Headless, and Darwin outputs across architectures
+  # Evaluate key Hanzo OS system, Home Manager, ISO, Headless, and Darwin outputs across architectures
   EVAL_TARGETS=(
     "nixosConfigurations.hanzo-os.config.networking.hostName"
+    "nixosConfigurations.hanzo-os.config.system.nixos.distroName"
+    "nixosConfigurations.hanzo-os.config.system.nixos.distroId"
     "nixosConfigurations.evo.config.networking.hostName"
     "nixosConfigurations.evo.config.hanzo.os.kube.enable"
     "nixosConfigurations.evo.config.hanzo.os.apps99.enable"
@@ -238,10 +240,11 @@ if command -v nix >/dev/null 2>&1; then
     "nixosConfigurations.hanzo-os-iso-aarch64.config.isoImage.isoBaseName"
     "homeConfigurations.hanzo.config.hanzo.desktop.theme"
     "homeConfigurations.hanzo-aarch64.config.hanzo.desktop.theme"
-    "homeConfigurations.hanzo-ubuntu.config.hanzo.desktop.preserveHostGpuDrivers"
-    "homeConfigurations.hanzo-ubuntu-aarch64.config.hanzo.desktop.preserveHostGpuDrivers"
-    "homeConfigurations.hanzo-ubuntu-rocm.config.hanzo.desktop.accelerator"
-    "homeConfigurations.hanzo-ubuntu-cuda.config.hanzo.desktop.accelerator"
+    "homeConfigurations.hanzo-linux.config.hanzo.desktop.preserveHostGpuDrivers"
+    "homeConfigurations.hanzo-linux-aarch64.config.hanzo.desktop.preserveHostGpuDrivers"
+    "homeConfigurations.hanzo-linux-rocm.config.hanzo.desktop.accelerator"
+    "homeConfigurations.hanzo-linux-cuda.config.hanzo.desktop.accelerator"
+    "homeConfigurations.hanzo-linux-cuda-aarch64.config.hanzo.desktop.accelerator"
     "homeConfigurations.hanzo-dgx.config.hanzo.desktop.preserveHostGpuDrivers"
     "darwinConfigurations.hanzo-mac-arm64.config.hanzo.darwin.enable"
     "darwinConfigurations.hanzo-mac-x86_64.config.hanzo.darwin.enable"
@@ -280,7 +283,7 @@ if [[ "$RUN_VM" -eq 1 ]]; then
     exit 1
   fi
 
-  step "8. Real QEMU ${HOST_ARCH} NixOS VM build & graphical/runtime verification"
+  step "8. Real QEMU ${HOST_ARCH} Hanzo OS VM build & graphical/runtime verification"
   command -v nix >/dev/null 2>&1 || { echo "nix required for --vm" >&2; exit 1; }
   command -v "${QEMU_BIN}" >/dev/null 2>&1 || { echo "${QEMU_BIN} required for --vm" >&2; exit 1; }
 
@@ -293,7 +296,7 @@ if [[ "$RUN_VM" -eq 1 ]]; then
     --no-write-lock-file -o "${VM_OUT}"
   VM_RUNNER="$(find "${VM_OUT}/bin" -maxdepth 1 -name 'run-*-vm' | head -n 1)"
   [[ -x "$VM_RUNNER" ]] || { echo "VM runner not found in ${VM_OUT}/bin" >&2; exit 1; }
-  ok "Built NixOS ${HOST_ARCH} graphical VM: ${VM_RUNNER}"
+  ok "Built Hanzo OS ${HOST_ARCH} graphical VM: ${VM_RUNNER}"
 
   LOG_OUT="${VM_LOG:-${ARTIFACTS_DIR}/qemu-${HOST_ARCH}-boot.log}"
   JSON_OUT="${ARTIFACTS_DIR}/vm-results-${HOST_ARCH}.json"
@@ -548,7 +551,7 @@ assert res["screenshot_ok"] is True, res
 
 print(f"    [VM PASS] Graphical Hyprland + Quickshell, native hanzod ({res['hanzod_version']}), local bundle serving, fail-closed 503, screenshot saved to {png_path}, clean QEMU exit=0")
 PY
-  ok "QEMU ${HOST_ARCH} graphical NixOS VM passed all checks and exited cleanly"
+  ok "QEMU ${HOST_ARCH} graphical Hanzo OS VM passed all checks and exited cleanly"
 fi
 
 printf '\nAll %d verification checks passed.\n' "$PASS"

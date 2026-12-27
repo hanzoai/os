@@ -6,7 +6,7 @@
 
 | Gate | Requirement | Verification Command / Evidence |
 | :--- | :--- | :--- |
-| **G1. Flake & Contracts** | `nixos-25.05` reconciled; `sandbox` (`exec`/`dev`/`desktop`/`admin`) and `nixosModules.grid` preserved | `nix flake check` |
+| **G1. Flake & Contracts** | 25.05 pins reconciled; `sandbox` (`exec`/`dev`/`desktop`/`admin`) and `nixosModules.grid` preserved | `nix flake check` |
 | **G2. Graphical Desktop (QEMU `x86_64`)** | `Hyprland` + `Quickshell` boot cleanly via `greetd`, render top bar & workspaces, capture Wayland screenshot, clean `poweroff` (`exit=0`) | `tests/verify-os.sh --vm` -> `tests/artifacts/vm-results-x86_64.json`, `tests/artifacts/hanzo-desktop-x86_64.png` |
 | **G3. Native `hanzod` + Fail-Closed Inference** | Native `hanzod` (`hanzoai/node` `v1.19.6`) + `hanzo-appd` (`127.0.0.1:3695`); no standby bridge substitute; HTTP `503 local_inference_unavailable` without engine; real streamed completion with local `llama-server` (`cloud_fallback: false`) | `tests/artifacts/local-inference-receipt.json`, `vm-results-x86_64.json` |
 | **G4. Local Bundle Serving & Entitlements** | `POST /v1/apps/install` + SHA-256 verification + `/apps/chat/` HTTP `200`; `hanzo-desktop-open` strict local-only by default (`--remote` opt-in); missing IAM entitlement fails closed (`exit 3`) | `vm-results-x86_64.json` (`open_chat_rc: 0`, `open_agents_rc: 3`) |
@@ -38,7 +38,7 @@
 ## 4. Cutover & Rollback (Only After Explicit Operator Authorization)
 
 - **Target Flake**: `.#evo` (alias of `.#hanzo-os-evo`, `x86_64-linux`), which declaratively enables `hanzo.os.kube` (`/etc/hanzo/kube` + Hanzo IAM OIDC `https://hanzo.id`, zero `/etc/rancher`), `hanzo.os.hanzod`, `hanzo.os.gnome`, `hanzo.os.apps99` (all 99 cataloged Hanzo apps), `hanzo.accelerator` (`amd-strix-halo-rocm`), and `hanzo.tuning` (full mem/NVMe/build-isolation/zero-bloat baseline).
-- **Safe Pre-Flight & Cutover Tool**: Run `installers/migrate-evo-hanzo-os.sh` (dry-run by default) to verify `/data` (`models`, `PG18`, `zt-data`, `local-prod`, Quasar voter keys) is on its preserved partition or verified `--backup-dir` before invoking `--execute` (`nixos-install --root /mnt --flake .#evo`).
+- **Safe Pre-Flight & Cutover Tool**: Run `installers/migrate-evo-hanzo-os.sh` (dry-run by default) to verify `/data` (`models`, `PG18`, `zt-data`, `local-prod`, Quasar voter keys) is on its preserved partition or verified `--backup-dir` before invoking `--execute` (or `hanzo-os install --root /mnt .#evo`).
 - **Post-Boot Verification on `evo`**:
   ```bash
   sysctl vm.swappiness vm.vfs_cache_pressure vm.dirty_background_ratio vm.dirty_ratio vm.watermark_scale_factor vm.page-cluster
@@ -52,4 +52,4 @@
   hanzo-win-ondemand status
   ```
 - **Hardware Module**: `hosts/evo/default.nix` imports `hardware/amd` with Strix Halo (`gfx1151`) + MediaTek MT7925 Wi-Fi 7 kernel settings.
-- **Rollback**: Keep existing Ubuntu/host EFI boot entry intact during dual-boot staging so `efibootmgr` can revert to the prior OS if needed.
+- **Rollback**: Keep existing prior-OS EFI boot entry intact during dual-boot staging so `efibootmgr` can revert to the prior OS if needed.

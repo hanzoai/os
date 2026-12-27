@@ -1,21 +1,21 @@
-# Distrobox Ubuntu compatibility helper for native NixOS Hanzo OS installations.
-# Lets users run unmodified Ubuntu 24.04 APT packages & binaries without breaking Nix purity.
+# Distrobox generic Linux OCI container compatibility helper for native Hanzo OS installations.
+# Lets users run unmodified Linux OCI container packages & binaries without breaking declarative system purity.
 # License: MIT OR Apache-2.0
 { pkgs }:
 
 let
-  hanzoUbuntuCompat = pkgs.writeShellApplication {
-    name = "hanzo-ubuntu";
+  hanzoLinuxCompat = pkgs.writeShellApplication {
+    name = "hanzo-linux";
     runtimeInputs = [ pkgs.coreutils ];
     text = ''
       set -euo pipefail
 
-      BOX_NAME="''${HANZO_UBUNTU_BOX:-hanzo-ubuntu}"
-      IMAGE="''${HANZO_UBUNTU_IMAGE:-ubuntu:24.04}"
+      BOX_NAME="''${HANZO_LINUX_BOX:-hanzo-linux}"
+      IMAGE="''${HANZO_LINUX_IMAGE:-debian:stable-slim}"
 
       if ! command -v distrobox >/dev/null 2>&1; then
-        echo "hanzo-ubuntu: distrobox is not installed on PATH." >&2
-        echo "Enable hanzo.os.ubuntuCompat.enable = true (NixOS) or install distrobox + podman." >&2
+        echo "hanzo-linux: distrobox is not installed on PATH." >&2
+        echo "Enable hanzo.os.linuxCompat.enable = true (Hanzo OS) or install distrobox + podman." >&2
         exit 1
       fi
 
@@ -27,7 +27,7 @@ let
           exec distrobox create --yes --name "$BOX_NAME" --image "$IMAGE" "$@"
           ;;
         enter)
-          if ! distrobox list --no-color 2>/dev/null | grep -q "$BOX_NAME"; then
+          if ! grep -q "$BOX_NAME" < <(distrobox list --no-color 2>/dev/null); then
             distrobox create --yes --name "$BOX_NAME" --image "$IMAGE"
           fi
           exec distrobox enter "$BOX_NAME" -- "$@"
@@ -43,13 +43,14 @@ let
           ;;
         -h|--help|help)
           cat <<'EOF'
-      Usage: hanzo-ubuntu <init|enter|run|export|status> [args...]
+      Usage: hanzo-linux <init|enter|run|export|status> [args...]
 
-      Manages the Distrobox Ubuntu 24.04 compatibility container on Hanzo OS (NixOS).
+      Manages the Distrobox Linux OCI compatibility container on Hanzo OS.
+      Override the container image with HANZO_LINUX_IMAGE (default: debian:stable-slim).
       EOF
           ;;
         *)
-          echo "hanzo-ubuntu: unknown command '$cmd'" >&2
+          echo "hanzo-linux: unknown command '$cmd'" >&2
           exit 2
           ;;
       esac
@@ -57,5 +58,5 @@ let
   };
 in
 {
-  inherit hanzoUbuntuCompat;
+  inherit hanzoLinuxCompat;
 }

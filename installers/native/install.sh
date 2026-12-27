@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# installers/nixos/install.sh — Apply or install native NixOS Hanzo OS configuration.
+# installers/native/install.sh — Apply or install native Hanzo OS configuration.
 # License: MIT OR Apache-2.0
 set -euo pipefail
 
@@ -21,12 +21,12 @@ Usage: install.sh [options]
 
 Options:
   --target <desktop|headless|generic|business|bc250|rog-ally-x|gaming-pc>
-                                                NixOS target profile (default: desktop)
+                                                Hanzo OS target profile (default: desktop)
   --arch <x86_64|aarch64>                       Override architecture (default: host arch)
   --flake <ref>                                 Flake path or URI (default: repo root)
   --wallet-address <addr>                       Public EVM (0x...) or Hanzo Bech32 (hanzo1...) address
                                                 written to /var/lib/hanzo/wallet-address (chmod 0600)
-  --dry-run                                     Print actions and nixos-rebuild command without applying
+  --dry-run                                     Print actions and activation command without applying
   -h, --help                                    Show this help message
 EOF
 }

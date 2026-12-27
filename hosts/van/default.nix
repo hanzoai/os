@@ -10,7 +10,7 @@
 
 {
   imports = [
-    ../../modules/nixos/headless.nix
+    ../../modules/system/headless.nix
   ];
 
   networking.hostName = "van";

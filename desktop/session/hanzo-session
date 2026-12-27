@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# hanzo-session — Wayland session launcher for GDM / SDDM / NixOS.
-# Preserves host GNOME, APT, and NVIDIA/CUDA drivers untouched on Ubuntu and DGX OS.
+# hanzo-session — Wayland session launcher for GDM / SDDM / native Hanzo OS.
+# Preserves host GNOME, system packages, and NVIDIA/CUDA drivers untouched on Linux overlay and DGX OS hosts.
 # License: MIT OR Apache-2.0
 set -euo pipefail
 
-# Ensure NixOS system + Nix + Home Manager user profile binaries are on PATH
+# Ensure Hanzo OS system + Nix + Home Manager user profile binaries are on PATH
 export PATH="/run/current-system/sw/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/${USER:-$(id -un)}/bin:/nix/var/nix/profiles/default/bin:$HOME/.local/bin:$PATH"
 
 export XDG_SESSION_TYPE="wayland"
@@ -14,7 +14,7 @@ export HANZO_DESKTOP_SESSION="1"
 export QT_QPA_PLATFORM="wayland;xcb"
 export GDK_BACKEND="wayland,x11,*"
 
-# Detect host GPU accelerator without modifying host drivers (DGX/Ubuntu CUDA, Strix Halo ROCm, QEMU)
+# Detect host GPU accelerator without modifying host drivers (DGX/Linux CUDA, Strix Halo ROCm, QEMU)
 if [[ -e /dev/nvidia0 ]] || [[ -d /proc/driver/nvidia ]]; then
   export HANZO_DEVICE="${HANZO_DEVICE:-cuda}"
   export LIBVA_DRIVER_NAME="${LIBVA_DRIVER_NAME:-nvidia}"

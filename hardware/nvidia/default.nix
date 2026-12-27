@@ -1,5 +1,5 @@
-# hardware/nvidia/default.nix — Declarative NVIDIA GPU configuration for native NixOS hosts.
-# Note: On DGX OS / Ubuntu hosts, do NOT use this NixOS kernel-driver module; use hosts/dgx instead
+# hardware/nvidia/default.nix — Declarative NVIDIA GPU configuration for native Hanzo OS hosts.
+# Note: On DGX OS / Linux overlay hosts, do NOT use this native kernel-driver module; use hosts/dgx instead
 # which preserves the host NVIDIA/CUDA/GB10 stack untouched.
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:

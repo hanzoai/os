@@ -1,4 +1,4 @@
-# modules/nixos/headless.nix — Headless Intelligence Node mode (no GUI/desktop).
+# modules/system/headless.nix — Headless Intelligence Node mode (no GUI/desktop).
 # Runs hanzod + SSH + optional hanzo.grid cluster node + container/sandbox tooling.
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:
@@ -13,6 +13,23 @@ in
   ];
 
   system.stateVersion = lib.mkDefault "25.05";
+  system.nixos = {
+    distroName = lib.mkDefault "Hanzo OS";
+    distroId = lib.mkDefault "hanzo";
+    vendorName = lib.mkDefault "Hanzo AI";
+    vendorId = lib.mkDefault "hanzo";
+    extraOSReleaseArgs = {
+      VERSION = lib.mkDefault "${config.system.nixos.release} (Sovereign)";
+      VERSION_CODENAME = lib.mkDefault "sovereign";
+      PRETTY_NAME = lib.mkDefault "Hanzo OS ${config.system.nixos.release} (Sovereign)";
+      LOGO = lib.mkDefault "hanzo-os";
+      HOME_URL = lib.mkDefault "https://hanzo.ai/os";
+      VENDOR_URL = lib.mkDefault "https://hanzo.ai";
+      DOCUMENTATION_URL = lib.mkDefault "https://docs.hanzo.ai/os";
+      SUPPORT_URL = lib.mkDefault "https://hanzo.ai/support";
+    };
+  };
+  boot.loader.grub.configurationName = lib.mkDefault "Hanzo OS";
   networking.hostName = lib.mkDefault "hanzo-node";
 
   # Headless nodes strictly omit GNOME / X11 display stacks.
@@ -28,7 +45,7 @@ in
 
   environment.systemPackages = [
     hanzoPkgs.hanzo-app-launchers
-    hanzoPkgs.hanzo-ubuntu-compat
+    hanzoPkgs.hanzo-linux-compat
     hanzoPkgs.hanzod
     hanzoPkgs.hanzo-appd
   ];

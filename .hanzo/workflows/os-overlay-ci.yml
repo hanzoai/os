@@ -8,18 +8,18 @@ on:
 
 jobs:
   validate-overlay:
-    name: Validate NixOS-on-Ubuntu Overlay, Flake & Security Hygiene
+    name: Validate Hanzo OS Linux Overlay, Flake & Security Hygiene
     runs-on: linux-any
     timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Validate declarative NixOS & node modules
-        run: bash scripts/test-nix-modules.sh
+      - name: Validate declarative Hanzo OS & node modules
+        run: bash scripts/test-os-modules.sh
 
-      - name: Validate NixOS-on-Ubuntu overlay, host drop-ins & zero-legacy invariants
-        run: bash scripts/test-ubuntu-overlay.sh
+      - name: Validate Hanzo OS Linux overlay, host drop-ins & zero-legacy invariants
+        run: bash scripts/test-linux-overlay.sh
 
       - name: Validate Hanzo OS desktop, 99-app registry & non-destructive installers
         run: bash tests/verify-os.sh

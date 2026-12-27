@@ -1,7 +1,7 @@
-# hosts/ubuntu/default.nix — Non-destructive NixOS-on-Ubuntu Home Manager overlay for Ubuntu 24.04/26.04+ (x86_64 & aarch64).
-# Runs Hanzo Desktop side-by-side with GNOME via GDM Wayland session without touching APT, GNOME, or host GPU drivers.
+# hosts/linux/default.nix — Non-destructive Hanzo OS Linux Home Manager overlay (x86_64 & aarch64).
+# Runs Hanzo Desktop side-by-side with GNOME via GDM Wayland session without touching host packages, GNOME, or host GPU drivers.
 # All GPU/LLM workloads are scheduled via hanzod; native KVM sandboxing uses hanzo-vm + hanzoai/vfs.
-# Pair with installers/ubuntu/apply-host-overlay.sh for host KVM/FD/sysctl/earlyoom hardening.
+# Pair with installers/linux/apply-host-overlay.sh for host KVM/FD/sysctl/earlyoom hardening.
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:
 
@@ -29,7 +29,7 @@
   };
 
   home.sessionVariables = {
-    HANZO_HOST_PROFILE = lib.mkDefault "ubuntu";
+    HANZO_HOST_PROFILE = lib.mkDefault "linux";
     HANZO_ARCH = lib.mkDefault (if pkgs.stdenv.hostPlatform.isAarch64 then "aarch64" else "x86_64");
   };
 }
