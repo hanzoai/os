@@ -9,6 +9,14 @@
 
 let
   cfg = config.hanzo.grid;
+  registriesYaml = ''
+    # Managed declaratively by Hanzo OS (hanzo.grid).
+    # Mirrors oci.hanzo.ai directly to the in-cluster registry (zero external hairpinning).
+    mirrors:
+      "oci.hanzo.ai":
+        endpoint:
+          - "${cfg.ociMirrorEndpoint}"
+  '';
 in
 {
   options.hanzo.grid = {
@@ -18,6 +26,42 @@ in
       type = lib.types.enum [ "server" "node" ];
       default = "node";
       description = "server runs the control plane; node joins one.";
+    };
+
+    configDir = lib.mkOption {
+      type = lib.types.str;
+      default = "/etc/hanzo";
+      description = "Canonical Hanzo Kubernetes configuration directory.";
+    };
+
+    dataDir = lib.mkOption {
+      type = lib.types.str;
+      default = "/var/lib/hanzo/k8s";
+      description = "Canonical Hanzo Kubernetes state directory.";
+    };
+
+    ociMirrorEndpoint = lib.mkOption {
+      type = lib.types.str;
+      default = "http://git.hanzo.svc.cluster.local:3030";
+      description = "In-cluster OCI mirror endpoint for oci.hanzo.ai.";
+    };
+
+    systemDefaultRegistry = lib.mkOption {
+      type = lib.types.str;
+      default = "oci.hanzo.ai";
+      description = "Default OCI registry for cluster system images.";
+    };
+
+    hanzoVm = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Use native binary ZAP hanzo-vm runtime (zap+unix:///run/hanzo-vm/zap.sock).";
+    };
+
+    vmZapEndpoint = lib.mkOption {
+      type = lib.types.str;
+      default = "zap+unix:///run/hanzo-vm/zap.sock";
+      description = "Native ZAP socket endpoint for hanzo-vm CRI.";
     };
 
     serverAddr = lib.mkOption {
@@ -90,6 +134,23 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    environment.etc."hanzo/registries.yaml" = lib.mkDefault {
+      text = registriesYaml;
+      mode = "0644";
+    };
+
+    environment.sessionVariables = {
+      HANZO_CONFIG_DIR = cfg.configDir;
+      HANZO_DATA_DIR = cfg.dataDir;
+      HANZO_VM_ZAP_ENDPOINT = cfg.vmZapEndpoint;
+      KUBECONFIG = lib.mkDefault "${cfg.configDir}/kubeconfig.yaml";
+    };
+
+    systemd.tmpfiles.rules = [
+      "d ${cfg.configDir} 0755 root root -"
+      "d ${cfg.dataDir} 0750 root root -"
+    ];
+
     services.k3s = {
       enable = true;
       role = cfg.role;
@@ -97,7 +158,20 @@ in
       serverAddr = cfg.serverAddr;
 
       extraFlags =
-        (lib.optionals (cfg.nodeIp != "") [ "--node-ip=${cfg.nodeIp}" ])
+        [
+          "--data-dir=${cfg.dataDir}"
+          "--private-registry=${cfg.configDir}/registries.yaml"
+          "--system-default-registry=${cfg.systemDefaultRegistry}"
+        ]
+        ++ (lib.optionals (cfg.role == "server") [
+          "--write-kubeconfig=${cfg.configDir}/kubeconfig.yaml"
+          "--write-kubeconfig-mode=0600"
+        ])
+        ++ (lib.optionals cfg.hanzoVm [
+          "--hanzo-vm"
+          "--container-runtime-endpoint=${cfg.vmZapEndpoint}"
+        ])
+        ++ (lib.optionals (cfg.nodeIp != "") [ "--node-ip=${cfg.nodeIp}" ])
         ++ (lib.optionals (cfg.flannelIface != "") [ "--flannel-iface=${cfg.flannelIface}" ])
         ++ (lib.mapAttrsToList (k: v: "--node-label=${k}=${v}") cfg.labels)
         ++ (map (t: "--node-taint=${t}") cfg.taints)

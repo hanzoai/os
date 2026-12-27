@@ -1,5 +1,5 @@
 {
-  description = "Hanzo OS — One Sovereign OS, Multiple Foundations (Native, Linux Overlay, DGX, macOS, Headless, ISO, Sandboxes)";
+  description = "Hanzo OS — Declarative NixOS-based operating system for workstations, cluster nodes, microVMs, and sandboxes";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
@@ -122,6 +122,7 @@
         default = import ./modules/system/hanzo-os.nix;
         hanzo-os = import ./modules/system/hanzo-os.nix;
         headless = import ./modules/system/headless.nix;
+        clusterVm = import ./modules/system/cluster-vm.nix;
         iso = import ./modules/system/iso.nix;
         common = import ./modules/common;
         grid = import ./node/grid.nix;
@@ -187,6 +188,19 @@
               boot.loader.grub.devices = [ "nodev" ];
               fileSystems."/" = { device = "/dev/vda2"; fsType = "ext4"; };
             }
+          ];
+        };
+
+        # Native Hanzo OS cluster-node VM guest images for hanzo-vm (replaces Debian guests on dgx/evo/van)
+        hanzo-os-cluster-vm-x86_64 = mkSystem {
+          system = "x86_64-linux";
+          extraModules = [ ./modules/system/cluster-vm.nix ];
+        };
+        hanzo-os-cluster-vm-aarch64 = mkSystem {
+          system = "aarch64-linux";
+          extraModules = [
+            ./modules/system/cluster-vm.nix
+            ./hardware/arm64
           ];
         };
 
@@ -418,11 +432,21 @@
         };
       };
 
-      # Packages: Hanzo OS utilities + 99-app launchers + hanzod + sandbox & distroless OCI images
+      # Packages: Hanzo OS utilities + 99-app launchers + hanzod + cluster-vm rootfs + sandbox & distroless OCI images
       packages = forLinux (system: pkgs:
+        let
+          clusterVmCfg =
+            if system == "aarch64-linux"
+            then self.nixosConfigurations.hanzo-os-cluster-vm-aarch64
+            else self.nixosConfigurations.hanzo-os-cluster-vm-x86_64;
+        in
         (import ./apps/packages { inherit pkgs; })
         // (import ./sandbox { inherit pkgs; })
         // (import ./distroless { pkgs = nixpkgs-distroless.legacyPackages.${system}; })
+        // {
+          hanzo-os-cluster-vm = clusterVmCfg.config.system.build.hanzoVmBundle;
+          hanzo-os-cluster-vm-rootfs = clusterVmCfg.config.system.build.hanzoVmRootfs;
+        }
       ) // lib.genAttrs darwinSystems (system:
         let pkgs = nixpkgs.legacyPackages.${system}; in
         import ./apps/packages { inherit pkgs; }

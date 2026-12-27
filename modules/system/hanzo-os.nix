@@ -10,6 +10,15 @@ let
 
   kubeConfigEtcPath = lib.removePrefix "/etc/" "${cfg.kube.configDir}/config.yaml";
 
+  registriesYaml = ''
+    # Managed declaratively by Hanzo OS (hanzo.os.kube).
+    # Mirrors oci.hanzo.ai directly to the in-cluster registry (zero external hairpinning).
+    mirrors:
+      "oci.hanzo.ai":
+        endpoint:
+          - "${cfg.kube.ociMirrorEndpoint}"
+  '';
+
   hanzoKubeBin = pkgs.writeShellScriptBin "hanzo-kube" ''
     exec ${cfg.kube.package}/bin/k3s "$@"
   '';
@@ -30,6 +39,9 @@ let
           - "oidc-username-prefix=hanzo:"
           - "oidc-groups-prefix=hanzo:"
       '';
+      runtimeBlock = lib.optionalString cfg.kube.hanzoVm ''
+        container-runtime-endpoint: "${cfg.kube.vmZapEndpoint}"
+      '';
       agentBlock = lib.optionalString (cfg.kube.role == "agent" && cfg.kube.serverAddr != "") ''
         server: "${cfg.kube.serverAddr}"
       '';
@@ -41,7 +53,9 @@ let
       # Managed declaratively by Hanzo OS (hanzo.os.kube).
       # Canonical config directory: ${cfg.kube.configDir}
       data-dir: "${cfg.kube.dataDir}"
-    '' + serverBlock + agentBlock + tokenBlock;
+      private-registry: "/etc/hanzo/registries.yaml"
+      system-default-registry: "${cfg.kube.systemDefaultRegistry}"
+    '' + serverBlock + runtimeBlock + agentBlock + tokenBlock;
 in
 {
   imports = [
@@ -116,6 +130,30 @@ in
         type = lib.types.str;
         default = "hanzo-kube";
         description = "Hanzo IAM OIDC client ID for Kubernetes API authentication.";
+      };
+
+      ociMirrorEndpoint = lib.mkOption {
+        type = lib.types.str;
+        default = "http://git.hanzo.svc.cluster.local:3030";
+        description = "In-cluster OCI mirror endpoint for oci.hanzo.ai written to /etc/hanzo/registries.yaml.";
+      };
+
+      systemDefaultRegistry = lib.mkOption {
+        type = lib.types.str;
+        default = "oci.hanzo.ai";
+        description = "Default OCI registry for cluster system images.";
+      };
+
+      hanzoVm = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Use native binary ZAP hanzo-vm runtime (zap+unix:///run/hanzo-vm/zap.sock).";
+      };
+
+      vmZapEndpoint = lib.mkOption {
+        type = lib.types.str;
+        default = "zap+unix:///run/hanzo-vm/zap.sock";
+        description = "Native ZAP socket endpoint for hanzo-vm CRI.";
       };
 
       cpuQuota = lib.mkOption {
@@ -298,9 +336,15 @@ in
         mode = "0600";
       };
 
+      environment.etc."hanzo/registries.yaml" = lib.mkDefault {
+        text = registriesYaml;
+        mode = "0644";
+      };
+
       environment.sessionVariables = {
         HANZO_KUBE_CONFIG_DIR = cfg.kube.configDir;
         HANZO_KUBE_DATA_DIR = cfg.kube.dataDir;
+        HANZO_VM_ZAP_ENDPOINT = cfg.kube.vmZapEndpoint;
         KUBECONFIG = lib.mkDefault "${cfg.kube.configDir}/kubeconfig.yaml";
       };
 

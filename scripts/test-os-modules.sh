@@ -32,6 +32,7 @@ nix_files=(
   "$root/modules/home-manager/hanzo-desktop.nix"
   "$root/modules/system/hanzo-os.nix"
   "$root/modules/system/headless.nix"
+  "$root/modules/system/cluster-vm.nix"
   "$root/modules/system/iso.nix"
   "$root/runtime/hanzod/default.nix"
   "$root/hardware/amd/default.nix"
@@ -316,16 +317,46 @@ for export_needle in [
     "bc250 = ./node/hw-bc250.nix;",
     "rogAllyX = ./node/hw-rog-ally-x.nix;",
     "gamingPc = ./node/hw-gaming-pc.nix;",
-    "hanzo-bc250 = mkSiAtHomeHost",
-    "hanzo-rog-ally-x = mkSiAtHomeHost",
-    "hanzo-gaming-pc = mkSiAtHomeHost",
+    'hanzo-bc250 = mkSiAtHomeHost',
+    'hanzo-rog-ally-x = mkSiAtHomeHost',
+    'hanzo-gaming-pc = mkSiAtHomeHost',
+    'clusterVm = import ./modules/system/cluster-vm.nix;',
+    'hanzo-os-cluster-vm-x86_64 = mkSystem',
+    'hanzo-os-cluster-vm-aarch64 = mkSystem',
+    'hanzo-os-cluster-vm = clusterVmCfg.config.system.build.hanzoVmBundle;',
 ]:
     assert export_needle in flake_nix, f"missing {export_needle!r} in flake.nix"
 
-for check_dir in [root / "hosts/evo", root / "modules/system"]:
+cluster_vm_nix = (root / "modules/system/cluster-vm.nix").read_text()
+for needle in [
+    'http://git.hanzo.svc.cluster.local:3030',
+    '"oci.hanzo.ai"',
+    'zap+unix:///run/hanzo-vm/zap.sock',
+    '/etc/hanzo',
+    '/var/lib/hanzo/k8s',
+    'hanzo/registries.yaml',
+    'hanzo/config.yaml',
+    'make-ext4-fs.nix',
+    'HANZO_QUASAR_QUORUM',
+]:
+    assert needle in cluster_vm_nix, f"missing {needle!r} in modules/system/cluster-vm.nix"
+
+grid_nix = (root / "node/grid.nix").read_text()
+for needle in [
+    'http://git.hanzo.svc.cluster.local:3030',
+    'zap+unix:///run/hanzo-vm/zap.sock',
+    '/etc/hanzo',
+    '/var/lib/hanzo/k8s',
+    'hanzo/registries.yaml',
+]:
+    assert needle in grid_nix, f"missing {needle!r} in node/grid.nix"
+
+for check_dir in [root / "node", root / "hosts/evo", root / "hosts/van", root / "modules/system"]:
     for f in check_dir.rglob("*"):
         if f.is_file():
-            assert "/etc/rancher" not in f.read_text(), f"forbidden /etc/rancher reference in {f}"
+            txt = f.read_text()
+            assert "/etc/rancher" not in txt, f"forbidden /etc/rancher reference in {f}"
+            assert "/var/lib/rancher" not in txt, f"forbidden /var/lib/rancher reference in {f}"
 
 # 4. Guard against hardcoded secrets and private LAN IPs across node/, hosts/{evo,van}/, modules/system/.
 import re

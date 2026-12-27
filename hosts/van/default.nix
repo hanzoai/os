@@ -4,7 +4,7 @@
 #   - GPU: Matrox G200eR2 (headless server BMC framebuffer)
 #   - Storage: Crucial MX500 1TB SATA (/dev/sda)
 #   - Network: LAN
-#   - Role: Headless k3s server + Quasar consensus witness + Hanzo Cloud peer (:8010)
+#   - Role: Headless hanzo-k8s server + Quasar 5/5 consensus witness + Hanzo Cloud peer (:8010)
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:
 
@@ -41,9 +41,31 @@
     fsType = "ext4";
   };
 
+  environment.etc."hanzo/registries.yaml" = {
+    text = ''
+      # Managed declaratively by Hanzo OS (hosts/van).
+      mirrors:
+        "oci.hanzo.ai":
+          endpoint:
+            - "http://git.hanzo.svc.cluster.local:3030"
+    '';
+    mode = "0644";
+  };
+
+  systemd.tmpfiles.rules = [
+    "d /etc/hanzo 0755 root root -"
+    "d /var/lib/hanzo/k8s 0750 root root -"
+    "d /run/hanzo-vm 0755 root root -"
+  ];
+
   environment.sessionVariables = {
     HANZO_HOST_PROFILE = "van";
     HANZO_HA_ROLE = "witness";
+    HANZO_CONFIG_DIR = "/etc/hanzo";
+    HANZO_DATA_DIR = "/var/lib/hanzo/k8s";
+    HANZO_VM_ZAP_ENDPOINT = "zap+unix:///run/hanzo-vm/zap.sock";
+    HANZO_QUASAR_QUORUM = "5/5";
+    KUBECONFIG = "/etc/hanzo/kubeconfig.yaml";
   };
 
   # Headless server profile: GNOME UI strictly disabled; inherits out-of-box mem/io/build.slice tuning
@@ -75,7 +97,7 @@
       3690  # hanzod
       5433  # PG18 witness/standby
       5435  # hanzo-ha-proxy
-      6443  # k3s Kubernetes API
+      6443  # hanzo-k8s Kubernetes API
       8010  # Hanzo Cloud peer (port 8000 reserved for graph-node-lux)
       9653  # Hanzo Cloud ZAP
       10250 # kubelet
