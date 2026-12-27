@@ -453,7 +453,7 @@ let
     '';
   };
 
-  # Test-only standby bridge kept strictly for tests/verify-standby-inference.py (PR #12).
+  # Test-only standby bridge kept strictly for tests/verify-standby-inference.sh (PR #12).
   hanzodStandbyBridge = pkgs.writeShellApplication {
     name = "hanzod-standby-bridge";
     runtimeInputs = [ pkgs.python3 pkgs.coreutils ];

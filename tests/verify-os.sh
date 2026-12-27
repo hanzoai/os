@@ -53,6 +53,8 @@ SCRIPTS=(
   "desktop/themes/hanzo-theme"
   "desktop/session/hanzo-session"
   "apps/registry/sync-catalog.sh"
+  "apps/registry/generate.sh"
+  "apps/registry/qualify-99.sh"
   "installers/linux/install.sh"
   "installers/linux/apply-host-overlay.sh"
   "installers/linux/rollback.sh"
@@ -62,6 +64,7 @@ SCRIPTS=(
   "installers/iso/build-iso.sh"
   "node/scripts/hanzo-build.sh"
   "tests/verify-os.sh"
+  "tests/verify-standby-inference.sh"
 )
 for s in "${SCRIPTS[@]}"; do
   bash -n "${REPO_ROOT}/${s}"
@@ -166,16 +169,20 @@ if command -v qmllint >/dev/null 2>&1; then
 fi
 ok "All ${#QML_FILES[@]} QML files valid"
 
-# 4. Registry generator test
-step "4. Canonical 99-app registry generator test"
-PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile "${REPO_ROOT}/apps/registry/generate.py"
-PYTHONDONTWRITEBYTECODE=1 python3 "${REPO_ROOT}/apps/registry/generate.py" \
+# 4. Registry generator & qualification matrix test
+step "4. Canonical 99-app registry generator & qualification matrix test"
+bash "${REPO_ROOT}/apps/registry/generate.sh" \
   --desktop-dir "${TMP_DIR}/applications" \
   --registry-out "${TMP_DIR}/apps-registry.json"
 DESKTOP_COUNT="$(find "${TMP_DIR}/applications" -name 'hanzo-app-*.desktop' | wc -l)"
 [[ "$DESKTOP_COUNT" -eq 99 ]] || { echo "Expected 99 .desktop files, got ${DESKTOP_COUNT}" >&2; exit 1; }
 grep -q "Exec=hanzo-desktop-open chat" "${TMP_DIR}/applications/hanzo-app-chat.desktop"
 ok "Generated ${DESKTOP_COUNT} .desktop entries + apps-registry.json"
+
+bash "${REPO_ROOT}/apps/registry/qualify-99.sh" \
+  --out "${TMP_DIR}/qualification-matrix.json"
+diff -u "${REPO_ROOT}/apps/registry/qualification-matrix.json" "${TMP_DIR}/qualification-matrix.json"
+ok "Verified apps/registry/qualification-matrix.json matches qualify-99.sh output"
 
 # 5. Theme switcher test (isolated XDG temp dirs)
 step "5. Theme switcher test (isolated XDG)"
