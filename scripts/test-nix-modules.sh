@@ -22,13 +22,20 @@ nix_files=(
   "$root/flake.nix"
   "$root/hosts/evo/default.nix"
   "$root/hosts/van/default.nix"
+  "$root/hosts/ubuntu/default.nix"
+  "$root/hosts/ubuntu/rocm.nix"
+  "$root/hosts/ubuntu/cuda.nix"
+  "$root/hosts/dgx/default.nix"
   "$root/modules/common/default.nix"
+  "$root/modules/home-manager/hanzo-desktop.nix"
   "$root/modules/nixos/hanzo-os.nix"
   "$root/modules/nixos/headless.nix"
+  "$root/runtime/hanzod/default.nix"
   "$root/hardware/amd/default.nix"
   "$root/hardware/arm64/default.nix"
   "$root/apps/registry/default.nix"
   "$root/apps/bundles/default.nix"
+  "$root/apps/packages/default.nix"
   "$root/node/default.nix"
   "$root/node/grid.nix"
   "$root/node/host-hygiene.nix"
@@ -88,6 +95,20 @@ for needle in [
     '"vm.dirty_ratio"',
     '"vm.watermark_scale_factor"',
     '"vm.page-cluster"',
+    '"vm.max_map_count"',
+    '"fs.file-max"',
+    '"fs.inotify.max_user_watches"',
+    '"fs.inotify.max_user_instances"',
+    '"net.core.rmem_max"',
+    '"net.core.wmem_max"',
+    '"net.ipv4.tcp_keepalive_time"',
+    "DefaultLimitNOFILE=",
+    "default = 2097152;",
+    "forbidOutOfBandLlmDaemons",
+    'ManagedOOMPreference = "avoid";',
+    'ManagedOOMMemoryPressure = "kill";',
+    'fileSystems."/dev/shm"',
+    "r8127DisableEee",
     "transparent_hugepage=",
     "/sys/kernel/mm/transparent_hugepage/enabled",
     "/sys/kernel/mm/transparent_hugepage/defrag",

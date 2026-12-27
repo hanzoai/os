@@ -310,6 +310,18 @@
           system = "aarch64-linux";
           extraModules = [ ./hosts/ubuntu ];
         };
+        hanzo-ubuntu-rocm = mkHome {
+          system = "x86_64-linux";
+          extraModules = [ ./hosts/ubuntu/rocm.nix ];
+        };
+        hanzo-ubuntu-cuda = mkHome {
+          system = "x86_64-linux";
+          extraModules = [ ./hosts/ubuntu/cuda.nix ];
+        };
+        hanzo-ubuntu-cuda-aarch64 = mkHome {
+          system = "aarch64-linux";
+          extraModules = [ ./hosts/ubuntu/cuda.nix ];
+        };
         hanzo-dgx = mkHome {
           system = "aarch64-linux";
           extraModules = [ ./hosts/dgx ];

@@ -37,6 +37,10 @@ EOF
       --replace "TryExec=hanzo-session" "TryExec=$out/bin/hanzo-session"
   '';
 
+  hanzoBuildPkg = pkgs.writeShellScriptBin "hanzo-build" (
+    builtins.readFile ../../node/scripts/hanzo-build.sh
+  );
+
   hanzoOsCli = pkgs.writeShellApplication {
     name = "hanzo-os";
     runtimeInputs = [ pkgs.curl pkgs.jq hanzoThemePkg registry.hanzoDesktopOpen ];
@@ -49,12 +53,15 @@ EOF
       case "$cmd" in
         status)
           echo "=== Hanzo OS Status ==="
-          echo "Host:   $(hostname) ($(uname -m))"
-          echo "Theme:  $(hanzo-theme current 2>/dev/null || echo obsidian)"
+          echo "Host:      $(hostname) ($(uname -m))"
+          echo "Profile:   ''${HANZO_HOST_PROFILE:-generic} (workspace=''${HANZO_WORKSPACE_PROFILE:-personal})"
+          echo "Theme:     $(hanzo-theme current 2>/dev/null || echo obsidian)"
+          echo "FD Limit:  $(ulimit -n 2>/dev/null || echo unknown)"
+          echo "VM/VFS:    ''${HANZO_VM_RUNTIME:-hanzo-vm} / ''${HANZO_VFS_PROVIDER:-hanzoai/vfs}"
           if curl -fsS --max-time 2 http://127.0.0.1:3690/healthz >/dev/null 2>&1; then
-            echo "hanzod: online (http://127.0.0.1:3690)"
+            echo "hanzod:    online (http://127.0.0.1:3690)"
           else
-            echo "hanzod: offline (http://127.0.0.1:3690)"
+            echo "hanzod:    offline (http://127.0.0.1:3690)"
           fi
           if resp="$(curl -fsS --max-time 2 http://127.0.0.1:3695/v1/ai/status 2>/dev/null)"; then
             echo "hanzo-appd: online (mode=$(printf '%s' "$resp" | jq -r '.mode // "unknown"'), model=$(printf '%s' "$resp" | jq -r '.active_model // "none"'))"
@@ -94,6 +101,7 @@ EOF
 in
 {
   hanzo-os = hanzoOsCli;
+  hanzo-build = hanzoBuildPkg;
   hanzo-desktop-open = registry.hanzoDesktopOpen;
   hanzo-app-launchers = registry.hanzoAppLaunchers;
   hanzo-app-bundles = bundles.hanzoAppBundles;

@@ -6,14 +6,15 @@
 
 Hanzo OS is the declarative, agent-first operating system and desktop layer built on Nix, Hyprland, Quickshell, Home Manager, and `hanzod`. One unified desktop, theme system, shortcut map, and 99-app ecosystem runs identically across:
 
-- **Native NixOS (`hanzo-os`, `hanzo-os-aarch64`, `hanzo-os-headless`, bootable ISO)** — full declarative system + desktop + Distrobox Ubuntu compatibility + `hanzo.grid` cluster module + reproducible agent sandbox images.
-- **Ubuntu & NVIDIA DGX OS (`hosts/ubuntu`, `hosts/dgx`, `installers/ubuntu/`)** — non-destructive side-by-side Wayland session (`Hanzo` at GDM/SDDM login) alongside GNOME. Never removes GNOME, APT, NVIDIA/CUDA drivers, or running inference workloads.
+- **Native NixOS (`hanzo-os`, `hanzo-os-aarch64`, `hanzo-os-headless`, `evo`, `van`, bootable ISO)** — full declarative system + desktop + `hanzo-vm` (`/dev/kvm` single-binary VMM) + `hanzoai/vfs` + `hanzod` + `hanzo-engine` + `hanzo.grid` cluster module + sovereign distroless images. Zero Docker daemon requirement (HIP-1414).
+- **Ubuntu & NVIDIA DGX OS NixOS Overlay (`hosts/ubuntu`, `hosts/dgx`, `installers/ubuntu/`)** — non-destructive side-by-side Wayland session (`Hanzo` at GDM/SDDM login) alongside GNOME for Ubuntu 24.04/26.04 (`x86_64` & `aarch64`, CUDA & AMD Strix Halo `gfx1151` ROCm), plus idempotent host KVM/FD (`LimitNOFILE=2097152`), `earlyoom`/`systemd-oomd`, `sysctl`, NVMe udev, and `build.slice` hardening (`apply-host-overlay.sh`). Never removes GNOME, APT, NVIDIA/CUDA/ROCm drivers, or running inference workloads.
 - **macOS (`modules/darwin`, `darwinConfigurations`)** — declarative `nix-darwin` runtime, `hanzo` CLI, `hanzod`, and app ecosystem while preserving native macOS WindowServer.
 
-## Architecture & Security Boundaries
+## Architecture & Security Boundaries (HIP-1414)
 
 - **Nix** distributes open-source software, desktop configurations, themes, launchers, and reproducible system/container definitions cleanly.
-- **IAM + Entitlement service + `hanzod` + Cloud ingress** own paid access and licensing (aligned with the canonical 99-app catalog in `hanzo-inc/app#779`). Nix never bypasses or replaces entitlement gating.
+- **Native Stack (2026-12 Canonical)**: `hanzo-vm` (`/dev/kvm` single-binary VMM), `hanzoai/vfs` (S3-backed local disks), `hanzod` (`hanzo.service` / `hanzod.service`), `hanzo` CLI, `hanzo-engine`, and `hanzo-desktop`. All GPU/LLM workloads are scheduled and supervised via `hanzod` (zero out-of-band LLM daemons).
+- **IAM + Entitlement service + `hanzod` + Cloud ingress** own paid access, workspace boundaries (`personal` vs `business`), and licensing (aligned with the canonical 99-app catalog). Nix never bypasses or replaces entitlement gating.
 - **Strict License Firewall:** All first-party code and packaging in this repository is dual-licensed under `MIT OR Apache-2.0` (plus standard upstream NixOS/Hyprland/Quickshell/Home Manager packages).
 
 ## Repository Layout
@@ -51,11 +52,14 @@ tests/          End-to-end validation suite + QEMU aarch64 boot verification
 ### Non-Destructive Install on Ubuntu / DGX OS
 
 ```bash
-./installers/ubuntu/install.sh --dry-run   # preview every action safely
-./installers/ubuntu/install.sh             # installs Nix + Home Manager + Hanzo GDM session
-./installers/ubuntu/rollback.sh            # roll back Home Manager generation
-./installers/ubuntu/uninstall.sh           # remove Hanzo session and restore defaults
+./installers/ubuntu/install.sh --dry-run --host-overlay  # preview user + host overlay safely
+./installers/ubuntu/install.sh --host-overlay            # Nix + Home Manager (release-25.05) + host KVM/FD/sysctl drop-ins
+./installers/ubuntu/apply-host-overlay.sh --check        # read-only production hygiene audit
+./installers/ubuntu/rollback.sh --host-overlay           # roll back Home Manager generation + host drop-ins
+./installers/ubuntu/uninstall.sh --host-overlay          # remove Hanzo session/drop-ins and restore defaults
 ```
+
+**Network & download etiquette**: When syncing large model weights or artifacts over LAN/WAN, prefer bounded concurrency and `r8127` stability tuning (`--r8127-stability` on Realtek 10GbE NICs) so interactive SSH/SSE traffic stays stall-free.
 
 ### Native NixOS & Bootable ISO
 
@@ -176,3 +180,7 @@ its generated `hardware-configuration.nix`:
 ## License
 
 Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
+
+---
+
+Hanzo AI, Inc. · San Francisco, CA · https://hanzo.ai

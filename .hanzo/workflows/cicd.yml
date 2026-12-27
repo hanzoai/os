@@ -14,4 +14,4 @@ jobs:
       packages: write
       id-token: write
     with:
-      gates: ${{ github.event_name == 'pull_request' && 'sandbox image build invariants,declarative host-hygiene and accelerator modules,sovereign distroless base image invariants' || '' }}
+      gates: ${{ github.event_name == 'pull_request' && 'sandbox image build invariants,declarative host-hygiene and accelerator modules,nixos-on-ubuntu overlay and hardening invariants,desktop and installer checks,sovereign distroless base image invariants' || '' }}

@@ -22,20 +22,19 @@
   hanzo.desktop = {
     enable = true;
     theme = lib.mkDefault "vantablack";
+    accelerator = "nvidia-cuda";
+    workspaceProfile = lib.mkDefault "personal";
     enableHyprland = true;
     enableHanzodService = true;
     enableAppLaunchers = true;
+    enableNativeStackEnv = true;
     # Never install conflicting kernel/driver packages; keep host NVIDIA/CUDA/GB10 intact.
     preserveHostGpuDrivers = true;
   };
 
   home.sessionVariables = {
     HANZO_HOST_PROFILE = "dgx";
-    HANZO_ARCH = "aarch64";
+    HANZO_ARCH = lib.mkDefault (if pkgs.stdenv.hostPlatform.isAarch64 then "aarch64" else "x86_64");
     HANZO_GPU_VENDOR = "nvidia-gb10";
-    LIBVA_DRIVER_NAME = "nvidia";
-    GBM_BACKEND = "nvidia-drm";
-    __GLX_VENDOR_LIBRARY_NAME = "nvidia";
-    WLR_NO_HARDWARE_CURSORS = "1";
   };
 }

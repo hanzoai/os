@@ -9,7 +9,7 @@
 #     native Hanzo VM on KVM, capped build.slice and hanzo-build wrapper.
 #
 # License: MIT OR Apache-2.0
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, options, ... }:
 
 let
   cfg = config.hanzo.tuning;
@@ -63,6 +63,12 @@ in
         description = "vm.page-cluster (0 disables swap readahead, optimal for zram/zswap compressed RAM).";
       };
 
+      maxMapCount = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 1048576;
+        description = "vm.max_map_count for mmap-heavy LLM weight banks, KVM guests, and databases.";
+      };
+
       transparentHugepage = lib.mkOption {
         type = lib.types.enum [ "always" "madvise" "never" ];
         default = "madvise";
@@ -74,6 +80,84 @@ in
         default = if pkgs.stdenv.hostPlatform.isAarch64 then 3 else 7;
         defaultText = lib.literalExpression "if pkgs.stdenv.hostPlatform.isAarch64 then 3 else 7";
         description = "Multi-Gen LRU (/sys/kernel/mm/lru_gen/enabled) bitmask: 7 on x86_64, 3 on aarch64.";
+      };
+    };
+
+    limits = {
+      nofile = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 2097152;
+        description = "FD limit (LimitNOFILE) for KVM, hanzo-vm, and hanzod services to eliminate ENFILE exhaustion.";
+      };
+
+      fileMax = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 4194304;
+        description = "System-wide fs.file-max kernel file descriptor cap.";
+      };
+
+      inotifyMaxUserWatches = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 1048576;
+        description = "fs.inotify.max_user_watches for multi-repo developer & agent workspaces.";
+      };
+
+      inotifyMaxUserInstances = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 2048;
+        description = "fs.inotify.max_user_instances headroom for systemd, IDEs, and file watchers.";
+      };
+    };
+
+    network = {
+      rmemMax = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 16777216;
+        description = "net.core.rmem_max (16 MiB) for high-throughput LAN/VFS/S3 transfers.";
+      };
+
+      wmemMax = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 16777216;
+        description = "net.core.wmem_max (16 MiB) for high-throughput LAN/VFS/S3 transfers.";
+      };
+
+      tcpKeepaliveTime = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 60;
+        description = "net.ipv4.tcp_keepalive_time (seconds) for hanzod SSE stream stability.";
+      };
+
+      tcpKeepaliveIntvl = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 10;
+        description = "net.ipv4.tcp_keepalive_intvl (seconds) for hanzod SSE stream stability.";
+      };
+
+      tcpKeepaliveProbes = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 6;
+        description = "net.ipv4.tcp_keepalive_probes before tearing down dead SSE/ZAP sockets.";
+      };
+
+      r8127DisableEee = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Disable PCIe ASPM/EEE power-saving on Realtek r8127/r8169 NICs to prevent link drops under sustained weight/VFS downloads.";
+      };
+    };
+
+    shm = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Bound /dev/shm size and mount options to protect unified-RAM hosts from tmpfs starvation.";
+      };
+
+      size = lib.mkOption {
+        type = lib.types.str;
+        default = "50%";
+        description = "Upper size bound for /dev/shm tmpfs (default 50% of RAM).";
       };
     };
 
@@ -180,6 +264,12 @@ in
         default = true;
         description = "Keep persistent libvirtd/QEMU disabled on Hanzo VM hosts.";
       };
+
+      forbidOutOfBandLlmDaemons = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Keep out-of-band LLM daemons absent so all GPU/LLM workloads are scheduled and supervised exclusively via hanzod.";
+      };
     };
 
     vmRuntime = {
@@ -242,7 +332,7 @@ in
   };
 
   config = lib.mkIf cfg.enable (lib.mkMerge [
-    # 1. Core kernel memory, THP, and MGLRU tuning
+    # 1. Core kernel memory, FD/inotify, network/SSE keepalive, THP, and MGLRU tuning
     {
       boot.kernel.sysctl = {
         "vm.swappiness" = lib.mkDefault cfg.memory.swappiness;
@@ -251,7 +341,26 @@ in
         "vm.dirty_ratio" = lib.mkDefault cfg.memory.dirtyRatio;
         "vm.watermark_scale_factor" = lib.mkDefault cfg.memory.watermarkScaleFactor;
         "vm.page-cluster" = lib.mkDefault cfg.memory.pageCluster;
+        "vm.max_map_count" = lib.mkDefault cfg.memory.maxMapCount;
+        "fs.file-max" = lib.mkDefault cfg.limits.fileMax;
+        "fs.inotify.max_user_watches" = lib.mkDefault cfg.limits.inotifyMaxUserWatches;
+        "fs.inotify.max_user_instances" = lib.mkDefault cfg.limits.inotifyMaxUserInstances;
+        "net.core.rmem_max" = lib.mkDefault cfg.network.rmemMax;
+        "net.core.wmem_max" = lib.mkDefault cfg.network.wmemMax;
+        "net.ipv4.tcp_keepalive_time" = lib.mkDefault cfg.network.tcpKeepaliveTime;
+        "net.ipv4.tcp_keepalive_intvl" = lib.mkDefault cfg.network.tcpKeepaliveIntvl;
+        "net.ipv4.tcp_keepalive_probes" = lib.mkDefault cfg.network.tcpKeepaliveProbes;
       };
+
+      # System-wide FD ceiling for KVM, hanzo-vm, and hanzod (eliminates ENFILE exhaustion)
+      systemd.extraConfig = lib.mkDefault ''
+        DefaultLimitNOFILE=${toString cfg.limits.nofile}
+      '';
+
+      security.pam.loginLimits = [
+        { domain = "*"; type = "soft"; item = "nofile"; value = toString cfg.limits.nofile; }
+        { domain = "*"; type = "hard"; item = "nofile"; value = toString cfg.limits.nofile; }
+      ];
 
       boot.kernelParams = [
         "transparent_hugepage=${cfg.memory.transparentHugepage}"
@@ -263,6 +372,23 @@ in
         "w /sys/kernel/mm/lru_gen/enabled - - - - ${toString cfg.memory.mglruMask}"
       ];
     }
+
+    # 1b. Bounded /dev/shm tmpfs protection
+    (lib.mkIf cfg.shm.enable {
+      fileSystems."/dev/shm" = lib.mkDefault {
+        device = "tmpfs";
+        fsType = "tmpfs";
+        options = [ "nosuid" "nodev" "size=${cfg.shm.size}" ];
+      };
+    })
+
+    # 1c. Optional Realtek r8127/r8169 NIC stability (disable EEE/ASPM link drops)
+    (lib.mkIf cfg.network.r8127DisableEee {
+      boot.extraModprobeConfig = ''
+        options r8127 eee_enable=0 aspm=0
+        options r8169 eee_enable=0
+      '';
+    })
 
     # 2. Compressed RAM swap (zram primary OR zswap when disk swap is used)
     (lib.mkIf (cfg.compressedSwap.mode == "zram") {
@@ -369,6 +495,19 @@ in
       ];
     })
 
+    # 7b. GPU/LLM workload hygiene: all inference/training strictly managed via hanzod
+    (lib.mkIf cfg.bareMetalHygiene.forbidOutOfBandLlmDaemons (
+      lib.optionalAttrs (options.services ? ollama) {
+        services.ollama.enable = lib.mkDefault false;
+        assertions = [
+          {
+            assertion = !config.services.ollama.enable;
+            message = "Hanzo OS requires all GPU/LLM workloads to run under hanzod; out-of-band LLM daemons are forbidden.";
+          }
+        ];
+      }
+    ))
+
     # 8. Native KVM microVM tooling + protected hanzo-vm.slice
     (lib.mkIf cfg.vmRuntime.enable {
       environment.systemPackages = lib.optional (cfg.vmRuntime.package != null) cfg.vmRuntime.package;
@@ -384,6 +523,7 @@ in
           MemoryAccounting = true;
           IOAccounting = true;
           MemoryLow = cfg.vmRuntime.memoryLow;
+          ManagedOOMPreference = "avoid";
         };
       };
     })
@@ -401,6 +541,7 @@ in
           MemoryMax = cfg.buildIsolation.memoryMax;
           MemorySwapMax = cfg.buildIsolation.memorySwapMax;
           IOWeight = cfg.buildIsolation.ioWeight;
+          ManagedOOMMemoryPressure = "kill";
         };
       };
 

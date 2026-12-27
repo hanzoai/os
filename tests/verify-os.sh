@@ -46,6 +46,7 @@ SCRIPTS=(
   "desktop/session/hanzo-session"
   "apps/registry/sync-catalog.sh"
   "installers/ubuntu/install.sh"
+  "installers/ubuntu/apply-host-overlay.sh"
   "installers/ubuntu/rollback.sh"
   "installers/ubuntu/uninstall.sh"
   "installers/nixos/install.sh"
@@ -187,6 +188,10 @@ bash "${REPO_ROOT}/installers/ubuntu/install.sh" --dry-run > "${TMP_DIR}/ubuntu-
 grep -q "GNOME, APT, NVIDIA/CUDA drivers, and running services will NOT be touched" "${TMP_DIR}/ubuntu-install.log"
 ok "installers/ubuntu/install.sh --dry-run"
 
+bash "${REPO_ROOT}/installers/ubuntu/apply-host-overlay.sh" --dry-run > "${TMP_DIR}/ubuntu-host-overlay.log"
+grep -q "90-hanzo-os-overlay.conf" "${TMP_DIR}/ubuntu-host-overlay.log"
+ok "installers/ubuntu/apply-host-overlay.sh --dry-run"
+
 bash "${REPO_ROOT}/installers/ubuntu/rollback.sh" --dry-run > "${TMP_DIR}/ubuntu-rollback.log"
 grep -q "Dry-run rollback preview" "${TMP_DIR}/ubuntu-rollback.log"
 ok "installers/ubuntu/rollback.sh --dry-run"
@@ -234,6 +239,8 @@ if command -v nix >/dev/null 2>&1; then
     "homeConfigurations.hanzo-aarch64.config.hanzo.desktop.theme"
     "homeConfigurations.hanzo-ubuntu.config.hanzo.desktop.preserveHostGpuDrivers"
     "homeConfigurations.hanzo-ubuntu-aarch64.config.hanzo.desktop.preserveHostGpuDrivers"
+    "homeConfigurations.hanzo-ubuntu-rocm.config.hanzo.desktop.accelerator"
+    "homeConfigurations.hanzo-ubuntu-cuda.config.hanzo.desktop.accelerator"
     "homeConfigurations.hanzo-dgx.config.hanzo.desktop.preserveHostGpuDrivers"
     "darwinConfigurations.hanzo-mac-arm64.config.hanzo.darwin.enable"
     "darwinConfigurations.hanzo-mac-x86_64.config.hanzo.darwin.enable"

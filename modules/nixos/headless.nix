@@ -44,6 +44,9 @@ in
         XDG_DATA_HOME = "/var/lib/hanzod";
         HANZOD_HOST = "127.0.0.1";
         HANZOD_PORT = "3690";
+        HANZO_VM_RUNTIME = "hanzo-vm";
+        HANZO_VFS_PROVIDER = "hanzoai/vfs";
+        HANZO_GPU_SCHEDULER = "hanzod";
       };
       serviceConfig = {
         Type = "simple";
@@ -52,9 +55,11 @@ in
         Restart = "on-failure";
         RestartSec = 3;
         Nice = 0;
+        LimitNOFILE = 2097152;
         MemoryAccounting = true;
         MemoryLow = lib.mkDefault "512M";
         OOMScoreAdjust = lib.mkDefault (-500);
+        ManagedOOMPreference = "avoid";
         CPUQuota = lib.mkDefault "200%";
         MemoryMax = lib.mkDefault "2G";
         TimeoutStopSec = lib.mkDefault 5;
@@ -84,6 +89,7 @@ in
       Type = "simple";
       ExecStart = "${hanzoPkgs.hanzo-appd}/bin/hanzo-appd";
       StateDirectory = "hanzo-appd";
+      LimitNOFILE = 2097152;
       Restart = "on-failure";
       RestartSec = 3;
       Nice = 0;
