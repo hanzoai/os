@@ -1,4 +1,4 @@
-# hardware/intel/default.nix — Declarative Intel GPU (Mesa/VA-API/Media Driver) for native NixOS.
+# hardware/intel/default.nix — Declarative Intel GPU (Mesa/VA-API/Media Driver) for native Hanzo OS.
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:
 

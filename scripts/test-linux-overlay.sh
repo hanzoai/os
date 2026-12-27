@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# scripts/test-ubuntu-overlay.sh — End-to-end validation for the Hanzo OS NixOS-on-Ubuntu overlay.
-# Validates shell scripts (bash -n + shellcheck), flake.lock pinning, Ubuntu/DGX Home Manager profiles,
+# scripts/test-linux-overlay.sh — End-to-end validation for the Hanzo OS Linux overlay.
+# Validates shell scripts (bash -n + shellcheck), flake.lock pinning, Linux/DGX Home Manager profiles,
 # isolated host-overlay apply/check/rollback/remove lifecycle, HIP-1414 alignment, zero forbidden legacy
 # strings, and branding/privacy hygiene.
 # License: MIT OR Apache-2.0
@@ -12,18 +12,18 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-echo "== hanzoai/os NixOS-on-Ubuntu overlay checks =="
+echo "== hanzoai/os Hanzo OS Linux overlay checks =="
 
-# 1. Bash syntax and shellcheck on all Ubuntu overlay & session scripts
+# 1. Bash syntax and shellcheck on all Linux overlay & session scripts
 OVERLAY_SCRIPTS=(
-  "installers/ubuntu/install.sh"
-  "installers/ubuntu/apply-host-overlay.sh"
-  "installers/ubuntu/rollback.sh"
-  "installers/ubuntu/uninstall.sh"
-  "installers/nixos/install.sh"
+  "installers/linux/install.sh"
+  "installers/linux/apply-host-overlay.sh"
+  "installers/linux/rollback.sh"
+  "installers/linux/uninstall.sh"
+  "installers/native/install.sh"
   "desktop/session/hanzo-session"
   "node/scripts/hanzo-build.sh"
-  "scripts/test-ubuntu-overlay.sh"
+  "scripts/test-linux-overlay.sh"
 )
 for rel in "${OVERLAY_SCRIPTS[@]}"; do
   bash -n "${REPO_ROOT}/${rel}"
@@ -39,10 +39,10 @@ else
   echo "note: shellcheck unavailable; skipped lint"
 fi
 
-# 2. Dry-run installer matrix across all Ubuntu/DGX profiles (x86_64 & aarch64, CUDA & ROCm)
-for prof in ubuntu dgx rocm cuda; do
+# 2. Dry-run installer matrix across all Linux/DGX profiles (x86_64 & aarch64, CUDA & ROCm)
+for prof in linux dgx rocm cuda; do
   out="${TMP_DIR}/install-${prof}.log"
-  bash "${REPO_ROOT}/installers/ubuntu/install.sh" --dry-run --profile "$prof" --host-overlay --r8127-stability > "$out"
+  bash "${REPO_ROOT}/installers/linux/install.sh" --dry-run --profile "$prof" --host-overlay --r8127-stability > "$out"
   grep -q "release-25.05" "$out"
   grep -q "90-hanzo-os-overlay.conf" "$out"
   grep -q "90-hanzo-os-r8127.conf" "$out"
@@ -50,24 +50,24 @@ for prof in ubuntu dgx rocm cuda; do
   echo "ok: install.sh --dry-run --profile ${prof} --host-overlay"
 done
 
-bash "${REPO_ROOT}/installers/ubuntu/rollback.sh" --dry-run --host-overlay > "${TMP_DIR}/rollback.log"
+bash "${REPO_ROOT}/installers/linux/rollback.sh" --dry-run --host-overlay > "${TMP_DIR}/rollback.log"
 grep -q "apply-host-overlay.sh --rollback" "${TMP_DIR}/rollback.log"
 echo "ok: rollback.sh --dry-run --host-overlay"
 
-env -u USER bash "${REPO_ROOT}/installers/ubuntu/uninstall.sh" --dry-run --host-overlay > "${TMP_DIR}/uninstall.log"
+env -u USER bash "${REPO_ROOT}/installers/linux/uninstall.sh" --dry-run --host-overlay > "${TMP_DIR}/uninstall.log"
 grep -q "apply-host-overlay.sh --remove" "${TMP_DIR}/uninstall.log"
 echo "ok: uninstall.sh --dry-run --host-overlay"
 
 # 3. Full isolated apply -> check -> idempotent re-apply -> rollback -> remove test on temp root
-FAKE_ROOT="${TMP_DIR}/ubuntu-root"
+FAKE_ROOT="${TMP_DIR}/linux-root"
 FAKE_STATE="${TMP_DIR}/state"
 mkdir -p "${FAKE_ROOT}/etc/sysctl.d" "${FAKE_STATE}"
 printf '# pre-existing sentinel\n' > "${FAKE_ROOT}/etc/sysctl.d/90-hanzo-os-overlay.conf"
 
-XDG_STATE_HOME="${FAKE_STATE}" bash "${REPO_ROOT}/installers/ubuntu/apply-host-overlay.sh" \
+XDG_STATE_HOME="${FAKE_STATE}" bash "${REPO_ROOT}/installers/linux/apply-host-overlay.sh" \
   --apply --root "${FAKE_ROOT}" --arch x86_64 --r8127-stability >/dev/null
 
-XDG_STATE_HOME="${FAKE_STATE}" bash "${REPO_ROOT}/installers/ubuntu/apply-host-overlay.sh" \
+XDG_STATE_HOME="${FAKE_STATE}" bash "${REPO_ROOT}/installers/linux/apply-host-overlay.sh" \
   --check --root "${FAKE_ROOT}" --arch x86_64 --r8127-stability >/dev/null
 
 # Verify critical production hardening keys in generated drop-ins
@@ -96,17 +96,17 @@ grep -q "options r8127 eee_enable=0 aspm=0" "${FAKE_ROOT}/etc/modprobe.d/90-hanz
 echo "ok: apply-host-overlay.sh x86_64 apply + check + hardening invariants"
 
 # Verify rollback restores pre-existing file and removes newly created files
-XDG_STATE_HOME="${FAKE_STATE}" bash "${REPO_ROOT}/installers/ubuntu/apply-host-overlay.sh" \
+XDG_STATE_HOME="${FAKE_STATE}" bash "${REPO_ROOT}/installers/linux/apply-host-overlay.sh" \
   --rollback --root "${FAKE_ROOT}" >/dev/null
 grep -q "# pre-existing sentinel" "${FAKE_ROOT}/etc/sysctl.d/90-hanzo-os-overlay.conf"
 [[ ! -f "${FAKE_ROOT}/etc/systemd/system/hanzo-vm.slice" ]]
 echo "ok: apply-host-overlay.sh rollback restored pre-existing state cleanly"
 
 # Verify aarch64 MGLRU=3 and clean --remove
-XDG_STATE_HOME="${FAKE_STATE}" bash "${REPO_ROOT}/installers/ubuntu/apply-host-overlay.sh" \
+XDG_STATE_HOME="${FAKE_STATE}" bash "${REPO_ROOT}/installers/linux/apply-host-overlay.sh" \
   --apply --root "${FAKE_ROOT}" --arch aarch64 >/dev/null
 grep -q "w /sys/kernel/mm/lru_gen/enabled - - - - 3" "${FAKE_ROOT}/etc/tmpfiles.d/90-hanzo-os-mm.conf"
-XDG_STATE_HOME="${FAKE_STATE}" bash "${REPO_ROOT}/installers/ubuntu/apply-host-overlay.sh" \
+XDG_STATE_HOME="${FAKE_STATE}" bash "${REPO_ROOT}/installers/linux/apply-host-overlay.sh" \
   --remove --root "${FAKE_ROOT}" >/dev/null
 [[ ! -f "${FAKE_ROOT}/etc/sysctl.d/90-hanzo-os-overlay.conf" ]]
 [[ ! -f "${FAKE_ROOT}/etc/systemd/system/build.slice" ]]
@@ -118,22 +118,22 @@ import json, pathlib, re, sys
 
 root = pathlib.Path(sys.argv[1])
 
-# Verify flake.lock is valid JSON and home-manager pin matches installers/ubuntu/install.sh
+# Verify flake.lock is valid JSON and home-manager pin matches installers/linux/install.sh
 lock = json.loads((root / "flake.lock").read_text(encoding="utf-8"))
 hm_ref = lock["nodes"]["home-manager"]["original"]["ref"]
 assert hm_ref == "release-25.05", f"unexpected home-manager ref: {hm_ref}"
-install_sh = (root / "installers/ubuntu/install.sh").read_text(encoding="utf-8")
+install_sh = (root / "installers/linux/install.sh").read_text(encoding="utf-8")
 assert f'HOME_MANAGER_RELEASE="{hm_ref}"' in install_sh, "install.sh Home Manager release drift vs flake.lock"
-assert "release-24.05" not in install_sh, "stale release-24.05 reference in installers/ubuntu/install.sh"
+assert "release-24.05" not in install_sh, "stale release-24.05 reference in installers/linux/install.sh"
 
-# Verify flake.nix exports all Ubuntu/DGX Home Manager profiles
+# Verify flake.nix exports all Linux/DGX Home Manager profiles
 flake = (root / "flake.nix").read_text(encoding="utf-8")
 for attr in [
-    "hanzo-ubuntu =",
-    "hanzo-ubuntu-aarch64 =",
-    "hanzo-ubuntu-rocm =",
-    "hanzo-ubuntu-cuda =",
-    "hanzo-ubuntu-cuda-aarch64 =",
+    "hanzo-linux =",
+    "hanzo-linux-aarch64 =",
+    "hanzo-linux-rocm =",
+    "hanzo-linux-cuda =",
+    "hanzo-linux-cuda-aarch64 =",
     "hanzo-dgx =",
     "hanzo-dgx-x86_64 =",
 ]:
@@ -153,14 +153,14 @@ for needle in [
 ]:
     assert needle in hm_mod, f"missing {needle!r} in modules/home-manager/hanzo-desktop.nix"
 
-# Zero forbidden legacy references in NixOS / Home Manager / Ubuntu overlay layers
+# Zero forbidden legacy references in Hanzo OS / Home Manager / Linux overlay layers
 forbidden_re = re.compile(r"(?i)(kata-static|kata-containers|gvisor|s3-archive|zenlm\.org|amazonaws\.com|\baws\s+s3\b|9410[0-9]|\bMarket\s+St\b)")
 scan_dirs = [
-    root / "hosts/ubuntu",
+    root / "hosts/linux",
     root / "hosts/dgx",
-    root / "installers/ubuntu",
+    root / "installers/linux",
     root / "modules/home-manager",
-    root / "modules/nixos",
+    root / "modules/system",
     root / "modules/common",
     root / "node",
     root / "runtime",
@@ -191,4 +191,4 @@ assert "Hanzo AI, Inc." in readme and "San Francisco, CA" in readme, "README.md 
 print("ok: flake.lock pins, HIP-1414 alignment, zero-legacy, and privacy checks passed")
 PY
 
-echo "PASS: all hanzoai/os NixOS-on-Ubuntu overlay checks passed"
+echo "PASS: all hanzoai/os Hanzo OS Linux overlay checks passed"

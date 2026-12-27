@@ -1,5 +1,5 @@
-# hosts/ubuntu/rocm.nix — Non-destructive NixOS-on-Ubuntu overlay for AMD ROCm / Strix Halo (gfx1151 x86_64).
-# Preserves Ubuntu host amdgpu/ROCm drivers, GNOME, and APT while wiring hanzod + hanzo-desktop cleanly for ROCm.
+# hosts/linux/rocm.nix — Non-destructive Hanzo OS Linux overlay for AMD ROCm / Strix Halo (gfx1151 x86_64).
+# Preserves host amdgpu/ROCm drivers, GNOME, and system packages while wiring hanzod + hanzo-desktop cleanly for ROCm.
 # License: MIT OR Apache-2.0
 { lib, ... }:
 
@@ -15,7 +15,7 @@
   };
 
   home.sessionVariables = {
-    HANZO_HOST_PROFILE = "ubuntu-rocm";
+    HANZO_HOST_PROFILE = "linux-rocm";
     HANZO_GPU_VENDOR = "amd-strix-halo-rocm";
   };
 }

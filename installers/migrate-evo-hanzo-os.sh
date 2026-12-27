@@ -3,7 +3,7 @@
 #
 # Dry-run by default: inspects /data preservation (models, PG18, zt-data, local-prod,
 # Quasar voter keys), verifies preserved partition vs target root / backup integrity,
-# and validates declarative .#evo config before any `nixos-install --flake .#evo` cutover.
+# and validates declarative .#evo config before any native Hanzo OS cutover.
 #
 # Pass --execute ONLY during an authorized physical maintenance window on evo after
 # mounting the target root (/mnt) and EFI (/mnt/boot) partitions.
@@ -29,14 +29,14 @@ Usage: migrate-evo-hanzo-os.sh [options]
 Safe, non-destructive Hanzo OS cutover helper for evo (dry-run by default).
 
 Options:
-  --execute             Execute `nixos-install --root <target> --flake <ref>` after ALL gates pass.
+  --execute             Execute native Hanzo OS install into <target> after ALL gates pass.
                         (Default: dry-run only; zero disk, mount, or system mutations.)
   --flake <ref>         Flake target to install (default: <repo-root>#evo)
-  --target-root <dir>   Target NixOS install mountpoint (default: /mnt)
+  --target-root <dir>   Target Hanzo OS install mountpoint (default: /mnt)
   --data-dir <dir>      Preserved /data mountpoint to verify (default: /data)
   --backup-dir <dir>    Verified off-host or secondary-disk backup directory
                         (e.g. /mnt/backup/evo-pre-hanzo-os)
-  --root-dev <dev>      Expected target NixOS root block device
+  --root-dev <dev>      Expected target Hanzo OS root block device
                         (default: /dev/disk/by-label/hanzo-evo-root)
   --efi-dev <dev>       Expected target EFI block device
                         (default: /dev/disk/by-label/HANZO-EFI)
@@ -114,7 +114,7 @@ has_any_path() {
 
 printf '=== Hanzo OS EVO Safe Cutover Pre-Flight ===\n'
 if [[ "$EXECUTE" -eq 1 ]]; then
-  printf 'Mode:        EXECUTE (fail-closed; runs nixos-install only if 0 blockers)\n'
+  printf 'Mode:        EXECUTE (fail-closed; runs Hanzo OS install only if 0 blockers)\n'
 else
   printf 'Mode:        DRY-RUN (default; read-only, zero disk or system changes)\n'
 fi
@@ -128,7 +128,7 @@ printf 'Backup dir:  %s\n' "${BACKUP_DIR:-<not specified>}"
 # ---------------------------------------------------------------------------
 printf '\n1. Declarative .#evo repository invariants\n'
 EVO_NIX="${REPO_ROOT}/hosts/evo/default.nix"
-OS_NIX="${REPO_ROOT}/modules/nixos/hanzo-os.nix"
+OS_NIX="${REPO_ROOT}/modules/system/hanzo-os.nix"
 
 if [[ -f "$EVO_NIX" && -f "$OS_NIX" ]]; then
   if grep -q 'apps99.enable = true' "$EVO_NIX" \
@@ -137,13 +137,13 @@ if [[ -f "$EVO_NIX" && -f "$OS_NIX" ]]; then
     && grep -q 'hanzo-kube' "$OS_NIX"; then
     pass "hosts/evo/default.nix enables native hanzo-kube (/etc/hanzo/kube + Hanzo IAM OIDC), hanzod, and apps99"
   else
-    block "hosts/evo/default.nix or modules/nixos/hanzo-os.nix missing required native hanzo-kube/apps99 declarations"
+    block "hosts/evo/default.nix or modules/system/hanzo-os.nix missing required native hanzo-kube/apps99 declarations"
   fi
 
-  if grep -rn '/etc/rancher' "${REPO_ROOT}/hosts/evo" "${REPO_ROOT}/modules/nixos" >/dev/null 2>&1; then
-    block "Legacy /etc/rancher reference detected in hosts/evo/ or modules/nixos/"
+  if grep -rn '/etc/rancher' "${REPO_ROOT}/hosts/evo" "${REPO_ROOT}/modules/system" >/dev/null 2>&1; then
+    block "Legacy /etc/rancher reference detected in hosts/evo/ or modules/system/"
   else
-    pass "Zero /etc/rancher references in hosts/evo/ and modules/nixos/"
+    pass "Zero /etc/rancher references in hosts/evo/ and modules/system/"
   fi
 else
   warn "Repository files not found under ${REPO_ROOT}; skipping local flake source checks"
@@ -263,7 +263,7 @@ fi
 # ---------------------------------------------------------------------------
 # 4. Target install mount & device collision guard
 # ---------------------------------------------------------------------------
-printf '\n4. Target NixOS install mount & partition isolation\n'
+printf '\n4. Target Hanzo OS install mount & partition isolation\n'
 TARGET_SRC=""
 if [[ -d "$TARGET_ROOT" ]]; then
   TARGET_MNT="$(mount_target_of "$TARGET_ROOT" || true)"
@@ -305,9 +305,9 @@ else
 fi
 
 if command -v nixos-install >/dev/null 2>&1; then
-  pass "nixos-install found at $(command -v nixos-install)"
+  pass "Native installer binary found at $(command -v nixos-install)"
 else
-  block "nixos-install is not installed in PATH (must run from NixOS installer ISO / environment)"
+  block "Native installer binary is not installed in PATH (must run from Hanzo OS live ISO / installer environment)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -321,7 +321,7 @@ printf 'Warnings: %d\n' "$WARNINGS"
 printf 'Planned command: %s\n' "${INSTALL_CMD[*]}"
 
 if [[ "$EXECUTE" -eq 0 ]]; then
-  printf '\n[DRY-RUN] No disks, partitions, mounts, or NixOS generations were modified.\n'
+  printf '\n[DRY-RUN] No disks, partitions, mounts, or Hanzo OS generations were modified.\n'
   if [[ "$BLOCKERS" -gt 0 ]]; then
     printf '[DRY-RUN] Resolve all %d blocker(s) above on evo before re-running with --execute.\n' "$BLOCKERS"
   else
@@ -331,7 +331,7 @@ if [[ "$EXECUTE" -eq 0 ]]; then
 fi
 
 if [[ "$EUID" -ne 0 ]]; then
-  echo "ERROR: --execute requires root privileges (run via sudo from NixOS live ISO)." >&2
+  echo "ERROR: --execute requires root privileges (run via sudo from Hanzo OS live ISO)." >&2
   exit 1
 fi
 

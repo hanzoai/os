@@ -2,7 +2,7 @@
 # storage-pressure & disk-GC timer, and bounded Rust target/zccache autoclean.
 #
 # Converges the verified live fleet settings from hanzo-inc/universe@eaadcd799
-# and hanzo-rust-autoclean into a declarative, local-first NixOS module with
+# and hanzo-rust-autoclean into a declarative, local-first Hanzo OS system module with
 # zero external or cloud dependencies.
 { config, lib, pkgs, ... }:
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# installers/iso/build-iso.sh — Build bootable Hanzo OS NixOS ISO image (x86_64 or aarch64).
+# installers/iso/build-iso.sh — Build bootable Hanzo OS ISO image (x86_64 or aarch64).
 # License: MIT OR Apache-2.0
 set -euo pipefail
 

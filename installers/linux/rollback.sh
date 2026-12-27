@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# installers/ubuntu/rollback.sh — Roll back Hanzo OS Home Manager generation and optional host overlay drop-ins.
+# installers/linux/rollback.sh — Roll back Hanzo OS Home Manager generation and optional host overlay drop-ins.
 # License: MIT OR Apache-2.0
 set -euo pipefail
 
@@ -23,7 +23,7 @@ Options:
   --dry-run              Preview rollback actions without modifying state
   --list                 List available Home Manager generations
   --generation <id>      Activate a specific Home Manager generation ID
-  --host-overlay         Also roll back Ubuntu host-level 90-hanzo-os-* drop-ins
+  --host-overlay         Also roll back Linux host-level 90-hanzo-os-* drop-ins
   -h, --help             Show this help message
 EOF
 }

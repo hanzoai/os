@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validate declarative NixOS host-hygiene, accelerator, and native-service modules.
+# Validate declarative Hanzo OS host-hygiene, accelerator, and native-service modules.
 # Runs nix-instantiate --parse (when Nix is installed), bash -n syntax checks on
 # helper scripts, and a static secret-leak guard.
 set -euo pipefail
@@ -20,19 +20,23 @@ done
 # 2. Parse every .nix file with nix-instantiate --parse if Nix is present.
 nix_files=(
   "$root/flake.nix"
+  "$root/system/configuration.nix"
+  "$root/hosts/native/default.nix"
   "$root/hosts/evo/default.nix"
   "$root/hosts/van/default.nix"
-  "$root/hosts/ubuntu/default.nix"
-  "$root/hosts/ubuntu/rocm.nix"
-  "$root/hosts/ubuntu/cuda.nix"
+  "$root/hosts/linux/default.nix"
+  "$root/hosts/linux/rocm.nix"
+  "$root/hosts/linux/cuda.nix"
   "$root/hosts/dgx/default.nix"
   "$root/modules/common/default.nix"
   "$root/modules/home-manager/hanzo-desktop.nix"
-  "$root/modules/nixos/hanzo-os.nix"
-  "$root/modules/nixos/headless.nix"
+  "$root/modules/system/hanzo-os.nix"
+  "$root/modules/system/headless.nix"
+  "$root/modules/system/iso.nix"
   "$root/runtime/hanzod/default.nix"
   "$root/hardware/amd/default.nix"
   "$root/hardware/arm64/default.nix"
+  "$root/apps/compatibility/default.nix"
   "$root/apps/registry/default.nix"
   "$root/apps/bundles/default.nix"
   "$root/apps/packages/default.nix"
@@ -142,7 +146,7 @@ assert "tuning.enable && vm.enable" in vm
 assert 'serviceConfig.SupplementaryGroups = [ "kvm" ]' in vm
 assert 'environment.HANZO_VM_BIN' in vm and '"${vm.package}/bin/hanzo-vm"' in vm
 for profile in ["hanzo-os", "headless"]:
-    unit = (root / f"modules/nixos/{profile}.nix").read_text()
+    unit = (root / f"modules/system/{profile}.nix").read_text()
     daemon = unit.split("systemd.services.hanzod =", 1)[1].split("systemd.services.hanzo-appd", 1)[0]
     assert "import ../../node/vm.nix" in daemon, f"{profile} missing native VM configuration"
 for directory in ("hosts", "modules", "node"):
@@ -187,9 +191,15 @@ for needle in [
 assert "network-online.target" not in native.replace("`network-online.target`", ""), \
     "native services must not require network-online.target for local-first boot"
 
-# 3b. Verify native hanzo-kube (/etc/hanzo/kube + Hanzo IAM OIDC), apps99, and evo convergence.
-hanzo_os_nix = (root / "modules/nixos/hanzo-os.nix").read_text()
+# 3b. Verify native hanzo-kube (/etc/hanzo/kube + Hanzo IAM OIDC), OS branding, linuxCompat, apps99, and evo convergence.
+hanzo_os_nix = (root / "modules/system/hanzo-os.nix").read_text()
 for needle in [
+    'distroName = lib.mkDefault "Hanzo OS";',
+    'distroId = lib.mkDefault "hanzo";',
+    'vendorName = lib.mkDefault "Hanzo AI";',
+    'vendorId = lib.mkDefault "hanzo";',
+    'VERSION_CODENAME = lib.mkDefault "sovereign";',
+    'linuxCompat.enable = lib.mkOption',
     'configDir = lib.mkOption',
     'default = "/etc/hanzo/kube"',
     'default = "/var/lib/hanzo/kube"',
@@ -205,7 +215,27 @@ for needle in [
     'systemd.services.hanzo-kube',
     'apps99 = {',
 ]:
-    assert needle in hanzo_os_nix, f"missing {needle!r} in modules/nixos/hanzo-os.nix"
+    assert needle in hanzo_os_nix, f"missing {needle!r} in modules/system/hanzo-os.nix"
+
+iso_nix = (root / "modules/system/iso.nix").read_text()
+for needle in [
+    'distroName = lib.mkForce "Hanzo OS";',
+    'distroId = lib.mkForce "hanzo";',
+    'vendorName = lib.mkForce "Hanzo AI";',
+    'vendorId = lib.mkForce "hanzo";',
+    'isoImage.isoBaseName = lib.mkForce "hanzo-os";',
+    'install-hanzo-os.sh',
+]:
+    assert needle in iso_nix, f"missing {needle!r} in modules/system/iso.nix"
+
+packages_nix = (root / "apps/packages/default.nix").read_text()
+for needle in [
+    'switch)',
+    'install)',
+    'rollback)',
+    'hanzo-linux-compat = compat.hanzoLinuxCompat;',
+]:
+    assert needle in packages_nix, f"missing {needle!r} in apps/packages/default.nix"
 
 evo_nix = (root / "hosts/evo/default.nix").read_text()
 for needle in [
@@ -306,16 +336,16 @@ for export_needle in [
 ]:
     assert export_needle in flake_nix, f"missing {export_needle!r} in flake.nix"
 
-for check_dir in [root / "hosts/evo", root / "modules/nixos"]:
+for check_dir in [root / "hosts/evo", root / "modules/system"]:
     for f in check_dir.rglob("*"):
         if f.is_file():
             assert "/etc/rancher" not in f.read_text(), f"forbidden /etc/rancher reference in {f}"
 
-# 4. Guard against hardcoded secrets and private LAN IPs across node/, hosts/{evo,van}/, modules/nixos/.
+# 4. Guard against hardcoded secrets and private LAN IPs across node/, hosts/{evo,van}/, modules/system/.
 import re
 secret_re = re.compile(r'(?i)(initialPassword|hashedPassword|password|api[_-]?key|secret[_-]?key|bearer\s+[A-Za-z0-9._-]{16,})\s*=\s*"[^"]+"')
 lan_ip_re = re.compile(r'\b10\.(0\.0|44\.\d+)\.\d+\b')
-for check_dir in [root / "node", root / "hosts/evo", root / "hosts/van", root / "modules/nixos"]:
+for check_dir in [root / "node", root / "hosts/evo", root / "hosts/van", root / "modules/system"]:
     for f in check_dir.rglob("*"):
         if f.is_file():
             text = f.read_text()

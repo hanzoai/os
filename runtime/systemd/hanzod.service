@@ -1,6 +1,6 @@
 # Reference systemd unit for hanzod (single local intelligence + .zip app server + MCP/ZAP + entitlement cache).
-# Declaratively installed by modules/home-manager/hanzo-desktop.nix (user) and modules/nixos/{hanzo-os,headless}.nix (system).
-# For system-level KVM/FD/OOM drop-ins on Ubuntu hosts, see installers/ubuntu/apply-host-overlay.sh.
+# Declaratively installed by modules/home-manager/hanzo-desktop.nix (user) and modules/system/{hanzo-os,headless}.nix (system).
+# For system-level KVM/FD/OOM drop-ins on Linux overlay hosts, see installers/linux/apply-host-overlay.sh.
 # License: MIT OR Apache-2.0
 
 [Unit]

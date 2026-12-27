@@ -1,11 +1,11 @@
 {
-  description = "Hanzo OS — One Hanzo OS, Multiple Foundations (NixOS, Ubuntu/DGX, macOS, Headless, ISO, Sandboxes)";
+  description = "Hanzo OS — One Sovereign OS, Multiple Foundations (Native, Linux Overlay, DGX, macOS, Headless, ISO, Sandboxes)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
-    # NixOS 25.11 carries OpenSSL 3.6.x (native NIST PQC: X25519MLKEM768,
+    # The 25.11 channel carries OpenSSL 3.6.x (native NIST PQC: X25519MLKEM768,
     # ML-KEM, ML-DSA, SLH-DSA) for the sovereign distroless container base
-    # image family without perturbing the 25.05 NixOS/Home Manager/sandbox pins.
+    # image family without perturbing the 25.05 system/Home Manager/sandbox pins.
     nixpkgs-distroless.url = "github:NixOS/nixpkgs/nixos-25.11";
     home-manager = {
       url = "github:nix-community/home-manager/release-25.05";
@@ -36,7 +36,7 @@
       forLinux = f: lib.genAttrs linuxSystems (system: f system (pkgsFor system));
       forAll = f: lib.genAttrs allSystems (system: f system (pkgsFor system));
 
-      mkNixos = { system, extraModules ? [ ] }:
+      mkSystem = { system, extraModules ? [ ] }:
         lib.nixosSystem {
           inherit system;
           specialArgs = { inherit self home-manager; };
@@ -73,18 +73,35 @@
             ./modules/darwin
           ];
         };
-      evoSystem = mkNixos {
+      evoSystem = mkSystem {
         system = "x86_64-linux";
         extraModules = [ ./hosts/evo ];
       };
       mkSiAtHomeHost = { hostName, hwModule }:
-        mkNixos {
+        mkSystem {
           system = "x86_64-linux";
           extraModules = [
             hwModule
-            ({ lib, pkgs, ... }: {
+            ({ config, lib, pkgs, ... }: {
               networking.hostName = lib.mkDefault hostName;
               system.stateVersion = "25.05";
+              system.nixos = {
+                distroName = lib.mkDefault "Hanzo OS";
+                distroId = lib.mkDefault "hanzo";
+                vendorName = lib.mkDefault "Hanzo AI";
+                vendorId = lib.mkDefault "hanzo";
+                extraOSReleaseArgs = {
+                  VERSION = lib.mkDefault "${config.system.nixos.release} (Sovereign)";
+                  VERSION_CODENAME = lib.mkDefault "sovereign";
+                  PRETTY_NAME = lib.mkDefault "Hanzo OS ${config.system.nixos.release} (Sovereign)";
+                  LOGO = lib.mkDefault "hanzo-os";
+                  HOME_URL = lib.mkDefault "https://hanzo.ai/os";
+                  VENDOR_URL = lib.mkDefault "https://hanzo.ai";
+                  DOCUMENTATION_URL = lib.mkDefault "https://docs.hanzo.ai/os";
+                  SUPPORT_URL = lib.mkDefault "https://hanzo.ai/support";
+                };
+              };
+              boot.loader.grub.configurationName = lib.mkDefault "Hanzo OS";
 
               hanzo.siAtHome.hanzodPackage = lib.mkDefault (import ./apps/packages { inherit pkgs; }).hanzod;
 
@@ -100,12 +117,12 @@
         };
     in
     {
-      # Reusable NixOS modules (preserving hanzo.grid from origin/main)
+      # Reusable Hanzo OS system modules (preserving hanzo.grid from origin/main)
       nixosModules = {
-        default = import ./modules/nixos/hanzo-os.nix;
-        hanzo-os = import ./modules/nixos/hanzo-os.nix;
-        headless = import ./modules/nixos/headless.nix;
-        iso = import ./modules/nixos/iso.nix;
+        default = import ./modules/system/hanzo-os.nix;
+        hanzo-os = import ./modules/system/hanzo-os.nix;
+        headless = import ./modules/system/headless.nix;
+        iso = import ./modules/system/iso.nix;
         common = import ./modules/common;
         grid = import ./node/grid.nix;
         hostHygiene = import ./node/host-hygiene.nix;
@@ -123,7 +140,7 @@
         hardware-arm64 = import ./hardware/arm64;
       };
 
-      # Portable Home Manager modules (Ubuntu, DGX OS, Arch, NixOS)
+      # Portable Home Manager modules (Linux overlay, DGX OS, native Hanzo OS)
       homeManagerModules = {
         default = import ./modules/home-manager/hanzo-desktop.nix;
         hanzo-desktop = import ./modules/home-manager/hanzo-desktop.nix;
@@ -135,36 +152,36 @@
         hanzo-darwin = import ./modules/darwin;
       };
 
-      # Native NixOS system targets (x86_64-linux & aarch64-linux)
+      # Native Hanzo OS system targets (x86_64-linux & aarch64-linux)
       nixosConfigurations = {
-        # Desktop NixOS (x86_64 & aarch64)
-        hanzo-os = mkNixos {
+        # Desktop Hanzo OS (x86_64 & aarch64)
+        hanzo-os = mkSystem {
           system = "x86_64-linux";
-          extraModules = [ ./nixos/configuration.nix ];
+          extraModules = [ ./system/configuration.nix ];
         };
-        hanzo-os-aarch64 = mkNixos {
+        hanzo-os-aarch64 = mkSystem {
           system = "aarch64-linux";
           extraModules = [
-            ./nixos/configuration.nix
+            ./system/configuration.nix
             ./hardware/arm64
           ];
         };
 
         # Headless Intelligence Node (no GUI; hanzod + grid + sandbox tooling)
-        hanzo-os-headless = mkNixos {
+        hanzo-os-headless = mkSystem {
           system = "x86_64-linux";
           extraModules = [
-            ./modules/nixos/headless.nix
+            ./modules/system/headless.nix
             {
               boot.loader.grub.devices = [ "nodev" ];
               fileSystems."/" = { device = "/dev/vda2"; fsType = "ext4"; };
             }
           ];
         };
-        hanzo-os-headless-aarch64 = mkNixos {
+        hanzo-os-headless-aarch64 = mkSystem {
           system = "aarch64-linux";
           extraModules = [
-            ./modules/nixos/headless.nix
+            ./modules/system/headless.nix
             ./hardware/arm64
             {
               boot.loader.grub.devices = [ "nodev" ];
@@ -174,11 +191,11 @@
         };
 
         # Generic editions (personal / business)
-        hanzo-os-generic = mkNixos {
+        hanzo-os-generic = mkSystem {
           system = "x86_64-linux";
           extraModules = [ ./hosts/generic ];
         };
-        hanzo-os-business = mkNixos {
+        hanzo-os-business = mkSystem {
           system = "x86_64-linux";
           extraModules = [
             ./hosts/generic
@@ -189,7 +206,7 @@
         # Lab physical hardware profiles (EVO = first physical migration candidate; VAN = headless witness)
         evo = evoSystem;
         hanzo-os-evo = evoSystem;
-        hanzo-os-van = mkNixos {
+        hanzo-os-van = mkSystem {
           system = "x86_64-linux";
           extraModules = [ ./hosts/van ];
         };
@@ -208,83 +225,140 @@
           hwModule = self.nixosModules.gamingPc;
         };
 
-        # Bootable NixOS ISO images (x86_64, aarch64, and dedicated SI @ Home hardware)
-        hanzo-os-iso-x86_64 = mkNixos {
+        # Bootable Hanzo OS ISO images (x86_64, aarch64, and dedicated SI @ Home hardware)
+        hanzo-os-iso-x86_64 = mkSystem {
           system = "x86_64-linux";
-          extraModules = [ ./modules/nixos/iso.nix ];
+          extraModules = [ ./modules/system/iso.nix ];
         };
-        hanzo-os-iso-aarch64 = mkNixos {
+        hanzo-os-iso-aarch64 = mkSystem {
           system = "aarch64-linux";
           extraModules = [
-            ./modules/nixos/iso.nix
+            ./modules/system/iso.nix
             ./hardware/arm64
           ];
         };
-        hanzo-bc250-iso-x86_64 = mkNixos {
+        hanzo-bc250-iso-x86_64 = mkSystem {
           system = "x86_64-linux";
           extraModules = [
-            ({ lib, pkgs, modulesPath, ... }: {
+            ({ config, lib, pkgs, modulesPath, ... }: {
               imports = [
                 "${modulesPath}/installer/cd-dvd/installation-cd-minimal.nix"
                 ./node/hw-bc250.nix
               ];
               isoImage.isoBaseName = lib.mkForce "hanzo-bc250";
+              isoImage.volumeID = lib.mkForce "hanzo-bc250-${config.system.nixos.release}-x86_64";
               isoImage.squashfsCompression = lib.mkDefault "zstd -Xcompression-level 6";
               networking.hostName = lib.mkForce "hanzo-bc250-live";
               system.stateVersion = "25.05";
+              system.nixos = {
+                distroName = lib.mkForce "Hanzo OS";
+                distroId = lib.mkForce "hanzo";
+                vendorName = lib.mkForce "Hanzo AI";
+                vendorId = lib.mkForce "hanzo";
+                variantName = lib.mkDefault "Hanzo OS BC-250 Live";
+                variant_id = lib.mkDefault "bc250-live";
+                extraOSReleaseArgs = {
+                  VERSION = lib.mkForce "${config.system.nixos.release} (Sovereign)";
+                  VERSION_CODENAME = lib.mkForce "sovereign";
+                  PRETTY_NAME = lib.mkForce "Hanzo OS ${config.system.nixos.release} (Sovereign)";
+                  LOGO = lib.mkForce "hanzo-os";
+                  HOME_URL = lib.mkForce "https://hanzo.ai/os";
+                  VENDOR_URL = lib.mkForce "https://hanzo.ai";
+                  DOCUMENTATION_URL = lib.mkForce "https://docs.hanzo.ai/os";
+                  SUPPORT_URL = lib.mkForce "https://hanzo.ai/support";
+                };
+              };
               boot.loader.systemd-boot.enable = lib.mkForce false;
               hanzo.siAtHome.hanzodPackage = lib.mkDefault (import ./apps/packages { inherit pkgs; }).hanzod;
-              environment.etc."hanzo/install-nixos.sh" = {
-                source = ./installers/nixos/install.sh;
+              environment.etc."hanzo/install-hanzo-os.sh" = {
+                source = ./installers/native/install.sh;
                 mode = "0755";
               };
             })
           ];
         };
-        hanzo-rog-ally-x-iso-x86_64 = mkNixos {
+        hanzo-rog-ally-x-iso-x86_64 = mkSystem {
           system = "x86_64-linux";
           extraModules = [
-            ({ lib, pkgs, modulesPath, ... }: {
+            ({ config, lib, pkgs, modulesPath, ... }: {
               imports = [
                 "${modulesPath}/installer/cd-dvd/installation-cd-minimal.nix"
                 ./node/hw-rog-ally-x.nix
               ];
               isoImage.isoBaseName = lib.mkForce "hanzo-rog-ally-x";
+              isoImage.volumeID = lib.mkForce "hanzo-ally-x-${config.system.nixos.release}-x86_64";
               isoImage.squashfsCompression = lib.mkDefault "zstd -Xcompression-level 6";
               networking.hostName = lib.mkForce "hanzo-rog-ally-x-live";
               system.stateVersion = "25.05";
+              system.nixos = {
+                distroName = lib.mkForce "Hanzo OS";
+                distroId = lib.mkForce "hanzo";
+                vendorName = lib.mkForce "Hanzo AI";
+                vendorId = lib.mkForce "hanzo";
+                variantName = lib.mkDefault "Hanzo OS ROG Ally X Live";
+                variant_id = lib.mkDefault "rog-ally-x-live";
+                extraOSReleaseArgs = {
+                  VERSION = lib.mkForce "${config.system.nixos.release} (Sovereign)";
+                  VERSION_CODENAME = lib.mkForce "sovereign";
+                  PRETTY_NAME = lib.mkForce "Hanzo OS ${config.system.nixos.release} (Sovereign)";
+                  LOGO = lib.mkForce "hanzo-os";
+                  HOME_URL = lib.mkForce "https://hanzo.ai/os";
+                  VENDOR_URL = lib.mkForce "https://hanzo.ai";
+                  DOCUMENTATION_URL = lib.mkForce "https://docs.hanzo.ai/os";
+                  SUPPORT_URL = lib.mkForce "https://hanzo.ai/support";
+                };
+              };
               boot.loader.grub.enable = lib.mkForce false;
-              # linuxPackages_latest (6.18+) is newer than nixos-25.05's zfs-kernel;
+              # linuxPackages_latest (6.18+) is newer than the pinned 25.05 zfs-kernel;
               # installation-cd-minimal pulls ZFS by default, so disable it on the live ISO.
               boot.supportedFilesystems.zfs = lib.mkForce false;
               # hw-rog-ally-x enables NetworkManager, which conflicts with installation-cd-minimal's wpa_supplicant.
               networking.wireless.enable = lib.mkForce false;
               hanzo.siAtHome.hanzodPackage = lib.mkDefault (import ./apps/packages { inherit pkgs; }).hanzod;
-              environment.etc."hanzo/install-nixos.sh" = {
-                source = ./installers/nixos/install.sh;
+              environment.etc."hanzo/install-hanzo-os.sh" = {
+                source = ./installers/native/install.sh;
                 mode = "0755";
               };
             })
           ];
         };
-        hanzo-gaming-pc-iso-x86_64 = mkNixos {
+        hanzo-gaming-pc-iso-x86_64 = mkSystem {
           system = "x86_64-linux";
           extraModules = [
-            ({ lib, pkgs, modulesPath, ... }: {
+            ({ config, lib, pkgs, modulesPath, ... }: {
               imports = [
                 "${modulesPath}/installer/cd-dvd/installation-cd-minimal.nix"
                 ./node/hw-gaming-pc.nix
               ];
               isoImage.isoBaseName = lib.mkForce "hanzo-gaming-pc";
+              isoImage.volumeID = lib.mkForce "hanzo-gaming-${config.system.nixos.release}-x86_64";
               isoImage.squashfsCompression = lib.mkDefault "zstd -Xcompression-level 6";
               networking.hostName = lib.mkForce "hanzo-gaming-pc-live";
               system.stateVersion = "25.05";
+              system.nixos = {
+                distroName = lib.mkForce "Hanzo OS";
+                distroId = lib.mkForce "hanzo";
+                vendorName = lib.mkForce "Hanzo AI";
+                vendorId = lib.mkForce "hanzo";
+                variantName = lib.mkDefault "Hanzo OS Gaming PC Live";
+                variant_id = lib.mkDefault "gaming-pc-live";
+                extraOSReleaseArgs = {
+                  VERSION = lib.mkForce "${config.system.nixos.release} (Sovereign)";
+                  VERSION_CODENAME = lib.mkForce "sovereign";
+                  PRETTY_NAME = lib.mkForce "Hanzo OS ${config.system.nixos.release} (Sovereign)";
+                  LOGO = lib.mkForce "hanzo-os";
+                  HOME_URL = lib.mkForce "https://hanzo.ai/os";
+                  VENDOR_URL = lib.mkForce "https://hanzo.ai";
+                  DOCUMENTATION_URL = lib.mkForce "https://docs.hanzo.ai/os";
+                  SUPPORT_URL = lib.mkForce "https://hanzo.ai/support";
+                };
+              };
               boot.loader.grub.enable = lib.mkForce false;
               # hw-gaming-pc enables NetworkManager, which conflicts with installation-cd-minimal's wpa_supplicant.
               networking.wireless.enable = lib.mkForce false;
               hanzo.siAtHome.hanzodPackage = lib.mkDefault (import ./apps/packages { inherit pkgs; }).hanzod;
-              environment.etc."hanzo/install-nixos.sh" = {
-                source = ./installers/nixos/install.sh;
+              environment.etc."hanzo/install-hanzo-os.sh" = {
+                source = ./installers/native/install.sh;
                 mode = "0755";
               };
             })
@@ -292,7 +366,7 @@
         };
       };
 
-      # Portable Home Manager profiles (Ubuntu, DGX OS, NixOS, Generic)
+      # Portable Home Manager profiles (Linux overlay, DGX OS, native Hanzo OS, Generic)
       homeConfigurations = {
         hanzo = mkHome {
           system = "x86_64-linux";
@@ -302,25 +376,25 @@
           system = "aarch64-linux";
           extraModules = [ ./home/home.nix ];
         };
-        hanzo-ubuntu = mkHome {
+        hanzo-linux = mkHome {
           system = "x86_64-linux";
-          extraModules = [ ./hosts/ubuntu ];
+          extraModules = [ ./hosts/linux ];
         };
-        hanzo-ubuntu-aarch64 = mkHome {
+        hanzo-linux-aarch64 = mkHome {
           system = "aarch64-linux";
-          extraModules = [ ./hosts/ubuntu ];
+          extraModules = [ ./hosts/linux ];
         };
-        hanzo-ubuntu-rocm = mkHome {
+        hanzo-linux-rocm = mkHome {
           system = "x86_64-linux";
-          extraModules = [ ./hosts/ubuntu/rocm.nix ];
+          extraModules = [ ./hosts/linux/rocm.nix ];
         };
-        hanzo-ubuntu-cuda = mkHome {
+        hanzo-linux-cuda = mkHome {
           system = "x86_64-linux";
-          extraModules = [ ./hosts/ubuntu/cuda.nix ];
+          extraModules = [ ./hosts/linux/cuda.nix ];
         };
-        hanzo-ubuntu-cuda-aarch64 = mkHome {
+        hanzo-linux-cuda-aarch64 = mkHome {
           system = "aarch64-linux";
-          extraModules = [ ./hosts/ubuntu/cuda.nix ];
+          extraModules = [ ./hosts/linux/cuda.nix ];
         };
         hanzo-dgx = mkHome {
           system = "aarch64-linux";

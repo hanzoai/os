@@ -1,5 +1,5 @@
 # hosts/generic/default.nix — Generic Hanzo OS host profiles (personal, business, headless).
-# Importable as a NixOS module (default = personal desktop) or via named attributes.
+# Importable as a Hanzo OS system module (default = personal desktop) or via named attributes.
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:
 
@@ -8,7 +8,7 @@ let
 in
 {
   imports = [
-    ../../modules/nixos/hanzo-os.nix
+    ../../modules/system/hanzo-os.nix
   ];
 
   options.hanzo.profile = {
@@ -32,7 +32,7 @@ in
     hanzo.os = {
       enable = true;
       enableDesktop = lib.mkDefault (cfg.edition != "headless");
-      ubuntuCompat.enable = lib.mkDefault (cfg.edition != "headless");
+      linuxCompat.enable = lib.mkDefault (cfg.edition != "headless");
       hanzod.enable = true;
     };
 

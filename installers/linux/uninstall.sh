@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# installers/ubuntu/uninstall.sh — Cleanly uninstall Hanzo Desktop overlay from Ubuntu / DGX OS.
+# installers/linux/uninstall.sh — Cleanly uninstall Hanzo Desktop overlay from Linux / DGX OS hosts.
 #
-# Restores default GNOME/Wayland session cleanly and NEVER touches GNOME, APT, or NVIDIA/CUDA/ROCm drivers.
+# Restores default GNOME/Wayland session cleanly and NEVER touches GNOME, host system packages, or NVIDIA/CUDA/ROCm drivers.
 # License: MIT OR Apache-2.0
 set -euo pipefail
 
@@ -30,12 +30,12 @@ usage() {
   cat <<'EOF'
 Usage: uninstall.sh [options]
 
-Cleanly removes the Hanzo Desktop session and user units, restoring Ubuntu / DGX GNOME defaults.
+Cleanly removes the Hanzo Desktop session and user units, restoring host GNOME defaults.
 
 Options:
   --dry-run          Preview uninstall actions without modifying the host
   --purge-config     Also delete ~/.config/hanzo and ~/.config/quickshell/hanzo
-  --host-overlay     Also remove Ubuntu host-level 90-hanzo-os-* drop-ins and slices
+  --host-overlay     Also remove Linux host-level 90-hanzo-os-* drop-ins and slices
   -h, --help         Show this help message
 EOF
 }
@@ -50,7 +50,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-log "Uninstalling Hanzo Desktop overlay (GNOME, APT, NVIDIA/CUDA drivers, and Nix remain intact)."
+log "Uninstalling Hanzo Desktop overlay (GNOME, host system packages, NVIDIA/CUDA/ROCm drivers, and Nix remain intact)."
 
 # 1. Stop & disable Hanzo user services
 if command -v systemctl >/dev/null 2>&1; then
@@ -66,7 +66,7 @@ if [[ -f "$SESSION_DEST" || "$DRY_RUN" -eq 1 ]]; then
   run sudo rm -f "$SESSION_DEST"
 fi
 
-# 3. Optionally remove Ubuntu host-level overlay drop-ins
+# 3. Optionally remove Linux host-level overlay drop-ins
 if [[ "$REMOVE_HOST_OVERLAY" -eq 1 ]]; then
   if [[ "$DRY_RUN" -eq 1 ]]; then
     printf '[dry-run] %s/apply-host-overlay.sh --remove\n' "$SCRIPT_DIR"
@@ -80,7 +80,7 @@ if account=$(id -un 2>/dev/null); then
   ACCOUNTS_FILE="/var/lib/AccountsService/users/${account}"
   if [[ -r "$ACCOUNTS_FILE" ]] && grep -q 'hanzo-desktop' "$ACCOUNTS_FILE" 2>/dev/null; then
     log "Restoring default GNOME session in ${ACCOUNTS_FILE}"
-    run sudo sed -i 's/hanzo-desktop/ubuntu/g' "$ACCOUNTS_FILE"
+    run sudo sed -i 's/hanzo-desktop/gnome/g' "$ACCOUNTS_FILE"
   fi
 fi
 

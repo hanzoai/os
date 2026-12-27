@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# installers/ubuntu/apply-host-overlay.sh — Idempotent Ubuntu 24.04/26.04 host-level NixOS overlay hardening.
+# installers/linux/apply-host-overlay.sh — Idempotent Linux host-level Hanzo OS overlay hardening.
 #
 # Applies only clearly namespaced 90-hanzo-os-* drop-ins and hanzo-vm.slice / build.slice.
-# NEVER touches GNOME, APT, host NVIDIA/CUDA/ROCm drivers, or restarts running hanzod/VM/K3s services.
+# NEVER touches GNOME, host system packages, host NVIDIA/CUDA/ROCm drivers, or restarts running hanzod/VM/K3s services.
 # Supports --dry-run, --apply, --rollback, --remove, --check, and --root <dir> (for isolated testing).
 # License: MIT OR Apache-2.0
 set -euo pipefail
@@ -24,9 +24,9 @@ usage() {
   cat <<'EOF'
 Usage: apply-host-overlay.sh [mode] [options]
 
-Idempotently manages Ubuntu host-level NixOS overlay drop-ins (sysctl, FD limits,
+Idempotently manages Linux host-level Hanzo OS overlay drop-ins (sysctl, FD limits,
 earlyoom/systemd-oomd protection, hanzo-vm.slice, build.slice, NVMe udev, THP/MGLRU).
-Never modifies GNOME, APT, GPU drivers, or restarts live hanzod/VM/K3s daemons.
+Never modifies GNOME, host system packages, GPU drivers, or restarts live hanzod/VM/K3s daemons.
 
 Modes (default: --dry-run):
   --dry-run            Preview every drop-in path without writing files
@@ -100,7 +100,7 @@ render_file() {
   case "$rel" in
     etc/sysctl.d/90-hanzo-os-overlay.conf)
       cat <<'EOF'
-# Managed by Hanzo OS NixOS-on-Ubuntu overlay (hanzoai/os).
+# Managed by Hanzo OS Linux overlay (hanzoai/os).
 # Verified dgx/evo production baseline: memory, KVM/FD headroom, and hanzod SSE stability.
 vm.swappiness = 10
 vm.vfs_cache_pressure = 50
@@ -123,7 +123,7 @@ EOF
       ;;
     etc/security/limits.d/90-hanzo-os-nofile.conf)
       cat <<'EOF'
-# Managed by Hanzo OS NixOS-on-Ubuntu overlay (eliminates ENFILE / FD exhaustion on KVM & hanzod).
+# Managed by Hanzo OS Linux overlay (eliminates ENFILE / FD exhaustion on KVM & hanzod).
 * soft nofile 2097152
 * hard nofile 2097152
 root soft nofile 2097152
@@ -132,14 +132,14 @@ EOF
       ;;
     etc/systemd/system.conf.d/90-hanzo-os-limits.conf)
       cat <<'EOF'
-# Managed by Hanzo OS NixOS-on-Ubuntu overlay.
+# Managed by Hanzo OS Linux overlay.
 [Manager]
 DefaultLimitNOFILE=2097152
 EOF
       ;;
     etc/systemd/system/hanzo-vm.slice)
       cat <<'EOF'
-# Managed by Hanzo OS NixOS-on-Ubuntu overlay (native /dev/kvm hanzo-vm + hanzoai/vfs microVM slice).
+# Managed by Hanzo OS Linux overlay (native /dev/kvm hanzo-vm + hanzoai/vfs microVM slice).
 [Unit]
 Description=Hanzo VM on KVM
 
@@ -153,7 +153,7 @@ EOF
       ;;
     etc/systemd/system/build.slice)
       cat <<'EOF'
-# Managed by Hanzo OS NixOS-on-Ubuntu overlay (caps runaway compiler CPU/RAM/swap/IO).
+# Managed by Hanzo OS Linux overlay (caps runaway compiler CPU/RAM/swap/IO).
 [Unit]
 Description=Hanzo Bounded Build Slice
 
@@ -172,7 +172,7 @@ EOF
     etc/systemd/system/hanzod.service.d/90-hanzo-os-limits.conf|\
     etc/systemd/system/hanzo.service.d/90-hanzo-os-limits.conf)
       cat <<'EOF'
-# Managed by Hanzo OS NixOS-on-Ubuntu overlay.
+# Managed by Hanzo OS Linux overlay.
 # Protect the node daemon without restarting it during install.
 [Service]
 SupplementaryGroups=kvm
@@ -187,7 +187,7 @@ EOF
       ;;
     etc/systemd/system/hanzo-vm.service.d/90-hanzo-os-limits.conf)
       cat <<'EOF'
-# Managed by Hanzo OS NixOS-on-Ubuntu overlay (native /dev/kvm single-binary VMM).
+# Managed by Hanzo OS Linux overlay (native /dev/kvm single-binary VMM).
 [Service]
 Slice=hanzo-vm.slice
 LimitNOFILE=2097152
@@ -196,7 +196,7 @@ EOF
       ;;
     etc/systemd/oomd.conf.d/90-hanzo-os.conf)
       cat <<'EOF'
-# Managed by Hanzo OS NixOS-on-Ubuntu overlay.
+# Managed by Hanzo OS Linux overlay.
 # Coordinates systemd-oomd with ManagedOOMPreference=avoid on hanzod/hanzo-vm.slice
 # and ManagedOOMMemoryPressure=kill on build.slice.
 [OOM]
@@ -205,7 +205,7 @@ EOF
       ;;
     etc/systemd/system/earlyoom.service.d/90-hanzo-os.conf)
       cat <<'EOF'
-# Managed by Hanzo OS NixOS-on-Ubuntu overlay.
+# Managed by Hanzo OS Linux overlay.
 # Protects hanzod, hanzo-vm, sshd, systemd, and GNOME/Hyprland while preferring runaway builds.
 [Service]
 ExecStart=
@@ -214,13 +214,13 @@ EOF
       ;;
     etc/udev/rules.d/90-hanzo-os-nvme.rules)
       cat <<'EOF'
-# Managed by Hanzo OS NixOS-on-Ubuntu overlay: persistent NVMe I/O tuning.
+# Managed by Hanzo OS Linux overlay: persistent NVMe I/O tuning.
 ACTION=="add|change", KERNEL=="nvme[0-9]*n[0-9]*", ATTR{queue/scheduler}="none", ATTR{queue/read_ahead_kb}="128"
 EOF
       ;;
     etc/tmpfiles.d/90-hanzo-os-mm.conf)
       cat <<EOF
-# Managed by Hanzo OS NixOS-on-Ubuntu overlay: THP=madvise & arch-aware MGLRU (${ARCH} -> ${MGLRU_MASK}).
+# Managed by Hanzo OS Linux overlay: THP=madvise & arch-aware MGLRU (${ARCH} -> ${MGLRU_MASK}).
 w /sys/kernel/mm/transparent_hugepage/enabled - - - - madvise
 w /sys/kernel/mm/transparent_hugepage/defrag - - - - madvise
 w /sys/kernel/mm/lru_gen/enabled - - - - ${MGLRU_MASK}
@@ -228,7 +228,7 @@ EOF
       ;;
     etc/modprobe.d/90-hanzo-os-r8127.conf)
       cat <<'EOF'
-# Managed by Hanzo OS NixOS-on-Ubuntu overlay: Realtek r8127/r8169 link stability under sustained transfers.
+# Managed by Hanzo OS Linux overlay: Realtek r8127/r8169 link stability under sustained transfers.
 options r8127 eee_enable=0 aspm=0
 options r8169 eee_enable=0
 EOF
@@ -250,7 +250,7 @@ dest_path() {
 }
 
 run_check() {
-  log "Read-only Ubuntu host overlay hygiene check (root=${TARGET_ROOT:-/}, arch=${ARCH})"
+  log "Read-only Linux host overlay hygiene check (root=${TARGET_ROOT:-/}, arch=${ARCH})"
   local missing=0
   for rel in "${MANAGED_REL_PATHS[@]}"; do
     local p
@@ -282,7 +282,7 @@ run_check() {
     log "${missing} managed drop-in(s) not installed yet."
     return 1
   fi
-  log "All managed Ubuntu host overlay drop-ins present."
+  log "All managed Linux host overlay drop-ins present."
   return 0
 }
 
@@ -410,7 +410,7 @@ do_remove() {
   if [[ -z "$TARGET_ROOT" ]] && command -v systemctl >/dev/null 2>&1; then
     "${SUDO[@]}" systemctl daemon-reload >/dev/null 2>&1 || true
   fi
-  log "Removed all Hanzo OS Ubuntu host overlay drop-ins."
+  log "Removed all Hanzo OS Linux host overlay drop-ins."
 }
 
 case "$MODE" in

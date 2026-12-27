@@ -1,5 +1,5 @@
 # modules/home-manager/hanzo-desktop.nix — Portable declarative Hanzo Desktop.
-# Works identically across Ubuntu, NVIDIA DGX OS, Arch, and native NixOS without touching GNOME/APT/drivers.
+# Works identically across Linux distributions, NVIDIA DGX OS, and native Hanzo OS without touching GNOME/system packages/drivers.
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:
 
@@ -75,7 +75,7 @@ in
     preserveHostGpuDrivers = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Set on Ubuntu/DGX hosts to strictly preserve host NVIDIA/CUDA/GB10 or AMD ROCm drivers.";
+      description = "Set on Linux overlay / DGX hosts to strictly preserve host NVIDIA/CUDA/GB10 or AMD ROCm drivers.";
     };
 
     accelerator = lib.mkOption {
@@ -87,7 +87,7 @@ in
     rocmGfxOverride = lib.mkOption {
       type = lib.types.str;
       default = "11.5.1";
-      description = "HSA_OVERRIDE_GFX_VERSION for AMD Strix Halo (gfx1151) ROCm Ubuntu overlay hosts.";
+      description = "HSA_OVERRIDE_GFX_VERSION for AMD Strix Halo (gfx1151) ROCm Linux overlay hosts.";
     };
 
     workspaceProfile = lib.mkOption {

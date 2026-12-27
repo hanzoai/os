@@ -1,4 +1,4 @@
-# hardware/arm64/default.nix — Declarative ARM64 / aarch64 (SBSA, Grace, Apple Silicon VM) NixOS profile.
+# hardware/arm64/default.nix — Declarative ARM64 / aarch64 (SBSA, Grace, Apple Silicon VM) Hanzo OS profile.
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:
 
