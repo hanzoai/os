@@ -34,20 +34,20 @@ else
   curl -fsSL --max-time 15 "$URL" -o "$TMP"
 fi
 
-python3 - "$TMP" <<'PY'
-import json, sys
-data = json.load(open(sys.argv[1]))
-assert isinstance(data.get("version"), str), "missing version"
-apps = data.get("apps")
-assert isinstance(apps, list) and len(apps) > 0, "missing apps list"
-seen = set()
-for app in apps:
-    for req in ("id", "name", "url", "status", "owner", "probe"):
-        assert req in app, f"app missing {req}: {app}"
-    assert app["id"] not in seen, f"duplicate id: {app['id']}"
-    seen.add(app["id"])
-print(f"Validated {len(apps)} apps (version {data['version']})")
-PY
+SUMMARY="$(jq -er '
+  if (.version | type) != "string" then error("missing version")
+  elif (.apps | type) != "array" or (.apps | length) == 0 then error("missing apps list")
+  else .
+  end
+  | .apps as $apps
+  | if ([ $apps[] | has("id") and has("name") and has("url") and has("status") and has("owner") and has("probe") ] | all | not)
+    then error("app missing required field")
+    elif (($apps | map(.id) | unique | length) != ($apps | length))
+    then error("duplicate app id")
+    else "Validated \($apps | length) apps (version \(.version))"
+    end
+' "$TMP")"
+echo "$SUMMARY"
 
 mv "$TMP" "$OUT"
 echo "Updated $OUT"
