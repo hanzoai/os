@@ -14,12 +14,20 @@ export HANZO_DESKTOP_SESSION="1"
 export QT_QPA_PLATFORM="wayland;xcb"
 export GDK_BACKEND="wayland,x11,*"
 
-# Detect NVIDIA GPU without modifying host drivers (DGX OS / Ubuntu NVIDIA)
+# Detect host GPU accelerator without modifying host drivers (DGX/Ubuntu CUDA, Strix Halo ROCm, QEMU)
 if [[ -e /dev/nvidia0 ]] || [[ -d /proc/driver/nvidia ]]; then
+  export HANZO_DEVICE="${HANZO_DEVICE:-cuda}"
   export LIBVA_DRIVER_NAME="${LIBVA_DRIVER_NAME:-nvidia}"
   export GBM_BACKEND="${GBM_BACKEND:-nvidia-drm}"
   export __GLX_VENDOR_LIBRARY_NAME="${__GLX_VENDOR_LIBRARY_NAME:-nvidia}"
   export WLR_NO_HARDWARE_CURSORS="${WLR_NO_HARDWARE_CURSORS:-1}"
+elif [[ -e /dev/kfd ]] || grep -qs "0x1002" /sys/class/drm/card*/device/vendor 2>/dev/null; then
+  export HANZO_DEVICE="${HANZO_DEVICE:-rocm}"
+  export AMD_VULKAN_ICD="${AMD_VULKAN_ICD:-RADV}"
+  export LIBVA_DRIVER_NAME="${LIBVA_DRIVER_NAME:-radeonsi}"
+  if grep -qsi "gfx1151\|strix" /sys/class/kfd/kfd/topology/nodes/*/properties 2>/dev/null; then
+    export HSA_OVERRIDE_GFX_VERSION="${HSA_OVERRIDE_GFX_VERSION:-11.5.1}"
+  fi
 elif grep -qs "0x1af4" /sys/class/drm/card*/device/vendor 2>/dev/null; then
   # QEMU virtio-gpu without virgl: use kms_swrast (llvmpipe) + disable modifiers/atomic
   export MESA_LOADER_DRIVER_OVERRIDE="${MESA_LOADER_DRIVER_OVERRIDE:-kms_swrast}"

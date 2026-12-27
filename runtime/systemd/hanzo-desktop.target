@@ -3,7 +3,7 @@
 
 [Unit]
 Description=Hanzo OS Wayland Desktop Session Target
-Documentation=https://github.com/hanzoai/os
+Documentation=https://factory.hanzo.ai/hanzoai/os
 BindsTo=graphical-session.target
 After=graphical-session-pre.target
 Wants=hanzod.service

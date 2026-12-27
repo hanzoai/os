@@ -9,6 +9,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 DRY_RUN=0
 TARGET="desktop"
 ARCH="$(uname -m)"
+[[ "$ARCH" == "arm64" ]] && ARCH="aarch64"
 FLAKE_REF="${HANZO_OS_FLAKE:-$REPO_ROOT}"
 WALLET_ADDRESS=""
 HAS_WALLET_ADDRESS=0

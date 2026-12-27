@@ -96,7 +96,8 @@ let
     execStart,
     extraEnv ? { },
     useAccelerator ? false,
-    limitNOFILE ? 65536,
+    limitNOFILE ? 2097152,
+    oomAvoid ? false,
   }:
     lib.mkIf (cfg.enable && svcCfg.enable) {
       systemd.services.${name} = {
@@ -122,6 +123,9 @@ let
             LimitNOFILE = limitNOFILE;
             NoNewPrivileges = true;
             PrivateTmp = true;
+          }
+          // lib.optionalAttrs oomAvoid {
+            ManagedOOMPreference = "avoid";
           }
           // lib.optionalAttrs (svcCfg.environmentFile != null) {
             EnvironmentFile = "-${toString svcCfg.environmentFile}";
@@ -359,12 +363,17 @@ in
       svcCfg = cfg.hanzod;
       execStart = cfg.hanzod.execPath;
       useAccelerator = true;
+      limitNOFILE = 2097152;
+      oomAvoid = true;
       extraEnv =
         {
           HANZO_HA_ENABLED = if cfg.hanzod.haEnabled then "1" else "0";
           HANZO_HA_BACKEND = "quasar";
           HANZO_HA_ADAPTER = "kine";
           HANZO_HA_PROXY = if cfg.hanzod.haProxyEnabled then "1" else "0";
+          HANZO_VM_RUNTIME = "hanzo-vm";
+          HANZO_VFS_PROVIDER = "hanzoai/vfs";
+          HANZO_GPU_SCHEDULER = "hanzod";
         }
         // lib.optionalAttrs (cfg.hanzod.haProxyPeers != "") {
           HANZO_HA_PROXY_PEERS = cfg.hanzod.haProxyPeers;

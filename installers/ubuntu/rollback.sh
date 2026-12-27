@@ -1,21 +1,17 @@
 #!/usr/bin/env bash
-# installers/ubuntu/rollback.sh — Roll back Hanzo OS Home Manager generation and restore saved config.
+# installers/ubuntu/rollback.sh — Roll back Hanzo OS Home Manager generation and optional host overlay drop-ins.
 # License: MIT OR Apache-2.0
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 DRY_RUN=0
 LIST_ONLY=0
+ROLLBACK_HOST_OVERLAY=0
 TARGET_GEN=""
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/hanzo-os"
 
 log() { printf '[hanzo-rollback] %s\n' "$*"; }
-run() {
-  if [[ "$DRY_RUN" -eq 1 ]]; then
-    printf '[dry-run] %s\n' "$*"
-  else
-    eval "$@"
-  fi
-}
 
 usage() {
   cat <<'EOF'
@@ -27,6 +23,7 @@ Options:
   --dry-run              Preview rollback actions without modifying state
   --list                 List available Home Manager generations
   --generation <id>      Activate a specific Home Manager generation ID
+  --host-overlay         Also roll back Ubuntu host-level 90-hanzo-os-* drop-ins
   -h, --help             Show this help message
 EOF
 }
@@ -35,7 +32,10 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run) DRY_RUN=1; shift ;;
     --list) LIST_ONLY=1; shift ;;
-    --generation) TARGET_GEN="$2"; shift 2 ;;
+    --generation)
+      [[ $# -ge 2 ]] || { echo "Missing value for --generation" >&2; usage >&2; exit 2; }
+      TARGET_GEN="$2"; shift 2 ;;
+    --host-overlay) ROLLBACK_HOST_OVERLAY=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -62,7 +62,10 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
   if [[ -n "$TARGET_GEN" ]]; then
     printf '[dry-run] activate Home Manager generation %s\n' "$TARGET_GEN"
   else
-    printf '[dry-run] activate previous Home Manager generation (second-newest in `home-manager generations`)\n'
+    printf '[dry-run] activate previous Home Manager generation (second-newest in home-manager generations)\n'
+  fi
+  if [[ "$ROLLBACK_HOST_OVERLAY" -eq 1 ]]; then
+    printf '[dry-run] %s/apply-host-overlay.sh --rollback\n' "$SCRIPT_DIR"
   fi
   printf '[dry-run] restore theme/config backups from %s/backup if present\n' "$STATE_DIR"
   printf '[dry-run] systemctl --user daemon-reload && systemctl --user restart hanzod.service || true\n'
@@ -93,12 +96,21 @@ else
   "${ACTIVATE_PATH}/activate"
 fi
 
+if [[ "$ROLLBACK_HOST_OVERLAY" -eq 1 ]]; then
+  bash "${SCRIPT_DIR}/apply-host-overlay.sh" --rollback
+fi
+
 # Restore saved theme preference if recorded
-LATEST_BACKUP="$(ls -1dt "${STATE_DIR}/backup/"* 2>/dev/null | head -n 1 || true)"
+LATEST_BACKUP=""
+if [[ -d "${STATE_DIR}/backup" ]]; then
+  LATEST_BACKUP="$(find "${STATE_DIR}/backup" -mindepth 1 -maxdepth 1 -type d | sort -r | head -n 1 || true)"
+fi
 if [[ -n "$LATEST_BACKUP" && -f "${LATEST_BACKUP}/theme.current" ]]; then
   PREV_THEME="$(cat "${LATEST_BACKUP}/theme.current")"
   log "Restoring previous theme '${PREV_THEME}'"
-  command -v hanzo-theme >/dev/null 2>&1 && hanzo-theme set "$PREV_THEME" || true
+  if command -v hanzo-theme >/dev/null 2>&1; then
+    hanzo-theme set "$PREV_THEME" || true
+  fi
 fi
 
 if command -v systemctl >/dev/null 2>&1; then

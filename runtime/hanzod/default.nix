@@ -1,8 +1,8 @@
 # runtime/hanzod — Native Hanzo OS daemon (hanzoai/node hanzod) + local app/AI gateway (hanzo-appd).
-# Native hanzod runs the Rust binary from github.com/hanzoai/node on 127.0.0.1:3690.
+# Native hanzod runs the pure-Rust binary from factory.hanzo.ai/hanzoai/node on 127.0.0.1:3690.
 # hanzo-appd serves verified local app bundles (/apps/<id>/), cached IAM entitlements,
 # and local-only OpenAI-compatible inference proxying (/v1/ai/status, /v1/models, /v1/chat/completions)
-# on 127.0.0.1:3691 with strict fail-closed 503 when no local engine is running.
+# on 127.0.0.1:3695 with strict fail-closed 503 when no hanzod-supervised local engine is running.
 # License: MIT OR Apache-2.0
 { pkgs, appsRegistryJson ? null }:
 
@@ -51,7 +51,7 @@ let
 
     meta = with lib; {
       description = "Native Hanzo OS unified daemon (hanzoai/node)";
-      homepage = "https://github.com/hanzoai/node";
+      homepage = "https://factory.hanzo.ai/hanzoai/node";
       license = licenses.bsd3;
       mainProgram = "hanzod";
     };
@@ -373,7 +373,7 @@ let
                     self._send_json(503, {
                         "error": {
                             "code": "local_inference_unavailable",
-                            "message": "No local inference engine is running. Start llama-server or configure HANZO_ENGINE_URL.",
+                            "message": "No hanzod-supervised local inference engine is running. Start hanzo-engine via hanzod or configure HANZO_ENGINE_URL.",
                         }
                     })
                     return

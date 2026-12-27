@@ -1,0 +1,40 @@
+name: Hanzo OS Overlay & Flake CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-overlay:
+    name: Validate NixOS-on-Ubuntu Overlay, Flake & Security Hygiene
+    runs-on: linux-any
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate declarative NixOS & node modules
+        run: bash scripts/test-nix-modules.sh
+
+      - name: Validate NixOS-on-Ubuntu overlay, host drop-ins & zero-legacy invariants
+        run: bash scripts/test-ubuntu-overlay.sh
+
+      - name: Validate Hanzo OS desktop, 99-app registry & non-destructive installers
+        run: bash tests/verify-os.sh
+
+      - name: Validate sovereign distroless base image invariants
+        run: bash tests/distroless_test.sh
+
+      - name: Validate sandbox build invariants
+        run: sh scripts/test-sandbox-build.sh
+
+      - name: Nix flake check (when Nix is available on runner)
+        run: |
+          export PATH="/nix/var/nix/profiles/default/bin:${HOME}/.nix-profile/bin:${PATH}"
+          if command -v nix >/dev/null 2>&1; then
+            nix --extra-experimental-features "nix-command flakes" flake check --no-write-lock-file
+          else
+            echo "note: nix not present on runner; static module & overlay checks already passed"
+          fi

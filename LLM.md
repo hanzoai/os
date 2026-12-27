@@ -1,19 +1,28 @@
 # os
 
-**Org:** hanzoai  ·  **Ecosystem:** hanzo  ·  **Path:** `/Users/a/work/hanzo/hanzoai/os`
-**Origin:** https://github.com/hanzoai/os.git
+**Org:** hanzoai  ·  **Ecosystem:** hanzo  ·  **Canonical Factory Repo:** `https://factory.hanzo.ai/hanzoai/os` (`git@git.hanzo.zt:hanzoai/os.git`)
+**Specification:** HIP-1414 (Hanzo OS — Reproducible Native and Web Runtime)
 
 ## Discovery
 
-This file (`CLAUDE.md`) is the canonical agent-facing readme; `LLM.md` is a symlink to it. Update either name and both stay in sync.
+Edit `LLM.md` directly. `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md` are relative symlinks to `LLM.md`.
 
 ## Where to look first
 
-- `README.md` — human-facing overview (if present)
-- `package.json` / `Cargo.toml` / `pyproject.toml` / `go.mod` — language & deps
-- `.github/workflows/` — CI surface
-- `docs/` — extended docs (if present)
+- `README.md` — human-facing overview, Ubuntu NixOS overlay quick start, and SI @ Home profiles
+- `flake.nix` / `flake.lock` — pinned `nixos-25.05` + `home-manager/release-25.05` + `nixos-25.11` distroless flake
+- `hosts/ubuntu/` & `hosts/dgx/` — non-destructive NixOS-on-Ubuntu / DGX OS Home Manager profiles (`x86_64` & `aarch64`, CUDA & AMD Strix Halo `gfx1151` ROCm)
+- `installers/ubuntu/` — idempotent Ubuntu overlay installer (`install.sh`), host KVM/FD/sysctl/OOM drop-in manager (`apply-host-overlay.sh`), `rollback.sh`, and `uninstall.sh`
+- `modules/` & `node/` — NixOS modules (`hanzo-os.nix`, `headless.nix`, `mem-io-tuning.nix`, `host-hygiene.nix`, `accelerators.nix`, `native-services.nix`, `si-at-home.nix`) and Home Manager desktop module (`hanzo-desktop.nix`)
+- `.hanzo/workflows/os-overlay-ci.yml` — Factory Actions CI validating Nix modules, Ubuntu overlay lifecycle, shellcheck, and zero-legacy invariants
+- `scripts/test-nix-modules.sh`, `scripts/test-ubuntu-overlay.sh`, `tests/verify-os.sh` — validation suites
 
-## Sibling repos
+## Canonical Native Stack Invariants (2026-12)
 
-See the org-level `LLM.md` at `/Users/a/work/hanzo/hanzoai/LLM.md` for the full inventory of sibling repos and inter-repo dependencies.
+- Native stack only: `hanzo-vm` (`/dev/kvm` single-binary VMM), `hanzoai/vfs`, `hanzod` (`hanzo.service`/`hanzod.service`), `hanzo` CLI, `hanzo-engine`, `hanzo-desktop`.
+- All GPU/LLM workloads MUST run under `hanzod` — never enable out-of-band LLM daemons (`ollama`, standalone `vllm`, raw `hanzo-engine serve` units outside `hanzod`).
+- Production KVM/FD/OOM hardening: `LimitNOFILE=2097152`, `earlyoom`/`systemd-oomd` protecting `hanzod`/`hanzo-vm`/`cloud-hypervisor`/`sshd`/`systemd`/`gnome-shell`, `vm.max_map_count=1048576`, `fs.inotify.max_user_watches=1048576`, `fs.file-max=4194304`, TCP keepalives `60/10/6`, bounded `/dev/shm`.
+
+---
+
+Hanzo AI, Inc. · San Francisco, CA · https://hanzo.ai

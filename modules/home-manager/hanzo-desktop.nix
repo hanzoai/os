@@ -14,6 +14,31 @@ let
     light = ../../desktop/themes/light;
   };
   selectedThemeDir = themeDirMap.${cfg.theme};
+
+  acceleratorEnv = {
+    auto = { };
+    cpu = {
+      HANZO_ACCELERATOR = "cpu-only";
+      HANZO_DEVICE = "cpu";
+    };
+    nvidia-cuda = {
+      HANZO_ACCELERATOR = "nvidia-cuda";
+      HANZO_DEVICE = "cuda";
+      LIBVA_DRIVER_NAME = "nvidia";
+      GBM_BACKEND = "nvidia-drm";
+      __GLX_VENDOR_LIBRARY_NAME = "nvidia";
+      WLR_NO_HARDWARE_CURSORS = "1";
+    };
+    amd-rocm = {
+      HANZO_ACCELERATOR = "amd-strix-halo-rocm";
+      HANZO_DEVICE = "rocm";
+      HSA_OVERRIDE_GFX_VERSION = cfg.rocmGfxOverride;
+      GPU_MAX_ALLOC_PERCENT = "100";
+      GPU_SINGLE_ALLOC_PERCENT = "100";
+      AMD_VULKAN_ICD = "RADV";
+      LIBVA_DRIVER_NAME = "radeonsi";
+    };
+  }.${cfg.accelerator};
 in
 {
   options.hanzo.desktop = {
@@ -50,7 +75,31 @@ in
     preserveHostGpuDrivers = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Set on Ubuntu/DGX hosts to strictly preserve host NVIDIA/CUDA/GB10 drivers.";
+      description = "Set on Ubuntu/DGX hosts to strictly preserve host NVIDIA/CUDA/GB10 or AMD ROCm drivers.";
+    };
+
+    accelerator = lib.mkOption {
+      type = lib.types.enum [ "auto" "nvidia-cuda" "amd-rocm" "cpu" ];
+      default = "auto";
+      description = "Hardware accelerator hint wired cleanly to hanzod + hanzo-desktop without replacing host GPU drivers.";
+    };
+
+    rocmGfxOverride = lib.mkOption {
+      type = lib.types.str;
+      default = "11.5.1";
+      description = "HSA_OVERRIDE_GFX_VERSION for AMD Strix Halo (gfx1151) ROCm Ubuntu overlay hosts.";
+    };
+
+    workspaceProfile = lib.mkOption {
+      type = lib.types.enum [ "personal" "business" ];
+      default = "personal";
+      description = "HIP-1414 workspace boundary profile (personal or business; distinct scoped client state and IAM permissions).";
+    };
+
+    enableNativeStackEnv = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Export canonical native stack bindings (hanzo-vm, hanzoai/vfs, hanzod GPU scheduler, RUSTC_WRAPPER='').";
     };
 
     hanzodPort = lib.mkOption {
@@ -76,6 +125,9 @@ in
       ]
       ++ lib.optionals cfg.enableAppLaunchers [
         hanzoPkgs.hanzo-app-launchers
+      ]
+      ++ lib.optionals isLinux [
+        hanzoPkgs.hanzo-build
       ]
       ++ lib.optionals (isLinux && cfg.enableHyprland) ([
         hanzoPkgs.hanzo-session
@@ -124,10 +176,20 @@ in
 
       home.sessionVariables = {
         HANZO_DESKTOP_THEME = cfg.theme;
+        HANZO_WORKSPACE_PROFILE = cfg.workspaceProfile;
         HANZOD_URL = "http://127.0.0.1:${toString cfg.hanzodPort}";
-      } // lib.optionalAttrs cfg.preserveHostGpuDrivers {
+      }
+      // lib.optionalAttrs cfg.preserveHostGpuDrivers {
         HANZO_PRESERVE_HOST_DRIVERS = "1";
-      };
+      }
+      // lib.optionalAttrs cfg.enableNativeStackEnv {
+        HANZO_VM_RUNTIME = "hanzo-vm";
+        HANZO_VFS_PROVIDER = "hanzoai/vfs";
+        HANZO_GPU_SCHEDULER = "hanzod";
+        HANZO_DESKTOP_HOST = "hanzo-desktop";
+        RUSTC_WRAPPER = "";
+      }
+      // acceleratorEnv;
     }
 
     (lib.mkIf (isLinux && cfg.enableHanzodService) {
@@ -144,19 +206,25 @@ in
       systemd.user.services.hanzod = {
         Unit = {
           Description = "Hanzo Local Intelligence & App Runtime (native hanzod)";
-          After = [ "network-online.target" ];
-          Wants = [ "network-online.target" ];
+          After = [ "network.target" ];
+          Wants = [ "default.target" ];
         };
         Service = {
           Type = "simple";
           Environment = [
             "HANZOD_HOST=127.0.0.1"
             "HANZOD_PORT=${toString cfg.hanzodPort}"
+            "HANZO_VM_RUNTIME=hanzo-vm"
+            "HANZO_VFS_PROVIDER=hanzoai/vfs"
+            "HANZO_GPU_SCHEDULER=hanzod"
+            "HANZO_WORKSPACE_PROFILE=${cfg.workspaceProfile}"
           ];
           ExecStart = "${hanzoPkgs.hanzod}/bin/hanzod";
           Restart = "on-failure";
           RestartSec = 3;
           Nice = 0;
+          LimitNOFILE = 2097152;
+          ManagedOOMPreference = "avoid";
           CPUQuota = "200%";
           MemoryMax = "2G";
           TimeoutStopSec = 5;
@@ -168,7 +236,7 @@ in
       systemd.user.services.hanzo-appd = {
         Unit = {
           Description = "Hanzo Local App Bundle & AI Gateway (hanzo-appd)";
-          After = [ "network-online.target" "hanzod.service" ];
+          After = [ "network.target" "hanzod.service" ];
           Wants = [ "hanzod.service" ];
         };
         Service = {
@@ -179,10 +247,12 @@ in
             "HANZOD_URL=http://127.0.0.1:${toString cfg.hanzodPort}"
             "HANZO_ENGINE_URL=http://127.0.0.1:3692"
             "HANZO_PRIVATE_MODE=1"
+            "HANZO_WORKSPACE_PROFILE=${cfg.workspaceProfile}"
           ];
           ExecStart = "${hanzoPkgs.hanzo-appd}/bin/hanzo-appd";
           Restart = "on-failure";
           RestartSec = 3;
+          LimitNOFILE = 2097152;
           TimeoutStopSec = 5;
           KillMode = "mixed";
         };
