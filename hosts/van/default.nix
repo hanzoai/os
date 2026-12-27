@@ -51,7 +51,6 @@
   services.xserver.desktopManager.gnome.enable = lib.mkForce false;
   hanzo.tuning = {
     enable = true;
-    winOndemand.enable = lib.mkDefault false;
   };
 
   # Declarative k3s CPU guardrail alongside hanzod 200%/2G/5s guardrails in headless.nix

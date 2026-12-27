@@ -6,8 +6,7 @@
 #   - 3.47x zram zstd compression ratio / 97.6% zswap hit rate on unified-RAM nodes
 #   - 39x I/O stall drop under dirty writeback + NVMe queue/scheduler=none tuning
 #   - Minimal bare-metal footprint ("ONLY hanzod"): zero local MTA (port 25 closed),
-#     zero 24/7 QEMU/libvirt, capped build.slice + hanzo-build wrapper, and optional
-#     socket-activated Windows helper outside the native VM profile.
+#     native Hanzo VM on KVM, capped build.slice and hanzo-build wrapper.
 #
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, ... }:
@@ -17,10 +16,6 @@ let
 
   hanzoBuildBin = pkgs.writeShellScriptBin "hanzo-build" (
     builtins.readFile ./scripts/hanzo-build.sh
-  );
-
-  hanzoWinOndemandBin = pkgs.writeShellScriptBin "hanzo-win-ondemand" (
-    builtins.readFile ./scripts/hanzo-win-ondemand.sh
   );
 in
 {
@@ -148,7 +143,7 @@ in
 
       avoidRegex = lib.mkOption {
         type = lib.types.str;
-        default = "^(systemd|systemd-journald|hanzod|hanzo-vm|cloud-hypervisor|virtiofsd|sshd|gdm|gdm-wayland-session|gnome-shell|Hyprland|quickshell|dbus-daemon|dbus-broker)$";
+        default = "^(systemd|systemd-journald|hanzod|hanzo-vm|sshd|gdm|gdm-wayland-session|gnome-shell|Hyprland|quickshell|dbus-daemon|dbus-broker)$";
         description = "Extended regex of critical daemons and UI processes protected from earlyoom.";
       };
 
@@ -197,7 +192,7 @@ in
       package = lib.mkOption {
         type = lib.types.nullOr lib.types.package;
         default = pkgs.hanzo-vm or null;
-        description = "Hanzo VM package. With no package, provision hanzo-vm alongside hanzod.";
+        description = "Hanzo VM package. Otherwise provision /usr/local/bin/hanzo-vm.";
       };
 
       memoryLow = lib.mkOption {
@@ -242,52 +237,6 @@ in
         type = lib.types.ints.between 1 10000;
         default = 20;
         description = "Relative block IOWeight for build.slice (keeps interactive/daemon I/O responsive).";
-      };
-    };
-
-    winOndemand = {
-      enable = lib.mkEnableOption "socket-activated on-demand Windows build VM helper (hanzo-win-ondemand via cloud-hypervisor + virtiofsd)";
-
-      socketPath = lib.mkOption {
-        type = lib.types.str;
-        default = "/run/hanzo/win-ondemand.sock";
-        description = "Unix socket path that triggers hanzo-win-ondemand.service on demand.";
-      };
-
-      imagePath = lib.mkOption {
-        type = lib.types.str;
-        default = "/data/vms/windows-build/win11-build.raw";
-        description = "Raw disk image path for the on-demand Windows build VM.";
-      };
-
-      firmwarePath = lib.mkOption {
-        type = lib.types.str;
-        default = "/data/vms/windows-build/CLOUDHV.fd";
-        description = "UEFI firmware path for cloud-hypervisor.";
-      };
-
-      shareDir = lib.mkOption {
-        type = lib.types.str;
-        default = "/data/vms/windows-build/share";
-        description = "Host directory shared into the Windows build VM via virtiofsd.";
-      };
-
-      vcpus = lib.mkOption {
-        type = lib.types.ints.positive;
-        default = 8;
-        description = "vCPU count assigned to the on-demand Windows build VM while running.";
-      };
-
-      memoryMiB = lib.mkOption {
-        type = lib.types.ints.positive;
-        default = 16384;
-        description = "RAM (MiB) assigned to the on-demand Windows build VM while running (0 when idle/stopped).";
-      };
-
-      idleTimeoutSec = lib.mkOption {
-        type = lib.types.ints.positive;
-        default = 900;
-        description = "Idle auto-shutdown timeout (seconds) so the Windows build VM never runs 24/7.";
       };
     };
   };
@@ -424,16 +373,9 @@ in
     (lib.mkIf cfg.vmRuntime.enable {
       environment.systemPackages = lib.optional (cfg.vmRuntime.package != null) cfg.vmRuntime.package;
 
-      # Only the node service opens /dev/kvm. Limit the group to that unit.
       systemd.services.hanzo-hanzod = lib.mkIf
         ((config.hanzo.nativeServices.enable or false) && (config.hanzo.nativeServices.hanzod.enable or false))
-        {
-          path = [
-            (if cfg.vmRuntime.package != null then cfg.vmRuntime.package
-             else builtins.dirOf (builtins.dirOf config.hanzo.nativeServices.hanzod.execPath))
-          ];
-          serviceConfig.SupplementaryGroups = [ "kvm" ];
-        };
+        (import ./vm.nix { inherit config lib; });
 
       systemd.slices.hanzo-vm = {
         description = "Hanzo VM on KVM";
@@ -466,53 +408,6 @@ in
 
       # Ensure interactive bare-metal builds do not inherit a leaking zccache-daemon wrapper.
       environment.sessionVariables.RUSTC_WRAPPER = lib.mkDefault "";
-    })
-
-    # 10. Optional socket-activated on-demand Windows build VM helper (evo opt-in)
-    (lib.mkIf cfg.winOndemand.enable {
-      environment.systemPackages = [ hanzoWinOndemandBin ];
-
-      systemd.tmpfiles.rules = [
-        "d /run/hanzo 0755 root root -"
-      ];
-
-      systemd.sockets.hanzo-win-ondemand = {
-        description = "Hanzo On-Demand Windows Build VM Activation Socket";
-        wantedBy = [ "sockets.target" ];
-        listenStreams = [ cfg.winOndemand.socketPath ];
-        socketConfig = {
-          SocketMode = "0660";
-          DirectoryMode = "0755";
-        };
-      };
-
-      # Strictly on-demand (NOT wantedBy multi-user.target); consumes 0 RAM until triggered.
-      systemd.services.hanzo-win-ondemand = {
-        description = "Hanzo On-Demand Windows Build VM (KVM + cloud-hypervisor + virtiofsd)";
-        after = [ "local-fs.target" "network.target" ];
-        wants = [ "local-fs.target" ];
-        path = with pkgs; [ bash coreutils python3 ]
-          ++ (lib.optional (pkgs ? cloud-hypervisor) pkgs.cloud-hypervisor)
-          ++ (lib.optional (pkgs ? virtiofsd) pkgs.virtiofsd);
-        environment = {
-          HANZO_WIN_VM_UNIT = "hanzo-win-ondemand";
-          HANZO_WIN_VM_SOCKET = cfg.winOndemand.socketPath;
-          HANZO_WIN_VM_IMAGE = cfg.winOndemand.imagePath;
-          HANZO_WIN_VM_FIRMWARE = cfg.winOndemand.firmwarePath;
-          HANZO_WIN_VM_SHARE_DIR = cfg.winOndemand.shareDir;
-          HANZO_WIN_VM_VCPUS = toString cfg.winOndemand.vcpus;
-          HANZO_WIN_VM_MEMORY_MIB = toString cfg.winOndemand.memoryMiB;
-          HANZO_WIN_VM_IDLE_TIMEOUT_SEC = toString cfg.winOndemand.idleTimeoutSec;
-        };
-        serviceConfig = {
-          Type = "simple";
-          Slice = "hanzo-vm.slice";
-          ExecStart = "${hanzoWinOndemandBin}/bin/hanzo-win-ondemand run";
-          Restart = "no";
-          TimeoutStopSec = "60s";
-          KillMode = "mixed";
-        };
-      };
     })
   ]);
 }

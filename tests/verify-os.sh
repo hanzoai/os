@@ -52,7 +52,6 @@ SCRIPTS=(
   "installers/migrate-evo-hanzo-os.sh"
   "installers/iso/build-iso.sh"
   "node/scripts/hanzo-build.sh"
-  "node/scripts/hanzo-win-ondemand.sh"
   "tests/verify-os.sh"
 )
 for s in "${SCRIPTS[@]}"; do
@@ -224,7 +223,7 @@ if command -v nix >/dev/null 2>&1; then
     "nixosConfigurations.evo.config.hanzo.os.apps99.enable"
     "nixosConfigurations.evo.config.hanzo.os.gnome.enable"
     "nixosConfigurations.evo.config.hanzo.tuning.enable"
-    "nixosConfigurations.evo.config.hanzo.tuning.winOndemand.enable"
+    "nixosConfigurations.evo.config.hanzo.tuning.vmRuntime.enable"
     "nixosConfigurations.hanzo-os-van.config.hanzo.tuning.enable"
     "nixosConfigurations.hanzo-os-aarch64.config.networking.hostName"
     "nixosConfigurations.hanzo-os-headless.config.networking.hostName"
@@ -247,7 +246,8 @@ if command -v nix >/dev/null 2>&1; then
     val="$("${NIX[@]}" eval "${REPO_ROOT}#${target}")"
     printf '    %s = %s\n' "$target" "$val"
   done
-  ok "Evaluated all ${#EVAL_TARGETS[@]} cross-platform flake targets"
+  bash "${REPO_ROOT}/scripts/test-nix-modules.sh"
+  ok "Evaluated all ${#EVAL_TARGETS[@]} cross-platform flake targets and both KVM node profiles"
 
   "${NIX[@]}" flake check "${REPO_ROOT}" --no-write-lock-file
   ok "nix flake check passed"

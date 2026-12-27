@@ -411,36 +411,39 @@ in
         pkgs.llama-cpp
       ];
 
-      systemd.services.hanzod = {
-        description = "Hanzo Local Intelligence & App Runtime (native hanzod)";
-        wantedBy = [ "multi-user.target" ];
-        after = [ "network.target" ];
-        environment = {
-          HOME = "/var/lib/hanzod";
-          XDG_DATA_HOME = "/var/lib/hanzod";
-          HANZOD_HOST = "127.0.0.1";
-          HANZOD_PORT = toString cfg.hanzod.port;
-        };
-        serviceConfig = {
-          Type = "simple";
-          ExecStart = "${hanzoPkgs.hanzod}/bin/hanzod";
-          StateDirectory = "hanzod";
-          Restart = "on-failure";
-          RestartSec = 3;
-          Nice = 0;
-          MemoryAccounting = true;
-          MemoryLow = cfg.hanzod.memoryLow;
-          OOMScoreAdjust = cfg.hanzod.oomScoreAdjust;
-          CPUQuota = cfg.hanzod.cpuQuota;
-          MemoryMax = cfg.hanzod.memoryMax;
-          TimeoutStopSec = cfg.hanzod.timeoutStopSec;
-          KillMode = "mixed";
-          DynamicUser = true;
-          NoNewPrivileges = true;
-          ProtectSystem = "strict";
-          PrivateTmp = true;
-        };
-      };
+      systemd.services.hanzod = lib.mkMerge [
+        (import ../../node/vm.nix { inherit config lib; })
+        {
+          description = "Hanzo Local Intelligence & App Runtime (native hanzod)";
+          wantedBy = [ "multi-user.target" ];
+          after = [ "network.target" ];
+          environment = {
+            HOME = "/var/lib/hanzod";
+            XDG_DATA_HOME = "/var/lib/hanzod";
+            HANZOD_HOST = "127.0.0.1";
+            HANZOD_PORT = toString cfg.hanzod.port;
+          };
+          serviceConfig = {
+            Type = "simple";
+            ExecStart = "${hanzoPkgs.hanzod}/bin/hanzod";
+            StateDirectory = "hanzod";
+            Restart = "on-failure";
+            RestartSec = 3;
+            Nice = 0;
+            MemoryAccounting = true;
+            MemoryLow = cfg.hanzod.memoryLow;
+            OOMScoreAdjust = cfg.hanzod.oomScoreAdjust;
+            CPUQuota = cfg.hanzod.cpuQuota;
+            MemoryMax = cfg.hanzod.memoryMax;
+            TimeoutStopSec = cfg.hanzod.timeoutStopSec;
+            KillMode = "mixed";
+            DynamicUser = true;
+            NoNewPrivileges = true;
+            ProtectSystem = "strict";
+            PrivateTmp = true;
+          };
+        }
+      ];
 
       systemd.services.hanzo-appd = {
         description = "Hanzo Local App Bundle & AI Gateway (hanzo-appd)";

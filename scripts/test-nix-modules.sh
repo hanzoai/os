@@ -33,6 +33,7 @@ nix_files=(
   "$root/node/grid.nix"
   "$root/node/host-hygiene.nix"
   "$root/node/mem-io-tuning.nix"
+  "$root/node/vm.nix"
   "$root/node/accelerators.nix"
   "$root/node/native-services.nix"
   "$root/node/si-at-home.nix"
@@ -98,7 +99,7 @@ for needle in [
     "/sys/kernel/mm/ksm/run",
     "services.earlyoom",
     "pkgs.hanzo-vm or null",
-    'serviceConfig.SupplementaryGroups = [ "kvm" ]',
+    'import ./vm.nix',
     'KERNEL=="nvme[0-9]*n[0-9]*"',
     'ATTR{queue/scheduler}="none"',
     'ATTR{queue/read_ahead_kb}=',
@@ -110,16 +111,24 @@ for needle in [
     'default = "12G"',
     'default = "2G"',
     "hanzo-build",
-    "hanzo-win-ondemand",
-    "systemd.sockets.hanzo-win-ondemand",
+    "cfg.vmRuntime.package",
     "systemd.slices.hanzo-vm",
 ]:
     assert needle in tuning, f"missing {needle!r} in node/mem-io-tuning.nix"
 
-native = tuning.split("(lib.mkIf cfg.vmRuntime.enable {", 1)[1].split("(lib.mkIf cfg.buildIsolation.enable", 1)[0]
-assert "cfg.vmRuntime.package" in native and "systemd.slices.hanzo-vm" in native
-for tool in ("cloud-hypervisor", "virtiofsd", "containerd-shim", "runsc"):
-    assert tool not in native, f"external runtime {tool} in native VM profile"
+vm = (root / "node/vm.nix").read_text()
+assert "tuning.enable && vm.enable" in vm
+assert 'serviceConfig.SupplementaryGroups = [ "kvm" ]' in vm
+assert 'environment.HANZO_VM_BIN' in vm and '"${vm.package}/bin/hanzo-vm"' in vm
+for profile in ["hanzo-os", "headless"]:
+    unit = (root / f"modules/nixos/{profile}.nix").read_text()
+    daemon = unit.split("systemd.services.hanzod =", 1)[1].split("systemd.services.hanzo-appd", 1)[0]
+    assert "import ../../node/vm.nix" in daemon, f"{profile} missing native VM configuration"
+for directory in ("hosts", "modules", "node"):
+    for path in (root / directory).rglob("*.nix"):
+        source = path.read_text()
+        for tool in ("cloud-hypervisor", "virtiofsd", "containerd-shim", "runsc", "winOndemand"):
+            assert tool not in source, f"external VM runtime {tool} in {path}"
 
 common_nix = (root / "modules/common/default.nix").read_text()
 for needle in [
@@ -184,7 +193,7 @@ for needle in [
     'profile = "amd-strix-halo-rocm"',
     'memoryLow = "1G"',
     'ksm.enable = lib.mkDefault true',
-    'winOndemand.enable = lib.mkDefault false',
+    'vmRuntime = {',
     'configDir = "/etc/hanzo/kube"',
     'dataDir = "/var/lib/hanzo/kube"',
     'iamIssuer = "https://hanzo.id"',
@@ -296,5 +305,18 @@ for check_dir in [root / "node", root / "hosts/evo", root / "hosts/van", root / 
 
 print("ok: declarative invariants & zero-secret checks passed")
 PY
+
+if command -v nix >/dev/null 2>&1; then
+  nix_eval=(nix --extra-experimental-features "nix-command flakes" eval --no-write-lock-file)
+  for host in evo hanzo-os-van; do
+    unit="${root}#nixosConfigurations.${host}.config.systemd.services.hanzod"
+    "${nix_eval[@]}" --json "${unit}.serviceConfig.SupplementaryGroups" | grep -q '"kvm"'
+    vm="$("${nix_eval[@]}" --raw "${unit}.environment.HANZO_VM_BIN")"
+    [[ "$vm" == /*/bin/hanzo-vm ]]
+    echo "ok: $host KVM node profile"
+  done
+else
+  echo "SKIP: nix unavailable for KVM node evaluation"
+fi
 
 echo "PASS: all hanzoai/os declarative module checks passed"

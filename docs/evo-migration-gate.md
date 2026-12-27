@@ -30,9 +30,9 @@
 
 `hosts/evo/default.nix` inherits `node/mem-io-tuning.nix` and `node/host-hygiene.nix` (via `modules/common/default.nix`) plus `node/accelerators.nix` (`amd-strix-halo-rocm`), shipping all verified production optimizations out of the box:
 
-- **Kernel memory & swap**: `vm.swappiness=10`, `vm.vfs_cache_pressure=50`, `vm.dirty_background_ratio=5`, `vm.dirty_ratio=10`, `vm.watermark_scale_factor=200`, `vm.page-cluster=0`, `transparent_hugepage=madvise` + `defrag=madvise`, `MGLRU=7` (`x86_64`), `zram` (`zstd`, priority `100`, `25%` RAM cap), `KSM=1`, and `earlyoom` protecting `hanzod`/`hanzo-vm`/`cloud-hypervisor`/`virtiofsd`/`sshd`/`gdm`/`gnome-shell` while preferring runaway compilers (`cargo`/`rustc`/`cc1`/`lld`).
+- **Kernel memory & swap**: `vm.swappiness=10`, `vm.vfs_cache_pressure=50`, `vm.dirty_background_ratio=5`, `vm.dirty_ratio=10`, `vm.watermark_scale_factor=200`, `vm.page-cluster=0`, `transparent_hugepage=madvise` + `defrag=madvise`, `MGLRU=7` (`x86_64`), `zram` (`zstd`, priority `100`, `25%` RAM cap), `KSM=1`, and `earlyoom` protecting `hanzod`/`hanzo-vm`/`sshd`/`gdm`/`gnome-shell` while preferring runaway compilers (`cargo`/`rustc`/`cc1`/`lld`).
 - **Dual-NVMe I/O & journald**: persistent udev rule (`KERNEL=="nvme[0-9]*n[0-9]*"`, `queue/scheduler=none`, `queue/read_ahead_kb=128`), `noatime` ext4 mounts, and `journald` capped at `SystemMaxUse=200M`, `RuntimeMaxUse=64M`.
-- **Minimal bare-metal hygiene ("ONLY `hanzod`")**: zero local MTA (`postfix`/`exim`/`opensmtpd`/sendmail absent, port 25 closed), zero 24/7 QEMU/libvirt (native KVM + `cloud-hypervisor` + `virtiofsd` only), `MemoryLow` protection on `hanzod` (`1G`, `OOMScoreAdjust=-500`) and `hanzo-vm.slice` (`2G`), capped `build.slice` (`CPUQuota=400%`, `MemoryHigh=8G`, `MemoryMax=12G`, `MemorySwapMax=2G`) + `hanzo-build` wrapper (`nice -n 19 ionice -c3`, `RUSTC_WRAPPER=""`), and socket-activated `hanzo-win-ondemand` opt-in.
+- Hanzo VM uses KVM. Supply the pinned `hanzo.tuning.vmRuntime.package` or install `/usr/local/bin/hanzo-vm`. The node unit receives the KVM group. EVO reserves 1 GiB for `hanzod` and 2 GiB for `hanzo-vm.slice`. The build slice has a four-core quota, an 8 GiB memory throttle and a 12 GiB hard limit.
 - **AMD Strix Halo ROCm & Basic GNOME UI**: `linuxPackages_latest`, `amdgpu.gttsize=98304`, `ttm.pages_limit=25165824`, ROCm CLR/ICD + `/opt/rocm/{hip,lib}` symlinks, and opt-in basic GNOME Wayland UI (`hanzo.os.gnome.enable = true`, bloat stripped).
 
 ## 4. Cutover & Rollback (Only After Explicit Operator Authorization)
@@ -45,11 +45,12 @@
   cat /sys/kernel/mm/transparent_hugepage/enabled /sys/kernel/mm/transparent_hugepage/defrag /sys/kernel/mm/lru_gen/enabled /sys/kernel/mm/ksm/run
   zramctl && swapon --show
   cat /sys/block/nvme*/queue/scheduler /sys/block/nvme*/queue/read_ahead_kb
-  systemctl is-active hanzod earlyoom hanzo-win-ondemand.socket
+  systemctl is-active hanzod earlyoom
   systemctl is-active postfix libvirtd || true
   systemctl show build.slice -p CPUQuotaPerSecUSec -p MemoryHigh -p MemoryMax -p MemorySwapMax
   hanzo-build --dry-run cargo --version
-  hanzo-win-ondemand status
+  systemctl show hanzod -p SupplementaryGroups
+  test -c /dev/kvm
   ```
 - **Hardware Module**: `hosts/evo/default.nix` imports `hardware/amd` with Strix Halo (`gfx1151`) + MediaTek MT7925 Wi-Fi 7 kernel settings.
 - **Rollback**: Keep existing Ubuntu/host EFI boot entry intact during dual-boot staging so `efibootmgr` can revert to the prior OS if needed.

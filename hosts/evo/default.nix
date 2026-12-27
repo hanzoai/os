@@ -137,7 +137,6 @@ in
       memoryMax = lib.mkDefault "12G";
       memorySwapMax = lib.mkDefault "2G";
     };
-    winOndemand.enable = lib.mkDefault false;
   };
 
   # Canonical /etc/hanzo paths + ROCm / HIP & Vulkan compute environment for Radeon 8060S (gfx1151)

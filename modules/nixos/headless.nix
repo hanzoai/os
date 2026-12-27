@@ -33,36 +33,39 @@ in
     hanzoPkgs.hanzo-appd
   ];
 
-  systemd.services.hanzod = {
-    description = "Hanzo Headless Intelligence Runtime (native hanzod)";
-    wantedBy = [ "multi-user.target" ];
-    after = [ "network.target" ];
-    environment = {
-      HOME = "/var/lib/hanzod";
-      XDG_DATA_HOME = "/var/lib/hanzod";
-      HANZOD_HOST = "127.0.0.1";
-      HANZOD_PORT = "3690";
-    };
-    serviceConfig = {
-      Type = "simple";
-      ExecStart = "${hanzoPkgs.hanzod}/bin/hanzod";
-      StateDirectory = "hanzod";
-      Restart = "on-failure";
-      RestartSec = 3;
-      Nice = 0;
-      MemoryAccounting = true;
-      MemoryLow = lib.mkDefault "512M";
-      OOMScoreAdjust = lib.mkDefault (-500);
-      CPUQuota = lib.mkDefault "200%";
-      MemoryMax = lib.mkDefault "2G";
-      TimeoutStopSec = lib.mkDefault 5;
-      KillMode = "mixed";
-      DynamicUser = true;
-      NoNewPrivileges = true;
-      ProtectSystem = "strict";
-      PrivateTmp = true;
-    };
-  };
+  systemd.services.hanzod = lib.mkMerge [
+    (import ../../node/vm.nix { inherit config lib; })
+    {
+      description = "Hanzo Headless Intelligence Runtime (native hanzod)";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "network.target" ];
+      environment = {
+        HOME = "/var/lib/hanzod";
+        XDG_DATA_HOME = "/var/lib/hanzod";
+        HANZOD_HOST = "127.0.0.1";
+        HANZOD_PORT = "3690";
+      };
+      serviceConfig = {
+        Type = "simple";
+        ExecStart = "${hanzoPkgs.hanzod}/bin/hanzod";
+        StateDirectory = "hanzod";
+        Restart = "on-failure";
+        RestartSec = 3;
+        Nice = 0;
+        MemoryAccounting = true;
+        MemoryLow = lib.mkDefault "512M";
+        OOMScoreAdjust = lib.mkDefault (-500);
+        CPUQuota = lib.mkDefault "200%";
+        MemoryMax = lib.mkDefault "2G";
+        TimeoutStopSec = lib.mkDefault 5;
+        KillMode = "mixed";
+        DynamicUser = true;
+        NoNewPrivileges = true;
+        ProtectSystem = "strict";
+        PrivateTmp = true;
+      };
+    }
+  ];
 
   systemd.services.hanzo-appd = {
     description = "Hanzo Headless App Bundle & AI Gateway (hanzo-appd)";
