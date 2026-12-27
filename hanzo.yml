@@ -180,4 +180,4 @@ images:
 
 test:
   - name: Hanzo OS
-    run: bash tests/verify-os.sh
+    run: bash tests/verify-os.sh --require-lint

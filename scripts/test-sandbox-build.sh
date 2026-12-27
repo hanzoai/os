@@ -19,8 +19,14 @@
 #     does when docker is unavailable.
 #
 # POSIX sh, no dependencies beyond awk/grep-class coreutils. Usage:
-#   sh scripts/test-sandbox-build.sh [repo-root]
+#   sh scripts/test-sandbox-build.sh [--require-lint] [repo-root]
 set -u
+
+require_lint=0
+if [ "${1:-}" = --require-lint ]; then
+  require_lint=1
+  shift
+fi
 
 failures=0
 tmpfile=$(mktemp "${TMPDIR:-/tmp}/test-sandbox-build.XXXXXX") || exit 1
@@ -280,7 +286,9 @@ else
 fi
 
 # --- docker buildx build --check, or hadolint ------------------------------
-if command -v docker >/dev/null 2>&1 && docker buildx version >/dev/null 2>&1; then
+# A worker can have the CLI without a Docker socket. Check the selected
+# builder so a remote BuildKit builder also works without a local daemon.
+if command -v docker >/dev/null 2>&1 && docker buildx inspect --bootstrap >/dev/null 2>&1; then
   for df in $dockerfiles; do
     [ -f "$root/$df" ] || continue
     echo "==> docker buildx build --check -f $df ."
@@ -300,12 +308,14 @@ elif command -v hadolint >/dev/null 2>&1; then
       fail "hadolint failed: $df"
     fi
   done
+elif [ "$require_lint" -eq 1 ]; then
+  fail "Dockerfile lint needs a reachable BuildKit builder or hadolint"
 else
-  echo "note: docker (with buildx) and hadolint are both unavailable here, so the Dockerfile lint is SKIPPED, not passed. Run 'docker buildx build --check' on the builder that has docker."
+  echo "[SKIP] Dockerfile lint requires BuildKit or hadolint on this worker"
 fi
 
 if [ "$failures" -ne 0 ]; then
   echo "FAILED: $failures check(s) failed" >&2
   exit 1
 fi
-echo "PASS: all sandbox build checks passed"
+echo "PASS: sandbox image manifest and context checks"

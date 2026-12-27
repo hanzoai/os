@@ -10,17 +10,19 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 export PATH="/nix/var/nix/profiles/default/bin:${PATH}"
 
+LINT_ARGS=()
 RUN_VM=0
 VM_TIMEOUT=180
 VM_LOG=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --require-lint) LINT_ARGS=(--require-lint); shift ;;
     --vm) RUN_VM=1; shift ;;
     --vm-timeout) VM_TIMEOUT="$2"; shift 2 ;;
     --vm-log) VM_LOG="$2"; shift 2 ;;
     -h|--help)
-      echo "Usage: verify-os.sh [--vm] [--vm-timeout SECONDS] [--vm-log PATH]"
+      echo "Usage: verify-os.sh [--require-lint] [--vm] [--vm-timeout SECONDS] [--vm-log PATH]"
       exit 0
       ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
@@ -43,7 +45,7 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 bash "${REPO_ROOT}/scripts/test-nix-modules.sh"
 bash "${REPO_ROOT}/scripts/test-ubuntu-overlay.sh"
 bash "${REPO_ROOT}/tests/distroless_test.sh"
-sh "${REPO_ROOT}/scripts/test-sandbox-build.sh"
+sh "${REPO_ROOT}/scripts/test-sandbox-build.sh" "${LINT_ARGS[@]}"
 
 # 1. Shell script syntax checks
 step "1. Shell script syntax checks (bash -n)"

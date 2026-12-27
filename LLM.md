@@ -19,7 +19,7 @@ Edit `LLM.md` directly. `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md` are relative s
 - `hosts/ubuntu/` & `hosts/dgx/` — non-destructive NixOS-on-Ubuntu / DGX OS Home Manager profiles (`x86_64` & `aarch64`, CUDA & AMD Strix Halo `gfx1151` ROCm)
 - `installers/ubuntu/` — idempotent Ubuntu overlay installer (`install.sh`), host KVM/FD/sysctl/OOM drop-in manager (`apply-host-overlay.sh`), `rollback.sh`, and `uninstall.sh`
 - `modules/` & `node/` — NixOS modules (`hanzo-os.nix`, `headless.nix`, `mem-io-tuning.nix`, `host-hygiene.nix`, `accelerators.nix`, `native-services.nix`, `si-at-home.nix`) and Home Manager desktop module (`hanzo-desktop.nix`)
-- Hanzo Factory runs `tests/verify-os.sh` on either Linux architecture for branch pushes. Pull requests and releases run the same suite from `hanzo.yml`.
+- Hanzo Factory runs `tests/verify-os.sh` on either Linux architecture for branch pushes. Pull requests and releases run the same suite from `hanzo.yml` and require Dockerfile lint with BuildKit or hadolint. Branch workers without either report the missing lint explicitly.
 - `scripts/test-nix-modules.sh`, `scripts/test-ubuntu-overlay.sh`, `tests/verify-os.sh` — validation suites
 
 ## Canonical Native Stack Invariants (2026-12)
