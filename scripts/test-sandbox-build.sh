@@ -290,7 +290,7 @@ fi
 # builder so a remote BuildKit builder also works without a local daemon.
 # Inspect can exit zero with a connection error on every node.
 if command -v docker >/dev/null 2>&1 &&
-   docker buildx inspect --bootstrap 2>/dev/null | grep -Eq '^[[:space:]]*Status:[[:space:]]+running[[:space:]]*; then
+   docker buildx inspect --bootstrap 2>/dev/null | grep -Eq '^[[:space:]]*Status:[[:space:]]+running[[:space:]]*$'; then
   for df in $dockerfiles; do
     [ -f "$root/$df" ] || continue
     echo "==> docker buildx build --check -f $df ."
