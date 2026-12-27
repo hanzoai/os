@@ -1,0 +1,18 @@
+name: Hanzo OS branch checks
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-overlay:
+    runs-on: linux-any
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash tests/verify-os.sh

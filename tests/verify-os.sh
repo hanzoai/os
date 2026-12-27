@@ -39,6 +39,12 @@ ok() {
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
+# Run the same checks on branch workers and before publishing a release.
+bash "${REPO_ROOT}/scripts/test-nix-modules.sh"
+bash "${REPO_ROOT}/scripts/test-ubuntu-overlay.sh"
+bash "${REPO_ROOT}/tests/distroless_test.sh"
+sh "${REPO_ROOT}/scripts/test-sandbox-build.sh"
+
 # 1. Shell script syntax checks
 step "1. Shell script syntax checks (bash -n)"
 SCRIPTS=(
@@ -253,7 +259,6 @@ if command -v nix >/dev/null 2>&1; then
     val="$("${NIX[@]}" eval "${REPO_ROOT}#${target}")"
     printf '    %s = %s\n' "$target" "$val"
   done
-  bash "${REPO_ROOT}/scripts/test-nix-modules.sh"
   ok "Evaluated all ${#EVAL_TARGETS[@]} cross-platform flake targets and both KVM node profiles"
 
   "${NIX[@]}" flake check "${REPO_ROOT}" --no-write-lock-file

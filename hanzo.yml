@@ -178,27 +178,6 @@ images:
     platforms: [linux/amd64, linux/arm64]
     args: { STAGE: admin }
 
-# The gate for THIS lane. The bot repo's gate was a vitest over its own
-# src/docker-image-digests.test.ts, which has no counterpart here; hanzoai/os
-# has no pnpm tree. What has to hold in this repo is checked by the script:
-# every COPY source exists in the context, every image names an existing
-# Dockerfile, docker/sandbox.version is valid semver, the image list is the
-# migrated one, and (where docker or hadolint is present) both Dockerfiles lint.
-# That is the same property the old gate protected — two builds of one commit
-# are the same bytes, so a floating tag or a missing file cannot ride in on a PR.
 test:
-  - name: sandbox image build invariants
-    run: |
-      sh scripts/test-sandbox-build.sh
-  - name: declarative host-hygiene and accelerator modules
-    run: |
-      bash scripts/test-nix-modules.sh
-  - name: nixos-on-ubuntu overlay and hardening invariants
-    run: |
-      bash scripts/test-ubuntu-overlay.sh
-  - name: desktop and installer checks
-    run: |
-      bash tests/verify-os.sh
-  - name: sovereign distroless base image invariants
-    run: |
-      bash tests/distroless_test.sh
+  - name: Hanzo OS
+    run: bash tests/verify-os.sh
