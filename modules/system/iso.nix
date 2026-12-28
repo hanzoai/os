@@ -17,8 +17,8 @@
     distroId = lib.mkForce "hanzo";
     vendorName = lib.mkForce "Hanzo AI";
     vendorId = lib.mkForce "hanzo";
-    variantName = lib.mkDefault "Hanzo OS Live";
-    variant_id = lib.mkDefault "live";
+    variantName = lib.mkForce "Hanzo OS Live";
+    variant_id = lib.mkForce "live";
     extraOSReleaseArgs = {
       VERSION = lib.mkForce "${config.system.nixos.release} (Sovereign)";
       VERSION_CODENAME = lib.mkForce "sovereign";

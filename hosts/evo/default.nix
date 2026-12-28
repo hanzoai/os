@@ -188,7 +188,6 @@ in
     enable = lib.mkDefault true;
     allowedTCPPorts = [
       22    # SSH
-      2379  # Kine/etcd client API
       2380  # Quasar consensus ZAP transport
       2381  # Kine metrics/health
       3690  # hanzod
@@ -197,6 +196,7 @@ in
       6443  # hanzo-kube Kubernetes API
       8000  # Hanzo Cloud production
       8002  # Hanzo Cloud testnet
+      9182  # Pure-PQ Quasar ZAP
       9653  # Hanzo Cloud ZAP
       10250 # kubelet
     ];

@@ -47,7 +47,7 @@
       mirrors:
         "oci.hanzo.ai":
           endpoint:
-            - "http://git.hanzo.svc.cluster.local:3030"
+            - "https://oci.zt"
     '';
     mode = "0644";
   };
@@ -65,6 +65,7 @@
     HANZO_DATA_DIR = "/var/lib/hanzo/k8s";
     HANZO_VM_ZAP_ENDPOINT = "zap+unix:///run/hanzo-vm/zap.sock";
     HANZO_QUASAR_QUORUM = "5/5";
+    HANZO_QUASAR_ZAP_ENDPOINT = "zap+pq://127.0.0.1:9182";
     KUBECONFIG = "/etc/hanzo/kubeconfig.yaml";
   };
 
@@ -91,7 +92,6 @@
     enable = lib.mkDefault true;
     allowedTCPPorts = [
       22    # SSH
-      2379  # Kine/etcd client API
       2380  # Quasar consensus ZAP transport
       2381  # Kine metrics/health
       3690  # hanzod
@@ -99,6 +99,7 @@
       5435  # hanzo-ha-proxy
       6443  # hanzo-k8s Kubernetes API
       8010  # Hanzo Cloud peer (port 8000 reserved for graph-node-lux)
+      9182  # Pure-PQ Quasar ZAP
       9653  # Hanzo Cloud ZAP
       10250 # kubelet
     ];

@@ -15,7 +15,7 @@ let
   inherit (pkgs) lib dockerTools runCommand writeTextDir;
 
   # Hard guard: OpenSSL >= 3.5.0 is required for native NIST PQC support
-  # (X25519MLKEM768, ML-KEM-512/768/1024, ML-DSA-44/65/87, SLH-DSA).
+  # (ML-KEM-512/768/1024, ML-DSA-44/65/87, SLH-DSA).
   _assertOpenSSL =
     assert lib.assertMsg
       (lib.versionAtLeast pkgs.openssl.version "3.5.0")

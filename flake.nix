@@ -3,8 +3,8 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
-    # The 25.11 channel carries OpenSSL 3.6.x (native NIST PQC: X25519MLKEM768,
-    # ML-KEM, ML-DSA, SLH-DSA) for the sovereign distroless container base
+    # The 25.11 channel carries OpenSSL 3.6.x (native NIST PQC: ML-KEM-512/768/1024,
+    # ML-DSA-44/65/87, SLH-DSA) for the sovereign distroless container base
     # image family without perturbing the 25.05 system/Home Manager/sandbox pins.
     nixpkgs-distroless.url = "github:NixOS/nixpkgs/nixos-25.11";
     home-manager = {

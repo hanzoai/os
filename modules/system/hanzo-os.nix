@@ -12,7 +12,7 @@ let
 
   registriesYaml = ''
     # Managed declaratively by Hanzo OS (hanzo.os.kube).
-    # Mirrors oci.hanzo.ai directly to the in-cluster registry (zero external hairpinning).
+    # Mirrors oci.hanzo.ai directly over native Hanzo ZT (https://oci.zt) (zero external hairpinning).
     mirrors:
       "oci.hanzo.ai":
         endpoint:
@@ -134,8 +134,8 @@ in
 
       ociMirrorEndpoint = lib.mkOption {
         type = lib.types.str;
-        default = "http://git.hanzo.svc.cluster.local:3030";
-        description = "In-cluster OCI mirror endpoint for oci.hanzo.ai written to /etc/hanzo/registries.yaml.";
+        default = "https://oci.zt";
+        description = "Native Hanzo ZT Pure-PQ TLS 1.3 OCI mirror endpoint for oci.hanzo.ai written to /etc/hanzo/registries.yaml (.svc.cluster.local forbidden).";
       };
 
       systemDefaultRegistry = lib.mkOption {
@@ -321,6 +321,28 @@ in
         {
           assertion = lib.hasPrefix "/etc/" cfg.kube.configDir;
           message = "hanzo.os.kube.configDir must live under /etc/ (default: /etc/hanzo/kube).";
+        }
+        {
+          assertion = !(lib.hasPrefix "http://" cfg.kube.ociMirrorEndpoint);
+          message = "Plaintext http:// OCI mirror endpoints are forbidden; use Pure-PQ TLS 1.3 https://";
+        }
+        {
+          assertion =
+            !(lib.hasInfix ".svc.cluster.local" cfg.kube.ociMirrorEndpoint)
+            && !(lib.hasInfix ".hanzo.svc" cfg.kube.ociMirrorEndpoint)
+            && (builtins.match "^https://[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.zt(:[0-9]+)?(/.*)?$" cfg.kube.ociMirrorEndpoint != null);
+          message = "ociMirrorEndpoint must use native Hanzo ZT Pure-PQ TLS 1.3 (https://*.zt, default https://oci.zt); .svc.cluster.local and .hanzo.svc DNS are forbidden";
+        }
+        {
+          assertion = !(lib.hasPrefix "http://" cfg.kube.iamIssuer);
+          message = "Plaintext http:// IAM issuer is forbidden; use https://";
+        }
+        {
+          assertion =
+            lib.hasPrefix "zap+unix://" cfg.kube.vmZapEndpoint
+            || lib.hasPrefix "zap+pq://" cfg.kube.vmZapEndpoint
+            || lib.hasPrefix "zap+tcp://" cfg.kube.vmZapEndpoint;
+          message = "vmZapEndpoint must use native binary ZAP (zap+unix:// or Pure-PQ zap+pq://)";
         }
       ];
 

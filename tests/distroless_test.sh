@@ -46,8 +46,8 @@ assert "import ./distroless" in flake, "flake.nix must wire ./distroless"
 print("ok: static invariants in distroless/default.nix and flake.nix passed")
 PY
 
-if ! command -v nix >/dev/null 2>&1; then
-  echo "note: nix unavailable on this host; static checks passed (run on a Nix Linux host for full image verification)"
+if ! command -v nix >/dev/null 2>&1 || ! nix --extra-experimental-features "nix-command flakes" store info >/dev/null 2>&1; then
+  echo "note: nix daemon unavailable on this host; static checks passed (run on a Nix Linux host for full image verification)"
   exit 0
 fi
 
@@ -280,7 +280,7 @@ major, minor, patch = int(m.group(1)), int(m.group(2)), int(m.group(3))
 assert (major, minor) >= (3, 5), f"OpenSSL {major}.{minor}.{patch} < 3.5.0"
 
 kem_out = subprocess.check_output([base_openssl_store, "list", "-kem-algorithms"], env=env_cc, text=True)
-for alg in ("ML-KEM-512", "ML-KEM-768", "ML-KEM-1024", "X25519MLKEM768"):
+for alg in ("ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"):
     assert alg in kem_out, f"cc OpenSSL missing PQ KEM {alg}"
 
 sig_out = subprocess.check_output([base_openssl_store, "list", "-signature-algorithms"], env=env_cc, text=True)
@@ -288,7 +288,7 @@ for alg in ("ML-DSA-44", "ML-DSA-65", "ML-DSA-87"):
     assert alg in sig_out, f"cc OpenSSL missing PQ signature {alg}"
 
 groups_out = subprocess.check_output([base_openssl_store, "list", "-tls-groups"], env=env_cc, text=True)
-assert "X25519MLKEM768" in groups_out, "cc OpenSSL missing TLS group X25519MLKEM768"
+assert "MLKEM1024" in groups_out, "cc OpenSSL missing Pure-PQ TLS group MLKEM1024"
 
 curl_ver = subprocess.check_output([base_curl_store, "-V"], text=True)
 cm = re.search(r"OpenSSL/(\d+)\.(\d+)\.(\d+)", curl_ver)
@@ -301,7 +301,7 @@ assert sh_out == "hanzo-base-ok", f"base /bin/sh failed: {sh_out}"
 tini_ver = subprocess.check_output([base_tini_store, "--version"], text=True).strip()
 assert "tini" in tini_ver.lower(), f"base tini failed: {tini_ver}"
 
-print(f"  ok [{nix_sys}]: OpenSSL {major}.{minor}.{patch} PQ verified in cc ({cc_libcrypto_store}): ML-KEM-512/768/1024, X25519MLKEM768, ML-DSA-44/65/87")
+print(f"  ok [{nix_sys}]: OpenSSL {major}.{minor}.{patch} Pure-PQ verified in cc ({cc_libcrypto_store}): ML-KEM-512/768/1024, MLKEM1024, ML-DSA-44/65/87")
 print(f"  ok [{nix_sys}]: base verified ({tini_ver}, busybox /bin/sh, {curl_ver.splitlines()[0]})")
 PY
 }

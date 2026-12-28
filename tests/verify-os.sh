@@ -37,7 +37,7 @@ ok() {
 }
 
 TMP_DIR="$(mktemp -d)"
-trap 'rm -rf "$TMP_DIR"' EXIT
+trap 'chmod -R u+w "$TMP_DIR" 2>/dev/null || true; rm -rf "$TMP_DIR"' EXIT
 
 # 1. Shell script syntax checks
 step "1. Shell script syntax checks (bash -n)"
@@ -223,7 +223,7 @@ ok "installers/iso/build-iso.sh aarch64 --dry-run"
 
 # 7. Nix flake evaluation across x86_64-linux, aarch64-linux, and darwin
 step "7. Nix flake evaluation (x86_64-linux, aarch64-linux, darwin)"
-if command -v nix >/dev/null 2>&1; then
+if command -v nix >/dev/null 2>&1 && nix --extra-experimental-features "nix-command flakes" store info >/dev/null 2>&1; then
   NIX=(nix --extra-experimental-features "nix-command flakes")
   "${NIX[@]}" flake show "${REPO_ROOT}" --no-write-lock-file >/dev/null
   ok "nix flake show"
@@ -243,6 +243,10 @@ if command -v nix >/dev/null 2>&1; then
     "nixosConfigurations.hanzo-os-aarch64.config.networking.hostName"
     "nixosConfigurations.hanzo-os-headless.config.networking.hostName"
     "nixosConfigurations.hanzo-os-headless-aarch64.config.networking.hostName"
+    "nixosConfigurations.hanzo-os-cluster-vm-x86_64.config.hanzo.clusterVm.ociMirrorEndpoint"
+    "nixosConfigurations.hanzo-os-cluster-vm-x86_64.config.hanzo.clusterVm.quasarZapEndpoint"
+    "nixosConfigurations.hanzo-os-cluster-vm-aarch64.config.hanzo.clusterVm.ociMirrorEndpoint"
+    "nixosConfigurations.hanzo-os-cluster-vm-aarch64.config.hanzo.clusterVm.quasarZapEndpoint"
     "nixosConfigurations.hanzo-os-iso-x86_64.config.isoImage.isoBaseName"
     "nixosConfigurations.hanzo-os-iso-aarch64.config.isoImage.isoBaseName"
     "homeConfigurations.hanzo.config.hanzo.desktop.theme"
@@ -266,10 +270,60 @@ if command -v nix >/dev/null 2>&1; then
   done
   ok "Evaluated all ${#EVAL_TARGETS[@]} cross-platform flake targets"
 
+  neg_asserts="$("${NIX[@]}" eval --json --apply '
+    vm:
+      let
+        badHttp = vm.extendModules {
+          modules = [{
+            hanzo.clusterVm = {
+              ociMirrorEndpoint = "http://oci.zt";
+              iamIssuer = "http://hanzo.id";
+              vmZapEndpoint = "unix:///run/containerd/containerd.sock";
+              quasarZapEndpoint = "http://127.0.0.1:2379";
+            };
+          }];
+        };
+        badSvcCluster = vm.extendModules {
+          modules = [{
+            hanzo.clusterVm.ociMirrorEndpoint = "https://git-ha.hanzo.svc.cluster.local:3031";
+          }];
+        };
+        badHanzoSvc = vm.extendModules {
+          modules = [{
+            hanzo.clusterVm.ociMirrorEndpoint = "https://git.hanzo.svc:3031";
+          }];
+        };
+        goodGitZt = vm.extendModules {
+          modules = [{
+            hanzo.clusterVm.ociMirrorEndpoint = "https://git.zt";
+          }];
+        };
+        failed = cfg: builtins.map (x: x.message) (builtins.filter (x: !x.assertion) cfg.config.assertions);
+      in {
+        http = failed badHttp;
+        svcCluster = failed badSvcCluster;
+        hanzoSvc = failed badHanzoSvc;
+        goodGitZt = failed goodGitZt;
+      }
+  ' "${REPO_ROOT}#nixosConfigurations.hanzo-os-cluster-vm-x86_64")"
+  echo "$neg_asserts" | grep -Fq "Plaintext http:// OCI mirror endpoints are forbidden; use Pure-PQ TLS 1.3 https://"
+  echo "$neg_asserts" | grep -Fq "Plaintext http:// IAM issuer is forbidden; use https://"
+  echo "$neg_asserts" | grep -Fq "vmZapEndpoint must use native binary ZAP (zap+unix:// or Pure-PQ zap+pq://)"
+  echo "$neg_asserts" | grep -Fq "quasarZapEndpoint must use Pure-PQ zap+pq://"
+  python3 -c '
+import json, sys
+d = json.loads(sys.argv[1])
+zt_msg = "ociMirrorEndpoint must use native Hanzo ZT Pure-PQ TLS 1.3 (https://*.zt, default https://oci.zt); .svc.cluster.local and .hanzo.svc DNS are forbidden"
+assert zt_msg in d["svcCluster"], d
+assert zt_msg in d["hanzoSvc"], d
+assert d["goodGitZt"] == [], d
+' "$neg_asserts"
+  ok "Verified Pure-PQ TLS 1.3, native .zt (rejecting .svc.cluster.local/.hanzo.svc), and native ZAP NixOS assertions"
+
   "${NIX[@]}" flake check "${REPO_ROOT}" --no-write-lock-file
   ok "nix flake check passed"
 else
-  echo "  [SKIP] nix not installed"
+  echo "  [SKIP] nix daemon unavailable"
 fi
 
 # 8. Optional real QEMU VM build & boot verification (aarch64 or x86_64)

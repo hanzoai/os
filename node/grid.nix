@@ -11,7 +11,7 @@ let
   cfg = config.hanzo.grid;
   registriesYaml = ''
     # Managed declaratively by Hanzo OS (hanzo.grid).
-    # Mirrors oci.hanzo.ai directly to the in-cluster registry (zero external hairpinning).
+    # Mirrors oci.hanzo.ai directly over native Hanzo ZT (https://oci.zt) (zero external hairpinning).
     mirrors:
       "oci.hanzo.ai":
         endpoint:
@@ -42,8 +42,8 @@ in
 
     ociMirrorEndpoint = lib.mkOption {
       type = lib.types.str;
-      default = "http://git.hanzo.svc.cluster.local:3030";
-      description = "In-cluster OCI mirror endpoint for oci.hanzo.ai.";
+      default = "https://oci.zt";
+      description = "Native Hanzo ZT Pure-PQ TLS 1.3 OCI mirror endpoint for oci.hanzo.ai (.svc.cluster.local forbidden).";
     };
 
     systemDefaultRegistry = lib.mkOption {
@@ -134,6 +134,27 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = !(lib.hasPrefix "http://" cfg.ociMirrorEndpoint);
+        message = "Plaintext http:// OCI mirror endpoints are forbidden; use Pure-PQ TLS 1.3 https://";
+      }
+      {
+        assertion =
+          !(lib.hasInfix ".svc.cluster.local" cfg.ociMirrorEndpoint)
+          && !(lib.hasInfix ".hanzo.svc" cfg.ociMirrorEndpoint)
+          && (builtins.match "^https://[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.zt(:[0-9]+)?(/.*)?$" cfg.ociMirrorEndpoint != null);
+        message = "ociMirrorEndpoint must use native Hanzo ZT Pure-PQ TLS 1.3 (https://*.zt, default https://oci.zt); .svc.cluster.local and .hanzo.svc DNS are forbidden";
+      }
+      {
+        assertion =
+          lib.hasPrefix "zap+unix://" cfg.vmZapEndpoint
+          || lib.hasPrefix "zap+pq://" cfg.vmZapEndpoint
+          || lib.hasPrefix "zap+tcp://" cfg.vmZapEndpoint;
+        message = "vmZapEndpoint must use native binary ZAP (zap+unix:// or Pure-PQ zap+pq://)";
+      }
+    ];
+
     environment.etc."hanzo/registries.yaml" = lib.mkDefault {
       text = registriesYaml;
       mode = "0644";

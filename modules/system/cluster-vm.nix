@@ -14,7 +14,7 @@ let
 
   registriesYaml = ''
     # Managed declaratively by Hanzo OS (hanzo.clusterVm).
-    # Mirrors oci.hanzo.ai directly to the in-cluster registry to avoid external hairpinning.
+    # Mirrors oci.hanzo.ai directly over native Hanzo ZT (https://oci.zt) to avoid external hairpinning.
     mirrors:
       "oci.hanzo.ai":
         endpoint:
@@ -118,8 +118,8 @@ in
 
     ociMirrorEndpoint = lib.mkOption {
       type = lib.types.str;
-      default = "http://git.hanzo.svc.cluster.local:3030";
-      description = "In-cluster OCI mirror endpoint for oci.hanzo.ai (eliminates external hairpinning).";
+      default = "https://oci.zt";
+      description = "Native Hanzo ZT Pure-PQ TLS 1.3 OCI mirror endpoint for oci.hanzo.ai (eliminates external hairpinning; .svc.cluster.local forbidden).";
     };
 
     systemDefaultRegistry = lib.mkOption {
@@ -158,6 +158,12 @@ in
       description = "Enable Quasar 5/5 consensus configuration in hanzod.";
     };
 
+    quasarZapEndpoint = lib.mkOption {
+      type = lib.types.str;
+      default = "zap+pq://127.0.0.1:9182";
+      description = "Pure-PQ Quasar ZAP consensus endpoint for hanzod.";
+    };
+
     k8sPackage = lib.mkOption {
       type = lib.types.package;
       default = pkgs.k3s;
@@ -171,6 +177,32 @@ in
       {
         assertion = lib.hasPrefix "/etc/" cfg.configDir;
         message = "hanzo.clusterVm.configDir must live under /etc/ (default: /etc/hanzo).";
+      }
+      {
+        assertion = !(lib.hasPrefix "http://" cfg.ociMirrorEndpoint);
+        message = "Plaintext http:// OCI mirror endpoints are forbidden; use Pure-PQ TLS 1.3 https://";
+      }
+      {
+        assertion =
+          !(lib.hasInfix ".svc.cluster.local" cfg.ociMirrorEndpoint)
+          && !(lib.hasInfix ".hanzo.svc" cfg.ociMirrorEndpoint)
+          && (builtins.match "^https://[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.zt(:[0-9]+)?(/.*)?$" cfg.ociMirrorEndpoint != null);
+        message = "ociMirrorEndpoint must use native Hanzo ZT Pure-PQ TLS 1.3 (https://*.zt, default https://oci.zt); .svc.cluster.local and .hanzo.svc DNS are forbidden";
+      }
+      {
+        assertion = !(lib.hasPrefix "http://" cfg.iamIssuer);
+        message = "Plaintext http:// IAM issuer is forbidden; use https://";
+      }
+      {
+        assertion =
+          lib.hasPrefix "zap+unix://" cfg.vmZapEndpoint
+          || lib.hasPrefix "zap+pq://" cfg.vmZapEndpoint
+          || lib.hasPrefix "zap+tcp://" cfg.vmZapEndpoint;
+        message = "vmZapEndpoint must use native binary ZAP (zap+unix:// or Pure-PQ zap+pq://)";
+      }
+      {
+        assertion = !cfg.quasarConsensus || lib.hasPrefix "zap+pq://" cfg.quasarZapEndpoint;
+        message = "quasarZapEndpoint must use Pure-PQ zap+pq://";
       }
     ];
 
@@ -215,7 +247,7 @@ in
     virtualisation.podman.enable = lib.mkForce false;
 
     environment.systemPackages = with pkgs; [
-      ca-certificates
+      cacert
       conntrack-tools
       coreutils
       curl
@@ -251,6 +283,7 @@ in
       HANZO_VM_RUNTIME = "hanzo-vm";
       HANZO_VM_ZAP_ENDPOINT = cfg.vmZapEndpoint;
       HANZO_QUASAR_QUORUM = lib.mkIf cfg.quasarConsensus "5/5";
+      HANZO_QUASAR_ZAP_ENDPOINT = cfg.quasarZapEndpoint;
       KUBECONFIG = "${cfg.configDir}/kubeconfig.yaml";
     };
 
@@ -271,6 +304,7 @@ in
     systemd.services.hanzod.environment = lib.mkIf cfg.quasarConsensus {
       HANZO_QUASAR_CONSENSUS = "1";
       HANZO_QUASAR_QUORUM = "5/5";
+      HANZO_QUASAR_ZAP_ENDPOINT = cfg.quasarZapEndpoint;
       HANZO_VM_ZAP_ENDPOINT = cfg.vmZapEndpoint;
     };
 
@@ -328,11 +362,11 @@ in
 
     networking.firewall.allowedTCPPorts = [
       22
-      2379
       2380
       2381
       3690
       6443
+      9182
       10250
     ];
 

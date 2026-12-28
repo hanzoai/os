@@ -380,21 +380,21 @@ in
     # 1. Core kernel memory, FD/inotify, network/SSE keepalive, THP, and MGLRU tuning
     {
       boot.kernel.sysctl = {
-        "vm.swappiness" = lib.mkDefault cfg.memory.swappiness;
-        "vm.vfs_cache_pressure" = lib.mkDefault cfg.memory.vfsCachePressure;
-        "vm.dirty_background_ratio" = lib.mkDefault cfg.memory.dirtyBackgroundRatio;
-        "vm.dirty_ratio" = lib.mkDefault cfg.memory.dirtyRatio;
-        "vm.watermark_scale_factor" = lib.mkDefault cfg.memory.watermarkScaleFactor;
-        "vm.page-cluster" = lib.mkDefault cfg.memory.pageCluster;
-        "vm.max_map_count" = lib.mkDefault cfg.memory.maxMapCount;
-        "fs.file-max" = lib.mkDefault cfg.limits.fileMax;
-        "fs.inotify.max_user_watches" = lib.mkDefault cfg.limits.inotifyMaxUserWatches;
-        "fs.inotify.max_user_instances" = lib.mkDefault cfg.limits.inotifyMaxUserInstances;
-        "net.core.rmem_max" = lib.mkDefault cfg.network.rmemMax;
-        "net.core.wmem_max" = lib.mkDefault cfg.network.wmemMax;
-        "net.ipv4.tcp_keepalive_time" = lib.mkDefault cfg.network.tcpKeepaliveTime;
-        "net.ipv4.tcp_keepalive_intvl" = lib.mkDefault cfg.network.tcpKeepaliveIntvl;
-        "net.ipv4.tcp_keepalive_probes" = lib.mkDefault cfg.network.tcpKeepaliveProbes;
+        "vm.swappiness" = lib.mkOverride 950 cfg.memory.swappiness;
+        "vm.vfs_cache_pressure" = lib.mkOverride 950 cfg.memory.vfsCachePressure;
+        "vm.dirty_background_ratio" = lib.mkOverride 950 cfg.memory.dirtyBackgroundRatio;
+        "vm.dirty_ratio" = lib.mkOverride 950 cfg.memory.dirtyRatio;
+        "vm.watermark_scale_factor" = lib.mkOverride 950 cfg.memory.watermarkScaleFactor;
+        "vm.page-cluster" = lib.mkOverride 950 cfg.memory.pageCluster;
+        "vm.max_map_count" = lib.mkOverride 950 cfg.memory.maxMapCount;
+        "fs.file-max" = lib.mkOverride 950 cfg.limits.fileMax;
+        "fs.inotify.max_user_watches" = lib.mkOverride 950 cfg.limits.inotifyMaxUserWatches;
+        "fs.inotify.max_user_instances" = lib.mkOverride 950 cfg.limits.inotifyMaxUserInstances;
+        "net.core.rmem_max" = lib.mkOverride 950 cfg.network.rmemMax;
+        "net.core.wmem_max" = lib.mkOverride 950 cfg.network.wmemMax;
+        "net.ipv4.tcp_keepalive_time" = lib.mkOverride 950 cfg.network.tcpKeepaliveTime;
+        "net.ipv4.tcp_keepalive_intvl" = lib.mkOverride 950 cfg.network.tcpKeepaliveIntvl;
+        "net.ipv4.tcp_keepalive_probes" = lib.mkOverride 950 cfg.network.tcpKeepaliveProbes;
       };
 
       # System-wide FD ceiling for KVM, hanzo-vm, and hanzod (eliminates ENFILE exhaustion)

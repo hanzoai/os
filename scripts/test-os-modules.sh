@@ -329,34 +329,57 @@ for export_needle in [
 
 cluster_vm_nix = (root / "modules/system/cluster-vm.nix").read_text()
 for needle in [
-    'http://git.hanzo.svc.cluster.local:3030',
+    'default = "https://oci.zt";',
     '"oci.hanzo.ai"',
     'zap+unix:///run/hanzo-vm/zap.sock',
+    'quasarZapEndpoint',
+    'zap+pq://127.0.0.1:9182',
+    'HANZO_QUASAR_ZAP_ENDPOINT',
+    '9182',
     '/etc/hanzo',
     '/var/lib/hanzo/k8s',
     'hanzo/registries.yaml',
     'hanzo/config.yaml',
     'make-ext4-fs.nix',
     'HANZO_QUASAR_QUORUM',
+    'Plaintext http:// OCI mirror endpoints are forbidden; use Pure-PQ TLS 1.3 https://',
+    'ociMirrorEndpoint must use native Hanzo ZT Pure-PQ TLS 1.3 (https://*.zt, default https://oci.zt); .svc.cluster.local and .hanzo.svc DNS are forbidden',
+    'Plaintext http:// IAM issuer is forbidden; use https://',
+    'vmZapEndpoint must use native binary ZAP (zap+unix:// or Pure-PQ zap+pq://)',
+    'quasarZapEndpoint must use Pure-PQ zap+pq://',
 ]:
     assert needle in cluster_vm_nix, f"missing {needle!r} in modules/system/cluster-vm.nix"
+assert "\n      2379\n" not in cluster_vm_nix, \
+    "legacy plaintext port 2379 must not be opened in modules/system/cluster-vm.nix"
 
 grid_nix = (root / "node/grid.nix").read_text()
 for needle in [
-    'http://git.hanzo.svc.cluster.local:3030',
+    'default = "https://oci.zt";',
     'zap+unix:///run/hanzo-vm/zap.sock',
     '/etc/hanzo',
     '/var/lib/hanzo/k8s',
     'hanzo/registries.yaml',
+    'Plaintext http:// OCI mirror endpoints are forbidden; use Pure-PQ TLS 1.3 https://',
+    'ociMirrorEndpoint must use native Hanzo ZT Pure-PQ TLS 1.3 (https://*.zt, default https://oci.zt); .svc.cluster.local and .hanzo.svc DNS are forbidden',
 ]:
     assert needle in grid_nix, f"missing {needle!r} in node/grid.nix"
 
+assert 'default = "https://oci.zt";' in hanzo_os_nix, \
+    "missing native https://oci.zt OCI mirror default in modules/system/hanzo-os.nix"
+assert '- "https://oci.zt"' in van_nix, \
+    "missing native https://oci.zt OCI mirror endpoint in hosts/van/default.nix"
+
+import re as _re
+svc_url_re = _re.compile(r'https?://[^\s"\']*\.(svc\.cluster\.local|hanzo\.svc|svc)\b')
 for check_dir in [root / "node", root / "hosts/evo", root / "hosts/van", root / "modules/system"]:
     for f in check_dir.rglob("*"):
         if f.is_file():
             txt = f.read_text()
             assert "/etc/rancher" not in txt, f"forbidden /etc/rancher reference in {f}"
             assert "/var/lib/rancher" not in txt, f"forbidden /var/lib/rancher reference in {f}"
+            sm = svc_url_re.search(txt)
+            assert sm is None, f"forbidden non-.zt .svc URL {sm.group(0)!r} in {f}"
+            assert "X25519MLKEM768" not in txt, f"forbidden hybrid X25519MLKEM768 in {f}"
 
 # 4. Guard against hardcoded secrets and private LAN IPs across node/, hosts/{evo,van}/, modules/system/.
 import re
