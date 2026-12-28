@@ -15,8 +15,8 @@
 #     android/admin on ghcr.io/hanzoai/sandbox, boundary on
 #     ghcr.io/hanzoai/boundary) - consumers name these by digest and tag,
 #     so a renamed entry here is a breaking change, not a tidy-up;
-#   * `docker buildx build --check` passes on both Dockerfiles, or hadolint
-#     does when docker is unavailable.
+#   * each build ends at final, with unique stage names and valid COPY sources;
+#   * a connected Buildx builder or an installed hadolint also checks both recipes.
 #
 # POSIX sh, no dependencies beyond awk/grep-class coreutils. Usage:
 #   sh scripts/test-sandbox-build.sh [repo-root]
@@ -154,14 +154,24 @@ fi
 rm -f "$tmpfile.images"
 
 # --- every COPY/ADD source exists ------------------------------------------
-# Prints context-relative COPY/ADD sources, one per line. COPY --from=<stage>
-# lines are skipped: their sources live in another stage, not the context.
+# Print context-relative sources and validate the local stage graph. These
+# recipes name their stages and only COPY from earlier stages.
 # Handles line continuations, --flag tokens, and the JSON-array form.
 copy_sources() {
   awk '
     function handle(buf,   b, n, i, t, count, has_from, parts, np) {
       b = buf
       sub(/^[ \t]+/, "", b)
+      if (b ~ /^FROM[ \t]/) {
+        n = split(b, parts, /[ \t]+/)
+        if (n != 4 || parts[3] != "AS" || parts[4] in stages) {
+          print "invalid or duplicate stage: " b > "/dev/stderr"
+          exit 1
+        }
+        last = parts[4]
+        stages[last] = 1
+        return
+      }
       if (b !~ /^(COPY|ADD)([ \t]|$)/) return
       sub(/^(COPY|ADD)[ \t]+/, "", b)
       if (substr(b, 1, 1) == "[") {
@@ -179,7 +189,15 @@ copy_sources() {
       for (i = 1; i <= n; i++) {
         t = toks[i]
         if (t == "") continue
-        if (t ~ /^--from(=|$)/) { has_from = 1; break }
+        if (t ~ /^--from(=|$)/) {
+          from = (t == "--from" ? toks[++i] : substr(t, 8))
+          if (!(from in stages) || from == last) {
+            print "invalid COPY stage: " from > "/dev/stderr"
+            exit 1
+          }
+          has_from = 1
+          break
+        }
         if (t ~ /^--/) continue
         count++; vals[count] = t
       }
@@ -198,13 +216,20 @@ copy_sources() {
       handle(buf)
       buf = ""
     }
-    END { if (buf != "") handle(buf) }
+    END {
+      if (buf != "") handle(buf)
+      if (last != "final") exit 1
+    }
   ' "$1"
 }
 
 for df in $dockerfiles; do
   [ -f "$root/$df" ] || continue
-  copy_sources "$root/$df" > "$tmpfile"
+  if ! copy_sources "$root/$df" > "$tmpfile"; then
+    fail "$df must use unique named stages, copy from earlier stages and end at final"
+    continue
+  fi
+  echo "ok: $df build stages"
   while IFS= read -r src; do
     [ -n "$src" ] || continue
     case "$src" in
@@ -280,7 +305,10 @@ else
 fi
 
 # --- docker buildx build --check, or hadolint ------------------------------
-if command -v docker >/dev/null 2>&1 && docker buildx version >/dev/null 2>&1; then
+# A native VM may include the Docker CLI without a daemon. A named remote
+# builder can still work. Once selected, any failure of --check is fatal.
+if command -v docker >/dev/null 2>&1 && docker buildx version >/dev/null 2>&1 &&
+    { [ -n "${BUILDX_BUILDER:-}" ] || docker info >/dev/null 2>&1; }; then
   for df in $dockerfiles; do
     [ -f "$root/$df" ] || continue
     echo "==> docker buildx build --check -f $df ."
@@ -301,7 +329,7 @@ elif command -v hadolint >/dev/null 2>&1; then
     fi
   done
 else
-  echo "note: docker (with buildx) and hadolint are both unavailable here, so the Dockerfile lint is SKIPPED, not passed. Run 'docker buildx build --check' on the builder that has docker."
+  echo "note: no connected Buildx builder or hadolint. External lint SKIPPED. Local stage and source checks ran."
 fi
 
 if [ "$failures" -ne 0 ]; then

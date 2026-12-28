@@ -16,6 +16,7 @@ Edit `LLM.md` directly. `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md` are relative s
 - `modules/system/` & `node/` — native Hanzo OS system modules (`hanzo-os.nix`, `headless.nix`, `iso.nix`, `mem-io-tuning.nix`, `host-hygiene.nix`, `accelerators.nix`, `native-services.nix`, `si-at-home.nix`) and Home Manager desktop module (`hanzo-desktop.nix`)
 - `.hanzo/workflows/os-overlay-ci.yml` — Factory Actions CI validating Hanzo OS system modules, Linux overlay lifecycle, shellcheck, and zero-legacy invariants
 - `scripts/test-os-modules.sh`, `scripts/test-linux-overlay.sh`, `tests/verify-os.sh` — validation suites
+- `scripts/test-sandbox-build.sh` validates build stages and sources inside native VM jobs. Buildx lint needs a reachable daemon or a named builder. Keep the host Docker socket outside the guest.
 
 ## Canonical Native Stack Invariants (2026-12)
 
