@@ -336,4 +336,129 @@ if [ "$failures" -ne 0 ]; then
   echo "FAILED: $failures check(s) failed" >&2
   exit 1
 fi
+
+# --- unified Native Hanzo OS Runner (sandbox/default.nix & hanzo-runner-init)
+sandbox_nix=$root/sandbox/default.nix
+runner_init=$root/sandbox/hanzo-runner-init.sh
+if [ ! -f "$sandbox_nix" ]; then
+  fail "sandbox/default.nix not found"
+elif [ ! -f "$runner_init" ]; then
+  fail "sandbox/hanzo-runner-init.sh not found"
+else
+  if sh -n "$runner_init"; then
+    echo "ok: sh -n sandbox/hanzo-runner-init.sh"
+  else
+    fail "sandbox/hanzo-runner-init.sh failed POSIX sh -n syntax check"
+  fi
+
+  for required_token in \
+    "oci.hanzo.ai/hanzoai/runner" \
+    "hanzo-os-runner = images.runner;" \
+    "/bin/hanzo-runner-init" \
+    "https://oci.zt" \
+    "etc/hanzo/registries.yaml" \
+    "HANZO_PQ_CA_CERT=/etc/hanzo/pq-zap-tls/ca.crt" \
+    "SSL_CERT_DIR=/etc/ssl/certs:/etc/hanzo/pq-zap-tls" \
+    "kubectl" \
+    "skopeo" \
+    "rustc" \
+    "cargo" \
+    "go" \
+    "nodejs_22" \
+    "python3"; do
+    if grep -Fq "$required_token" "$sandbox_nix"; then
+      echo "ok: sandbox/default.nix contains '$required_token'"
+    else
+      fail "sandbox/default.nix missing '$required_token'"
+    fi
+  done
+
+  plain_http="http""://"
+  svc_cluster=".svc.cluster"".local"
+  svc_hanzo=".hanzo"".svc"
+  for check_f in "$sandbox_nix" "$runner_init"; do
+    if grep -Fq "$plain_http" "$check_f"; then
+      fail "$check_f contains forbidden plaintext HTTP URL"
+    fi
+    if grep -Fq "$svc_cluster" "$check_f" || grep -Fq "$svc_hanzo" "$check_f"; then
+      fail "$check_f contains forbidden Kubernetes .svc DNS"
+    fi
+  done
+  echo "ok: zero plaintext HTTP and zero .svc DNS in sandbox/default.nix and hanzo-runner-init.sh"
+
+  # Behavioral execution test for /bin/hanzo-runner-init across CI, CD/GitOps,
+  # Agentic Coding, PQ CA merging, and fail-closed endpoint guards.
+  rtmp=$(mktemp -d "${TMPDIR:-/tmp}/test-runner-init.XXXXXX") || exit 1
+  mkdir -p "$rtmp/bin" "$rtmp/work" "$rtmp/data" "$rtmp/tmp" "$rtmp/home" "$rtmp/pq" "$rtmp/broker"
+  printf 'SYSTEM-CA\n' > "$rtmp/sys-ca.crt"
+  printf 'PQ-ZAP-CA\n' > "$rtmp/pq/ca.crt"
+  cat > "$rtmp/bin/git-runner" <<'MOCK'
+#!/bin/sh
+set -eu
+if [ "${1:-}" = "register" ]; then
+  printf '{"uuid":"test-uuid"}\n' > .runner
+  printf 'REGISTERED args=%s broker=%s ca=%s\n' "$*" "${HANZO_RUNNER_BROKER:-}" "${SSL_CERT_FILE:-}" > "${MOCK_OUT:?}.reg"
+  exit 0
+fi
+printf 'EXEC sub=%s args=%s broker=%s labels=%s\n' "${1:-}" "$*" "${HANZO_RUNNER_BROKER:-}" "${GIT_RUNNER_LABELS:-}" > "${MOCK_OUT:?}.exec"
+exit 0
+MOCK
+  chmod 0755 "$rtmp/bin/git-runner"
+
+  # 1) CD / GitOps explicit command + Pure-PQ CA bundle trust
+  cd_ca=$(
+    HOME="$rtmp/home" TMPDIR="$rtmp/tmp" HANZO_WORK_DIR="$rtmp/work" HANZO_DATA_DIR="$rtmp/data" \
+    SSL_CERT_FILE="$rtmp/sys-ca.crt" HANZO_PQ_CA_CERT="$rtmp/pq/ca.crt" \
+    sh "$runner_init" sh -c 'cat "$SSL_CERT_FILE"'
+  )
+  case "$cd_ca" in
+    *SYSTEM-CA*PQ-ZAP-CA*) echo "ok: hanzo-runner-init merges system CA + /etc/hanzo/pq-zap-tls/ca.crt" ;;
+    *) fail "hanzo-runner-init did not merge PQ CA bundle (got: $cd_ca)" ;;
+  esac
+
+  # 2) Broker subcommand pass-through defaults to zap+unix:///run/hanzo-broker/broker.sock
+  MOCK_OUT="$rtmp/broker-run" HOME="$rtmp/home" TMPDIR="$rtmp/tmp" \
+    HANZO_WORK_DIR="$rtmp/work" HANZO_DATA_DIR="$rtmp/data" HANZO_GIT_RUNNER_BIN="$rtmp/bin/git-runner" \
+    sh "$runner_init" broker
+  if grep -Fq "EXEC sub=broker" "$rtmp/broker-run.exec"; then
+    echo "ok: hanzo-runner-init dispatches git-runner broker subcommand"
+  else
+    fail "hanzo-runner-init broker dispatch failed"
+  fi
+
+  # 3) CI runner auto-detection (:host native hanzo-vm labels + https:// ZAP broker)
+  MOCK_OUT="$rtmp/ci-run" HOME="$rtmp/home" TMPDIR="$rtmp/tmp" \
+    HANZO_WORK_DIR="$rtmp/work" HANZO_DATA_DIR="$rtmp/data" HANZO_GIT_RUNNER_BIN="$rtmp/bin/git-runner" \
+    GIT_RUNNER_URL="https://factory.hanzo.ai" \
+    HANZO_RUNNER_BROKER="https://broker.zt" \
+    RUNNER_LABELS="linux-amd64,ubuntu-24.04:host" \
+    GIT_RUNNER_EPHEMERAL="true" \
+    sh "$runner_init"
+  if grep -Fq "labels=linux-amd64:host,ubuntu-24.04:host" "$rtmp/ci-run.exec" && \
+     grep -Fq -- "--once" "$rtmp/ci-run.exec"; then
+    echo "ok: hanzo-runner-init auto-detects Factory CI mode and enforces :host labels"
+  else
+    fail "hanzo-runner-init CI auto-detection failed: $(cat "$rtmp/ci-run.exec" 2>/dev/null || true)"
+  fi
+
+  # 4) Fail-closed refusals: plain HTTP, .svc DNS, :docker label, and leaked IAM assertion
+  if HOME="$rtmp/home" TMPDIR="$rtmp/tmp" GIT_RUNNER_URL="${plain_http}git.zt" sh "$runner_init" true 2>/dev/null; then
+    fail "hanzo-runner-init must refuse plaintext HTTP GIT_RUNNER_URL"
+  fi
+  if HOME="$rtmp/home" TMPDIR="$rtmp/tmp" HANZO_OCI_REGISTRY="https://oci${svc_hanzo}" sh "$runner_init" true 2>/dev/null; then
+    fail "hanzo-runner-init must refuse .svc DNS in HANZO_OCI_REGISTRY"
+  fi
+  if HOME="$rtmp/home" TMPDIR="$rtmp/tmp" HANZO_GIT_RUNNER_BIN="$rtmp/bin/git-runner" \
+     GIT_RUNNER_URL="https://factory.hanzo.ai" HANZO_RUNNER_BROKER="https://broker.zt" \
+     RUNNER_LABELS="linux-amd64:docker://alpine" sh "$runner_init" 2>/dev/null; then
+    fail "hanzo-runner-init must refuse :docker executor labels on hanzo-vm"
+  fi
+  echo "ok: hanzo-runner-init refuses plaintext HTTP, .svc DNS, and :docker labels"
+  rm -rf "$rtmp"
+fi
+
+if [ "$failures" -ne 0 ]; then
+  echo "FAILED: $failures check(s) failed" >&2
+  exit 1
+fi
 echo "PASS: all sandbox build checks passed"

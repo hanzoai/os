@@ -11,7 +11,7 @@ export PATH="/nix/var/nix/profiles/default/bin:${HOME}/.nix-profile/bin:${PATH}"
 echo "== hanzoai/os declarative module checks =="
 
 # 1. Verify bash syntax of helper scripts.
-for sh_file in "$root/node/scripts/"*.sh "$root/installers/migrate-evo-hanzo-os.sh" "$root/tests/distroless_test.sh"; do
+for sh_file in "$root/node/scripts/"*.sh "$root/installers/migrate-evo-hanzo-os.sh" "$root/tests/distroless_test.sh" "$root/sandbox/hanzo-runner-init.sh"; do
   [ -f "$sh_file" ] || continue
   bash -n "$sh_file"
   echo "ok: bash -n ${sh_file#$root/}"
@@ -311,6 +311,35 @@ for needle in [
     "pauseOnGameProcess = lib.mkDefault true;",
 ]:
     assert needle in gaming, f"missing {needle!r} in node/hw-gaming-pc.nix"
+
+sandbox_nix = (root / "sandbox/default.nix").read_text()
+runner_init_sh = (root / "sandbox/hanzo-runner-init.sh").read_text()
+for needle in [
+    '"oci.hanzo.ai/hanzoai/runner"',
+    "hanzo-os-runner = images.runner;",
+    "/bin/hanzo-runner-init",
+    "https://oci.zt",
+    "etc/hanzo/registries.yaml",
+    "HANZO_PQ_CA_CERT=/etc/hanzo/pq-zap-tls/ca.crt",
+    "SSL_CERT_DIR=/etc/ssl/certs:/etc/hanzo/pq-zap-tls",
+    "kubectl",
+    "skopeo",
+]:
+    assert needle in sandbox_nix, f"missing {needle!r} in sandbox/default.nix"
+for needle in [
+    "zap+unix:///run/hanzo-broker/broker.sock",
+    "/etc/hanzo/pq-zap-tls/ca.crt",
+    "https://oci.zt",
+    ":host",
+    "exec sleep infinity",
+]:
+    assert needle in runner_init_sh, f"missing {needle!r} in sandbox/hanzo-runner-init.sh"
+plain_scheme = "http" + "://"
+for sfile_name, stxt in [("sandbox/default.nix", sandbox_nix), ("sandbox/hanzo-runner-init.sh", runner_init_sh)]:
+    assert plain_scheme not in stxt, f"forbidden plaintext HTTP URL in {sfile_name}"
+    assert ".svc.cluster.local" not in stxt and ".hanzo.svc" not in stxt, f"forbidden .svc DNS in {sfile_name}"
+assert "runner = sandboxImages.runner;" in flake_nix and "hanzo-os-runner = sandboxImages.hanzo-os-runner;" in flake_nix, \
+    "flake.nix must export packages.<system>.runner and packages.<system>.hanzo-os-runner"
 
 for export_needle in [
     "siAtHome = ./node/si-at-home.nix;",

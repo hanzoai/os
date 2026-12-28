@@ -432,18 +432,21 @@
         };
       };
 
-      # Packages: Hanzo OS utilities + 99-app launchers + hanzod + cluster-vm rootfs + sandbox & distroless OCI images
+      # Packages: Hanzo OS utilities + 99-app launchers + hanzod + cluster-vm rootfs + unified runner/sandbox & distroless OCI images
       packages = forLinux (system: pkgs:
         let
           clusterVmCfg =
             if system == "aarch64-linux"
             then self.nixosConfigurations.hanzo-os-cluster-vm-aarch64
             else self.nixosConfigurations.hanzo-os-cluster-vm-x86_64;
+          sandboxImages = import ./sandbox { inherit pkgs; };
         in
         (import ./apps/packages { inherit pkgs; })
-        // (import ./sandbox { inherit pkgs; })
+        // sandboxImages
         // (import ./distroless { pkgs = nixpkgs-distroless.legacyPackages.${system}; })
         // {
+          runner = sandboxImages.runner;
+          hanzo-os-runner = sandboxImages.hanzo-os-runner;
           hanzo-os-cluster-vm = clusterVmCfg.config.system.build.hanzoVmBundle;
           hanzo-os-cluster-vm-rootfs = clusterVmCfg.config.system.build.hanzoVmRootfs;
         }
