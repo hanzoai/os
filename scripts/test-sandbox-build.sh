@@ -385,6 +385,14 @@ else
     fi
   done
   echo "ok: zero plaintext HTTP and zero .svc DNS in sandbox/default.nix and hanzo-runner-init.sh"
+  legacy_gr="git""-runner"
+  if grep -Fq "$legacy_gr" "$runner_init" "$sandbox_nix"; then
+    fail "forbidden legacy token '$legacy_gr' in sandbox/hanzo-runner-init.sh or sandbox/default.nix"
+  fi
+  if grep -Eq '^[[:space:]]*sleep[[:space:]]+[0-9"$]' "$runner_init"; then
+    fail "sandbox/hanzo-runner-init.sh must not contain sleep-based polling loops"
+  fi
+  echo "ok: canonical runner naming and zero sleep-based polling loops verified"
 
   # Behavioral execution test for /bin/hanzo-runner-init across CI, CD/GitOps,
   # Agentic Coding, PQ CA merging, and fail-closed endpoint guards.
@@ -392,7 +400,7 @@ else
   mkdir -p "$rtmp/bin" "$rtmp/work" "$rtmp/data" "$rtmp/tmp" "$rtmp/home" "$rtmp/pq" "$rtmp/broker"
   printf 'SYSTEM-CA\n' > "$rtmp/sys-ca.crt"
   printf 'PQ-ZAP-CA\n' > "$rtmp/pq/ca.crt"
-  cat > "$rtmp/bin/git-runner" <<'MOCK'
+  cat > "$rtmp/bin/runner" <<'MOCK'
 #!/bin/sh
 set -eu
 if [ "${1:-}" = "register" ]; then
@@ -400,10 +408,10 @@ if [ "${1:-}" = "register" ]; then
   printf 'REGISTERED args=%s broker=%s ca=%s\n' "$*" "${HANZO_RUNNER_BROKER:-}" "${SSL_CERT_FILE:-}" > "${MOCK_OUT:?}.reg"
   exit 0
 fi
-printf 'EXEC sub=%s args=%s broker=%s labels=%s\n' "${1:-}" "$*" "${HANZO_RUNNER_BROKER:-}" "${GIT_RUNNER_LABELS:-}" > "${MOCK_OUT:?}.exec"
+printf 'EXEC sub=%s args=%s broker=%s labels=%s\n' "${1:-}" "$*" "${HANZO_RUNNER_BROKER:-}" "${RUNNER_LABELS:-}" > "${MOCK_OUT:?}.exec"
 exit 0
 MOCK
-  chmod 0755 "$rtmp/bin/git-runner"
+  chmod 0755 "$rtmp/bin/runner"
 
   # 1) CD / GitOps explicit command + Pure-PQ CA bundle trust
   cd_ca=$(
@@ -418,21 +426,21 @@ MOCK
 
   # 2) Broker subcommand pass-through defaults to zap+unix:///run/hanzo-broker/broker.sock
   MOCK_OUT="$rtmp/broker-run" HOME="$rtmp/home" TMPDIR="$rtmp/tmp" \
-    HANZO_WORK_DIR="$rtmp/work" HANZO_DATA_DIR="$rtmp/data" HANZO_GIT_RUNNER_BIN="$rtmp/bin/git-runner" \
+    HANZO_WORK_DIR="$rtmp/work" HANZO_DATA_DIR="$rtmp/data" HANZO_RUNNER_BIN="$rtmp/bin/runner" \
     sh "$runner_init" broker
   if grep -Fq "EXEC sub=broker" "$rtmp/broker-run.exec"; then
-    echo "ok: hanzo-runner-init dispatches git-runner broker subcommand"
+    echo "ok: hanzo-runner-init dispatches runner broker subcommand"
   else
     fail "hanzo-runner-init broker dispatch failed"
   fi
 
   # 3) CI runner auto-detection (:host native hanzo-vm labels + https:// ZAP broker)
   MOCK_OUT="$rtmp/ci-run" HOME="$rtmp/home" TMPDIR="$rtmp/tmp" \
-    HANZO_WORK_DIR="$rtmp/work" HANZO_DATA_DIR="$rtmp/data" HANZO_GIT_RUNNER_BIN="$rtmp/bin/git-runner" \
-    GIT_RUNNER_URL="https://factory.hanzo.ai" \
+    HANZO_WORK_DIR="$rtmp/work" HANZO_DATA_DIR="$rtmp/data" HANZO_RUNNER_BIN="$rtmp/bin/runner" \
+    RUNNER_INSTANCE_URL="https://factory.hanzo.ai" \
     HANZO_RUNNER_BROKER="https://broker.zt" \
     RUNNER_LABELS="linux-amd64,ubuntu-24.04:host" \
-    GIT_RUNNER_EPHEMERAL="true" \
+    RUNNER_EPHEMERAL="true" \
     sh "$runner_init"
   if grep -Fq "labels=linux-amd64:host,ubuntu-24.04:host" "$rtmp/ci-run.exec" && \
      grep -Fq -- "--once" "$rtmp/ci-run.exec"; then
@@ -442,14 +450,14 @@ MOCK
   fi
 
   # 4) Fail-closed refusals: plain HTTP, .svc DNS, :docker label, and leaked IAM assertion
-  if HOME="$rtmp/home" TMPDIR="$rtmp/tmp" GIT_RUNNER_URL="${plain_http}git.zt" sh "$runner_init" true 2>/dev/null; then
-    fail "hanzo-runner-init must refuse plaintext HTTP GIT_RUNNER_URL"
+  if HOME="$rtmp/home" TMPDIR="$rtmp/tmp" RUNNER_INSTANCE_URL="${plain_http}git.zt" sh "$runner_init" true 2>/dev/null; then
+    fail "hanzo-runner-init must refuse plaintext HTTP RUNNER_INSTANCE_URL"
   fi
   if HOME="$rtmp/home" TMPDIR="$rtmp/tmp" HANZO_OCI_REGISTRY="https://oci${svc_hanzo}" sh "$runner_init" true 2>/dev/null; then
     fail "hanzo-runner-init must refuse .svc DNS in HANZO_OCI_REGISTRY"
   fi
-  if HOME="$rtmp/home" TMPDIR="$rtmp/tmp" HANZO_GIT_RUNNER_BIN="$rtmp/bin/git-runner" \
-     GIT_RUNNER_URL="https://factory.hanzo.ai" HANZO_RUNNER_BROKER="https://broker.zt" \
+  if HOME="$rtmp/home" TMPDIR="$rtmp/tmp" HANZO_RUNNER_BIN="$rtmp/bin/runner" \
+     RUNNER_INSTANCE_URL="https://factory.hanzo.ai" HANZO_RUNNER_BROKER="https://broker.zt" \
      RUNNER_LABELS="linux-amd64:docker://alpine" sh "$runner_init" 2>/dev/null; then
     fail "hanzo-runner-init must refuse :docker executor labels on hanzo-vm"
   fi

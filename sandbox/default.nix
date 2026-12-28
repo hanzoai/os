@@ -6,14 +6,14 @@
 # with zero Docker daemon, zero plain HTTP, and zero `.svc` DNS:
 #   - CI (`hanzo-ci`): `/bin/hanzo-runner-init` under `tini`, Pure-PQ ZAP broker
 #     (`zap+unix:///run/hanzo-broker/broker.sock`), `/etc/hanzo/pq-zap-tls/ca.crt`
-#     trust, and `:host` native VM execution via `git-runner` (`hanzo-runner`).
+#     trust, and `:host` native VM execution via `runner` (`hanzo-runner`).
 #   - CD & GitOps (`hanzo-cd` / `hanzo-build`): `kubectl`, `skopeo` preconfigured
 #     against Pure-PQ `https://oci.zt` (`/etc/hanzo/registries.yaml`), `git`,
-#     `openssh`, `jq`, `zstd`.
+#     `openssh`, `jq`, `zstd`, and native `runner oci-push`.
 #   - Agentic Coding (`/v1/dev`, `/v1/agent`, `hanzo dev`): `go`, `rustc`,
 #     `cargo`, `nodejs_22`, `python3`, `uv`, `gcc`, `gnumake`, `pkg-config`,
 #     `ripgrep`, `fd`, defaulting to idle `sleep infinity` when no CI env is set.
-{ pkgs, gitRunnerPkg ? null, hanzoCliPkg ? null }:
+{ pkgs, runnerPkg ? null, hanzoCliPkg ? null }:
 
 let
   inherit (pkgs) lib dockerTools buildEnv runCommand writeTextDir;
@@ -81,36 +81,36 @@ let
     ln -s /bin/hanzo-runner-init "$out/usr/local/bin/hanzo-runner-init"
   '';
 
-  # When a compiled first-party `git-runner` package is supplied, expose both
-  # `git-runner` and `hanzo-runner` in `/bin` and `/usr/local/bin` (matching
+  # When a compiled first-party `runner` package is supplied, expose both
+  # `runner` and `hanzo-runner` in `/bin` and `/usr/local/bin` (matching
   # apps/platform/broker.go). Otherwise install a fail-closed delegation stub
-  # that resolves `/run/hanzo-bin/git-runner` when bind-mounted by hanzo-vm.
+  # that resolves `/run/hanzo-bin/runner` when bind-mounted by hanzo-vm.
   runnerBinLinks =
-    if gitRunnerPkg != null then
+    if runnerPkg != null then
       runCommand "hanzo-runner-bins" { } ''
         mkdir -p "$out/bin" "$out/usr/local/bin"
-        ln -s "${gitRunnerPkg}/bin/git-runner" "$out/bin/git-runner"
-        ln -s "${gitRunnerPkg}/bin/git-runner" "$out/bin/hanzo-runner"
-        ln -s /bin/git-runner "$out/usr/local/bin/git-runner"
+        ln -s "${runnerPkg}/bin/runner" "$out/bin/runner"
+        ln -s "${runnerPkg}/bin/runner" "$out/bin/hanzo-runner"
+        ln -s /bin/runner "$out/usr/local/bin/runner"
         ln -s /bin/hanzo-runner "$out/usr/local/bin/hanzo-runner"
       ''
     else
       runCommand "hanzo-runner-host-shim" { } ''
         mkdir -p "$out/bin" "$out/usr/local/bin"
-        cat > "$out/bin/git-runner" <<'EOF'
+        cat > "$out/bin/runner" <<'EOF'
 #!/bin/sh
 set -eu
-for candidate in "''${HANZO_GIT_RUNNER_BIN:-}" /run/hanzo-bin/git-runner "''${HOME:-/home/sandbox}/.local/bin/git-runner"; do
+for candidate in "''${HANZO_RUNNER_BIN:-}" /run/hanzo-bin/runner "''${HOME:-/home/sandbox}/.local/bin/runner"; do
   if [ -n "$candidate" ] && [ -x "$candidate" ]; then
     exec "$candidate" "$@"
   fi
 done
-echo "git-runner: no baked or host-mounted (/run/hanzo-bin/git-runner) binary present" >&2
+echo "runner: no baked or host-mounted (/run/hanzo-bin/runner) binary present" >&2
 exit 127
 EOF
-        chmod 0755 "$out/bin/git-runner"
-        ln -s /bin/git-runner "$out/bin/hanzo-runner"
-        ln -s /bin/git-runner "$out/usr/local/bin/git-runner"
+        chmod 0755 "$out/bin/runner"
+        ln -s /bin/runner "$out/bin/hanzo-runner"
+        ln -s /bin/runner "$out/usr/local/bin/runner"
         ln -s /bin/hanzo-runner "$out/usr/local/bin/hanzo-runner"
       '';
 
