@@ -149,8 +149,7 @@ in
       {
         assertion =
           lib.hasPrefix "zap+unix://" cfg.vmZapEndpoint
-          || lib.hasPrefix "zap+pq://" cfg.vmZapEndpoint
-          || lib.hasPrefix "zap+tcp://" cfg.vmZapEndpoint;
+          || lib.hasPrefix "zap+pq://" cfg.vmZapEndpoint;
         message = "vmZapEndpoint must use native binary ZAP (zap+unix:// or Pure-PQ zap+pq://)";
       }
     ];

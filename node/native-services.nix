@@ -369,7 +369,7 @@ in
         {
           HANZO_HA_ENABLED = if cfg.hanzod.haEnabled then "1" else "0";
           HANZO_HA_BACKEND = "quasar";
-          HANZO_HA_ADAPTER = "kine";
+          HANZO_HA_ADAPTER = "zap-only";
           HANZO_HA_PROXY = if cfg.hanzod.haProxyEnabled then "1" else "0";
           HANZO_VM_RUNTIME = "hanzo-vm";
           HANZO_VFS_PROVIDER = "hanzoai/vfs";

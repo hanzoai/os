@@ -340,8 +340,7 @@ in
         {
           assertion =
             lib.hasPrefix "zap+unix://" cfg.kube.vmZapEndpoint
-            || lib.hasPrefix "zap+pq://" cfg.kube.vmZapEndpoint
-            || lib.hasPrefix "zap+tcp://" cfg.kube.vmZapEndpoint;
+            || lib.hasPrefix "zap+pq://" cfg.kube.vmZapEndpoint;
           message = "vmZapEndpoint must use native binary ZAP (zap+unix:// or Pure-PQ zap+pq://)";
         }
       ];

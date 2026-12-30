@@ -173,8 +173,11 @@ for needle in [
     "hanzo-enso",
     "hanzo-kai",
     "hanzo-zen",
+    'HANZO_HA_ADAPTER = "zap-only";',
 ]:
     assert needle in native, f"missing {needle!r} in node/native-services.nix"
+assert 'HANZO_HA_ADAPTER = "kine"' not in native, \
+    "legacy HANZO_HA_ADAPTER=kine is forbidden in node/native-services.nix"
 assert "network-online.target" not in native.replace("`network-online.target`", ""), \
     "native services must not require network-online.target for local-first boot"
 
@@ -380,8 +383,14 @@ for needle in [
     assert needle in cluster_vm_nix, f"missing {needle!r} in modules/system/cluster-vm.nix"
 assert "\n      2379\n" not in cluster_vm_nix, \
     "legacy plaintext port 2379 must not be opened in modules/system/cluster-vm.nix"
+assert "zap+tcp://" not in cluster_vm_nix, \
+    "plaintext zap+tcp:// must not be permitted in modules/system/cluster-vm.nix"
 
 grid_nix = (root / "node/grid.nix").read_text()
+assert "zap+tcp://" not in grid_nix, \
+    "plaintext zap+tcp:// must not be permitted in node/grid.nix"
+assert "zap+tcp://" not in hanzo_os_nix, \
+    "plaintext zap+tcp:// must not be permitted in modules/system/hanzo-os.nix"
 for needle in [
     'default = "https://oci.zt";',
     'zap+unix:///run/hanzo-vm/zap.sock',
