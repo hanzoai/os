@@ -221,6 +221,128 @@ bash "${REPO_ROOT}/installers/iso/build-iso.sh" aarch64 --dry-run > "${TMP_DIR}/
 grep -q "hanzo-os-iso-aarch64" "${TMP_DIR}/iso-build.log"
 ok "installers/iso/build-iso.sh aarch64 --dry-run"
 
+# 6b. Nix syntax parse checks & perf-io / hanzo-vfs / cluster-vm invariants
+step "6b. Nix parse checks & perf-io / hanzo-vfs / cluster-vm invariants"
+NIX_COUNT=0
+while IFS= read -r -d '' nf; do
+  NIX_COUNT=$((NIX_COUNT + 1))
+  if command -v nix-instantiate >/dev/null 2>&1; then
+    nix-instantiate --parse "$nf" >/dev/null
+  fi
+done < <(find "${REPO_ROOT}" -name '*.nix' -not -path '*/.git/*' -print0 | sort -z)
+if command -v nix-instantiate >/dev/null 2>&1; then
+  ok "nix-instantiate --parse passed on all ${NIX_COUNT} .nix files"
+else
+  echo "  [SKIP] nix-instantiate unavailable (${NIX_COUNT} .nix files discovered)"
+fi
+
+python3 - "${REPO_ROOT}" <<'PY'
+import pathlib, re, sys
+
+root = pathlib.Path(sys.argv[1])
+perf_io = (root / "modules/system/perf-io.nix").read_text(encoding="utf-8")
+cluster_vm = (root / "modules/system/cluster-vm.nix").read_text(encoding="utf-8")
+
+# Required SOTA perf-io, git, compile, and unified hanzo-vfs invariants
+required_perf_io = [
+    'KERNEL=="nvme*n*"',
+    'KERNEL=="vd*"',
+    'ATTR{queue/scheduler}="none"',
+    'ATTR{queue/nr_requests}=',
+    'ATTR{queue/nomerges}=',
+    'ATTR{queue/read_ahead_kb}=',
+    'if cfg.profile == "database" then 128 else 1024',
+    '"kernel.io_uring_disabled"',
+    '"fs.aio-max-nr"',
+    '"fs.file-max"',
+    '"fs.inotify.max_user_watches"',
+    '"fs.inotify.max_user_instances"',
+    '"noatime" "nodiratime" "lazytime"',
+    'zramSwap',
+    'default = "zstd"',
+    'default = 50;',
+    '"vm.swappiness"',
+    '"vm.vfs_cache_pressure"',
+    '"vm.dirty_background_ratio"',
+    '"vm.dirty_ratio"',
+    '"vm.dirty_expire_centisecs"',
+    '"vm.dirty_writeback_centisecs"',
+    '"vm.max_map_count"',
+    'transparent_hugepage=',
+    '/sys/kernel/mm/lru_gen/enabled',
+    'systemd.services.hanzo-mglru',
+    '"net.core.default_qdisc"',
+    'default = "fq"',
+    '"net.ipv4.tcp_congestion_control"',
+    'default = "bbr"',
+    '"net.ipv4.tcp_fastopen"',
+    '"net.ipv4.tcp_tw_reuse"',
+    '"net.core.somaxconn"',
+    '"net.core.netdev_max_backlog"',
+    '"net.core.rmem_max"',
+    '"net.core.wmem_max"',
+    '"net.ipv4.tcp_rmem"',
+    '"net.ipv4.tcp_wmem"',
+    '"net.netfilter.nf_conntrack_max"',
+    'environment.etc."gitconfig"',
+    'fsmonitor = true',
+    'untrackedCache = true',
+    'manyFiles = true',
+    'commitGraph = true',
+    'writeCommitGraph = true',
+    'preloadIndex = true',
+    'threads = 0',
+    'version = 2',
+    'version = HTTP/2',
+    'environment.etc."profile.d/hanzo-build-perf.sh"',
+    'pkgs.mold',
+    'pkgs.lld',
+    'pkgs.sccache',
+    'https://s3.zt:18901',
+    '/var/cache/hanzo-vfs/sccache',
+    'GOCACHE',
+    'GOMODCACHE',
+    'CARGO_HOME',
+    'BUN_INSTALL_CACHE_DIR',
+    '/run/hanzo-build',
+    'fsType = "tmpfs"',
+    'options.hanzo.vfs',
+    'default = "zap+pq://s3-ha.zt:18901"',
+    'default = "/etc/hanzo/pki/ca.crt"',
+    'default = "verify-full"',
+    'default = "/var/cache/hanzo-vfs"',
+    'default = "/var/lib/hanzo/vfs-journal"',
+    'systemd.services.hanzo-vfs',
+    'exec "$BIN" serve',
+    '--sslmode="${vfsCfg.sslMode}"',
+    '--ca-cert="${vfsCfg.caCert}"',
+]
+for needle in required_perf_io:
+    assert needle in perf_io, f"missing {needle!r} in modules/system/perf-io.nix"
+
+# Zero insecure TLS / plaintext ZAP / Rancher / Debian leaks in perf-io.nix and cluster-vm.nix
+forbidden_perf_io = [
+    "insecure-skip-tls-verify",
+    "sslmode=disable",
+    "zap+tcp://",
+    "/etc/rancher",
+    "/var/lib/rancher",
+    "X25519MLKEM768",
+]
+for bad in forbidden_perf_io:
+    assert bad not in perf_io, f"forbidden {bad!r} in modules/system/perf-io.nix"
+    assert bad not in cluster_vm, f"forbidden {bad!r} in modules/system/cluster-vm.nix"
+
+assert not re.search(r'(?i)\b(rancher|debian)\b', perf_io), "third-party Rancher/Debian leak in perf-io.nix"
+assert not re.search(r'(?i)\b(rancher|debian)\b', cluster_vm), "third-party Rancher/Debian leak in cluster-vm.nix"
+assert "http://" not in perf_io, "literal plaintext http:// URL forbidden in perf-io.nix"
+
+# cluster-vm.nix must import and enable perf-io.nix and hanzo.vfs
+for needle in ["./perf-io.nix", "hanzo.perfIo.enable", "hanzo.vfs", "caCert = lib.mkDefault cfg.caCertFile;"]:
+    assert needle in cluster_vm, f"missing {needle!r} in modules/system/cluster-vm.nix"
+PY
+ok "Verified perf-io.nix (io_uring, BBR, ZRAM, MGLRU, mold/lld/sccache, /etc/gitconfig, Pure-PQ hanzo-vfs) & zero insecure TLS / Rancher leaks"
+
 # 7. Nix flake evaluation across x86_64-linux, aarch64-linux, and darwin
 step "7. Nix flake evaluation (x86_64-linux, aarch64-linux, darwin)"
 if command -v nix >/dev/null 2>&1 && nix --extra-experimental-features "nix-command flakes" store info >/dev/null 2>&1; then
@@ -247,9 +369,14 @@ if command -v nix >/dev/null 2>&1 && nix --extra-experimental-features "nix-comm
     "nixosConfigurations.hanzo-os-cluster-vm-x86_64.config.hanzo.clusterVm.quasarZapEndpoint"
     "nixosConfigurations.hanzo-os-cluster-vm-x86_64.config.hanzo.clusterVm.caCertFile"
     "nixosConfigurations.hanzo-os-cluster-vm-x86_64.config.hanzo.clusterVm.caBundleFile"
+    "nixosConfigurations.hanzo-os-cluster-vm-x86_64.config.hanzo.perfIo.enable"
+    "nixosConfigurations.hanzo-os-cluster-vm-x86_64.config.hanzo.vfs.endpoint"
+    "nixosConfigurations.hanzo-os-cluster-vm-x86_64.config.hanzo.vfs.caCert"
     "nixosConfigurations.hanzo-os-cluster-vm-aarch64.config.hanzo.clusterVm.ociMirrorEndpoint"
     "nixosConfigurations.hanzo-os-cluster-vm-aarch64.config.hanzo.clusterVm.quasarZapEndpoint"
     "nixosConfigurations.hanzo-os-cluster-vm-aarch64.config.hanzo.clusterVm.caCertFile"
+    "nixosConfigurations.hanzo-os-cluster-vm-aarch64.config.hanzo.perfIo.enable"
+    "nixosConfigurations.hanzo-os-cluster-vm-aarch64.config.hanzo.vfs.endpoint"
     "nixosConfigurations.hanzo-os-iso-x86_64.config.isoImage.isoBaseName"
     "nixosConfigurations.hanzo-os-iso-aarch64.config.isoImage.isoBaseName"
     "homeConfigurations.hanzo.config.hanzo.desktop.theme"
@@ -301,18 +428,27 @@ if command -v nix >/dev/null 2>&1 && nix --extra-experimental-features "nix-comm
             hanzo.clusterVm.ociMirrorEndpoint = "https://git.zt";
           }];
         };
+        badVfs = vm.extendModules {
+          modules = [{
+            hanzo.vfs.endpoint = "https://s3.hanzo.svc.cluster.local:18901";
+            hanzo.perfIo.build.sccacheEndpoint = "http://s3.zt:18901";
+          }];
+        };
         failed = cfg: builtins.map (x: x.message) (builtins.filter (x: !x.assertion) cfg.config.assertions);
       in {
         http = failed badHttp;
         svcCluster = failed badSvcCluster;
         hanzoSvc = failed badHanzoSvc;
         goodGitZt = failed goodGitZt;
+        badVfs = failed badVfs;
       }
   ' "${REPO_ROOT}#nixosConfigurations.hanzo-os-cluster-vm-x86_64")"
   echo "$neg_asserts" | grep -Fq "Plaintext http:// OCI mirror endpoints are forbidden; use Pure-PQ TLS 1.3 https://"
   echo "$neg_asserts" | grep -Fq "Plaintext http:// IAM issuer is forbidden; use https://"
   echo "$neg_asserts" | grep -Fq "vmZapEndpoint must use native binary ZAP (zap+unix:// or Pure-PQ zap+pq://)"
   echo "$neg_asserts" | grep -Fq "quasarZapEndpoint must use Pure-PQ zap+pq://"
+  echo "$neg_asserts" | grep -Fq "hanzo.vfs.endpoint must use Pure-PQ ZAP over native Hanzo ZT"
+  echo "$neg_asserts" | grep -Fq "hanzo.perfIo.build.sccacheEndpoint must use Pure-PQ TLS 1.3 over native Hanzo ZT"
   python3 -c '
 import json, sys
 d = json.loads(sys.argv[1])

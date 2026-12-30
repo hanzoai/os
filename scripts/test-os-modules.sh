@@ -33,6 +33,7 @@ nix_files=(
   "$root/modules/system/hanzo-os.nix"
   "$root/modules/system/headless.nix"
   "$root/modules/system/cluster-vm.nix"
+  "$root/modules/system/perf-io.nix"
   "$root/modules/system/iso.nix"
   "$root/runtime/hanzod/default.nix"
   "$root/hardware/amd/default.nix"

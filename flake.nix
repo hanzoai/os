@@ -123,6 +123,7 @@
         hanzo-os = import ./modules/system/hanzo-os.nix;
         headless = import ./modules/system/headless.nix;
         clusterVm = import ./modules/system/cluster-vm.nix;
+        perfIo = import ./modules/system/perf-io.nix;
         iso = import ./modules/system/iso.nix;
         common = import ./modules/common;
         grid = import ./node/grid.nix;

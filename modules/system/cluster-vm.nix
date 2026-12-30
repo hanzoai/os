@@ -1,8 +1,8 @@
 # modules/system/cluster-vm.nix — Native Hanzo OS (declarative NixOS) cluster-node VM guest image.
-# Replaces Debian guest rootfs images inside hanzo-vm on Ubuntu/Linux hosts (dgx aarch64, evo/van x86_64).
+# Runs inside hanzo-vm on dgx (aarch64) and evo/van (x86_64).
 # Wires canonical /etc/hanzo & /var/lib/hanzo paths, local oci.hanzo.ai mirror (zero Cloudflare hairpin),
 # native hanzo-vm ZAP runtime (zap+unix:///run/hanzo-vm/zap.sock), hanzod (Quasar 5/5 consensus),
-# and de-Ranchered Hanzo Kubernetes (hanzoai/k3s).
+# native Hanzo Kubernetes (hanzoai/k3s), and SOTA I/O + unified hanzo-vfs tuning (perf-io.nix).
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, modulesPath, ... }:
 
@@ -58,11 +58,15 @@ let
         ./files/etc/hanzo/pki \
         ./files/var/lib/hanzo/k8s/server/tls/etcd \
         ./files/var/lib/hanzo/storage \
+        ./files/var/lib/hanzo/vfs \
+        ./files/var/lib/hanzo/vfs-journal \
+        ./files/var/cache/hanzo-vfs \
         ./files/var/lib/hanzo-zt \
         ./files/var/lib/kubelet \
         ./files/etc/cni/net.d \
         ./files/opt/cni/bin \
         ./files/run/hanzo-vm \
+        ./files/run/hanzo-build \
         ./files/run/hanzo-join \
         ./files/run/hanzo-guest \
         ./files/run/hanzo-bin \
@@ -90,6 +94,7 @@ in
   imports = [
     "${modulesPath}/profiles/minimal.nix"
     ./headless.nix
+    ./perf-io.nix
   ];
 
   options.hanzo.clusterVm = {
@@ -238,6 +243,12 @@ in
 
     security.pki.certificateFiles = cfg.caCertificateFiles;
 
+    hanzo.perfIo.enable = lib.mkDefault true;
+    hanzo.vfs = {
+      enable = lib.mkDefault true;
+      caCert = lib.mkDefault cfg.caCertFile;
+    };
+
     networking.hostName = lib.mkOverride 900 "hanzo-cluster-vm";
     networking.useDHCP = lib.mkDefault true;
 
@@ -272,7 +283,7 @@ in
       device = "/dev/vda";
       fsType = "ext4";
       autoResize = true;
-      options = [ "noatime" ];
+      options = [ "noatime" "nodiratime" "lazytime" ];
     };
 
     # Disable host-level podman inside the minimal cluster VM; workloads run via hanzo-vm ZAP CRI.
@@ -349,7 +360,7 @@ in
 
     # Wire native Hanzo Root CA (/etc/hanzo/pki/ca.crt) into the system trust bundle
     # and pre-seed /var/lib/hanzo/k8s/server/tls/ before hanzod or hanzo-k8s starts,
-    # eliminating any need for insecure-skip-tls-verify across the cluster VM.
+    # enforcing strict TLS verification across the cluster VM.
     systemd.services.hanzo-pki-trust = {
       description = "Hanzo Native Root CA Trust & Control-Plane TLS Seeding";
       wantedBy = [ "multi-user.target" ];
