@@ -55,7 +55,8 @@ let
     compressImage = false;
     populateImageCommands = ''
       mkdir -p ./files/etc/hanzo/config.yaml.d \
-        ./files/var/lib/hanzo/k8s \
+        ./files/etc/hanzo/pki \
+        ./files/var/lib/hanzo/k8s/server/tls/etcd \
         ./files/var/lib/hanzo/storage \
         ./files/var/lib/hanzo-zt \
         ./files/var/lib/kubelet \
@@ -114,6 +115,32 @@ in
       type = lib.types.str;
       default = "/var/lib/hanzo/k8s";
       description = "Canonical Hanzo Kubernetes state directory.";
+    };
+
+    pkiDir = lib.mkOption {
+      type = lib.types.str;
+      default = "/etc/hanzo/pki";
+      description = "Canonical native Hanzo Root CA and cluster PKI directory.";
+    };
+
+    caCertFile = lib.mkOption {
+      type = lib.types.str;
+      default = "${cfg.pkiDir}/ca.crt";
+      defaultText = lib.literalExpression ''"''${config.hanzo.clusterVm.pkiDir}/ca.crt"'';
+      description = "Native Hanzo Root CA trust anchor path inside the cluster VM.";
+    };
+
+    caBundleFile = lib.mkOption {
+      type = lib.types.str;
+      default = "${cfg.pkiDir}/ca-bundle.crt";
+      defaultText = lib.literalExpression ''"''${config.hanzo.clusterVm.pkiDir}/ca-bundle.crt"'';
+      description = "Combined system + native Hanzo Root CA trust bundle path.";
+    };
+
+    caCertificateFiles = lib.mkOption {
+      type = lib.types.listOf lib.types.path;
+      default = [ ];
+      description = "Declarative native Hanzo Root CA PEM files wired into security.pki.certificateFiles and /etc/hanzo/pki/ca.crt.";
     };
 
     ociMirrorEndpoint = lib.mkOption {
@@ -204,7 +231,13 @@ in
         assertion = !cfg.quasarConsensus || lib.hasPrefix "zap+pq://" cfg.quasarZapEndpoint;
         message = "quasarZapEndpoint must use Pure-PQ zap+pq://";
       }
+      {
+        assertion = lib.hasPrefix "/etc/" cfg.pkiDir;
+        message = "hanzo.clusterVm.pkiDir must live under /etc/ (default: /etc/hanzo/pki).";
+      }
     ];
+
+    security.pki.certificateFiles = cfg.caCertificateFiles;
 
     networking.hostName = lib.mkOverride 900 "hanzo-cluster-vm";
     networking.useDHCP = lib.mkDefault true;
@@ -260,6 +293,7 @@ in
       jq
       kubectl
       nftables
+      openssl
       procps
       socat
       util-linux
@@ -275,11 +309,22 @@ in
         text = clusterConfigYaml;
         mode = "0600";
       };
+    } // lib.optionalAttrs (cfg.caCertificateFiles != [ ]) {
+      "${lib.removePrefix "/etc/" cfg.caCertFile}" = {
+        text = lib.concatMapStrings (p: builtins.readFile p + "\n") cfg.caCertificateFiles;
+        mode = "0644";
+      };
     };
 
     environment.sessionVariables = {
       HANZO_CONFIG_DIR = cfg.configDir;
       HANZO_DATA_DIR = cfg.dataDir;
+      HANZO_PKI_DIR = cfg.pkiDir;
+      HANZO_CA_FILE = cfg.caCertFile;
+      HANZO_CA_BUNDLE = cfg.caBundleFile;
+      SSL_CERT_FILE = cfg.caBundleFile;
+      NIX_SSL_CERT_FILE = cfg.caBundleFile;
+      SSL_CERT_DIR = "/etc/ssl/certs:${cfg.pkiDir}";
       HANZO_VM_RUNTIME = "hanzo-vm";
       HANZO_VM_ZAP_ENDPOINT = cfg.vmZapEndpoint;
       HANZO_QUASAR_QUORUM = lib.mkIf cfg.quasarConsensus "5/5";
@@ -290,7 +335,10 @@ in
     systemd.tmpfiles.rules = [
       "d ${cfg.configDir} 0755 root root -"
       "d ${cfg.configDir}/config.yaml.d 0750 root root -"
+      "d ${cfg.pkiDir} 0755 root root -"
       "d ${cfg.dataDir} 0750 root root -"
+      "d ${cfg.dataDir}/server/tls 0700 root root -"
+      "d ${cfg.dataDir}/server/tls/etcd 0700 root root -"
       "d /var/lib/hanzo/storage 0755 root root -"
       "d /var/lib/hanzo-zt 0750 root root -"
       "d /run/hanzo-vm 0755 root root -"
@@ -300,8 +348,115 @@ in
       "d /run/hanzo-cni 0755 root root -"
     ];
 
-    # Export Quasar 5/5 consensus settings to hanzod inside the cluster VM.
-    systemd.services.hanzod.environment = lib.mkIf cfg.quasarConsensus {
+    # Wire native Hanzo Root CA (/etc/hanzo/pki/ca.crt) into the system trust bundle
+    # and pre-seed /var/lib/hanzo/k8s/server/tls/ before hanzod or hanzo-k8s starts,
+    # eliminating any need for insecure-skip-tls-verify across the cluster VM.
+    systemd.services.hanzo-pki-trust = {
+      description = "Hanzo Native Root CA Trust & Control-Plane TLS Seeding";
+      wantedBy = [ "multi-user.target" ];
+      before = [ "hanzod.service" "hanzo-k8s.service" "network-online.target" ];
+      requiredBy = [ "hanzo-k8s.service" ];
+      after = [ "local-fs.target" ];
+      path = with pkgs; [ coreutils openssl ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = pkgs.writeShellScript "hanzo-pki-trust-init" ''
+          set -euo pipefail
+          mkdir -p "${cfg.pkiDir}" /etc/ssl/certs
+
+          # Accept runtime-injected Hanzo Root CA from guest/join mounts if /etc/hanzo/pki/ca.crt is not yet populated.
+          if [ ! -s "${cfg.caCertFile}" ]; then
+            for src in /run/hanzo-guest/pki/ca.crt /run/hanzo-join/ca.crt; do
+              if [ -s "$src" ]; then
+                install -m 0644 "$src" "${cfg.caCertFile}"
+                break
+              fi
+            done
+          fi
+          if [ ! -s "${cfg.pkiDir}/ca.key" ]; then
+            for src in /run/hanzo-guest/pki/ca.key /run/hanzo-join/ca.key; do
+              if [ -s "$src" ]; then
+                install -m 0600 "$src" "${cfg.pkiDir}/ca.key"
+                break
+              fi
+            done
+          fi
+
+          # Assemble combined trust bundle (system CAs + native Hanzo Root CA).
+          SYS_BUNDLE="${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
+          TMP_BUNDLE="${cfg.caBundleFile}.tmp"
+          cp -f "$SYS_BUNDLE" "$TMP_BUNDLE"
+          if [ -s "${cfg.caCertFile}" ]; then
+            printf '\n' >> "$TMP_BUNDLE"
+            cat "${cfg.caCertFile}" >> "$TMP_BUNDLE"
+            ln -sfn "${cfg.caCertFile}" /etc/ssl/certs/hanzo-root-ca.pem
+          fi
+          chmod 0644 "$TMP_BUNDLE"
+          mv -f "$TMP_BUNDLE" "${cfg.caBundleFile}"
+
+          ${lib.optionalString (cfg.role == "server") ''
+            TLS_DIR="${cfg.dataDir}/server/tls"
+            mkdir -p "$TLS_DIR/etcd"
+            chmod 0700 "$TLS_DIR" "$TLS_DIR/etcd"
+
+            if [ -s "${cfg.caCertFile}" ]; then
+              install -m 0644 "${cfg.caCertFile}" "$TLS_DIR/hanzo-root-ca.crt"
+            fi
+
+            # 1. Pre-seed explicit CA pairs if provided under /etc/hanzo/pki or /run/hanzo-join/tls.
+            for rel in server-ca client-ca request-header-ca etcd/server-ca etcd/peer-ca; do
+              if [ ! -s "$TLS_DIR/$rel.crt" ] || [ ! -s "$TLS_DIR/$rel.key" ]; then
+                for base in "${cfg.pkiDir}" /run/hanzo-guest/pki /run/hanzo-join/tls; do
+                  if [ -s "$base/$rel.crt" ] && [ -s "$base/$rel.key" ]; then
+                    install -m 0644 "$base/$rel.crt" "$TLS_DIR/$rel.crt"
+                    install -m 0600 "$base/$rel.key" "$TLS_DIR/$rel.key"
+                    break
+                  fi
+                done
+              fi
+            done
+
+            # 2. If native Hanzo Root CA + private key are present, pre-seed subordinate CAs chained to /etc/hanzo/pki/ca.crt.
+            if [ -s "${cfg.caCertFile}" ] && [ -s "${cfg.pkiDir}/ca.key" ]; then
+              seed_sub_ca() {
+                local rel="$1" cn="$2"
+                if [ -s "$TLS_DIR/$rel.crt" ] && [ -s "$TLS_DIR/$rel.key" ]; then
+                  return 0
+                fi
+                local tmpdir
+                tmpdir="$(mktemp -d)"
+                openssl ecparam -name prime256v1 -genkey -noout -out "$tmpdir/sub.key"
+                openssl req -new -key "$tmpdir/sub.key" -subj "/O=Hanzo AI/CN=$cn" -out "$tmpdir/sub.csr"
+                printf 'basicConstraints=critical,CA:TRUE\nkeyUsage=critical,digitalSignature,keyEncipherment,keyCertSign\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always\n' > "$tmpdir/ext.cnf"
+                if openssl x509 -req -in "$tmpdir/sub.csr" \
+                  -CA "${cfg.caCertFile}" -CAkey "${cfg.pkiDir}/ca.key" -CAcreateserial \
+                  -out "$tmpdir/sub.crt" -days 3650 -sha256 -extfile "$tmpdir/ext.cnf" 2>/dev/null; then
+                  cat "$tmpdir/sub.crt" "${cfg.caCertFile}" > "$TLS_DIR/$rel.crt"
+                  chmod 0644 "$TLS_DIR/$rel.crt"
+                  install -m 0600 "$tmpdir/sub.key" "$TLS_DIR/$rel.key"
+                fi
+                rm -rf "$tmpdir"
+              }
+              seed_sub_ca "server-ca" "hanzo-server-ca"
+              seed_sub_ca "client-ca" "hanzo-client-ca"
+              seed_sub_ca "request-header-ca" "hanzo-request-header-ca"
+              seed_sub_ca "etcd/server-ca" "hanzo-etcd-server-ca"
+              seed_sub_ca "etcd/peer-ca" "hanzo-etcd-peer-ca"
+            fi
+          ''}
+        '';
+      };
+    };
+
+    # Export Quasar 5/5 consensus settings and native Hanzo CA bundle to hanzod inside the cluster VM.
+    systemd.services.hanzod.environment = {
+      HANZO_PKI_DIR = cfg.pkiDir;
+      HANZO_CA_FILE = cfg.caCertFile;
+      HANZO_CA_BUNDLE = cfg.caBundleFile;
+      SSL_CERT_FILE = cfg.caBundleFile;
+      SSL_CERT_DIR = "/etc/ssl/certs:${cfg.pkiDir}";
+    } // lib.optionalAttrs cfg.quasarConsensus {
       HANZO_QUASAR_CONSENSUS = "1";
       HANZO_QUASAR_QUORUM = "5/5";
       HANZO_QUASAR_ZAP_ENDPOINT = cfg.quasarZapEndpoint;
@@ -311,8 +466,8 @@ in
     systemd.services.hanzo-k8s = {
       description = "Hanzo Kubernetes Runtime (hanzo-k8s ${cfg.role} on Hanzo OS VM)";
       wantedBy = [ "multi-user.target" ];
-      after = [ "local-fs.target" "network-online.target" "hanzod.service" ];
-      wants = [ "local-fs.target" "network-online.target" ];
+      after = [ "local-fs.target" "hanzo-pki-trust.service" "network-online.target" "hanzod.service" ];
+      wants = [ "local-fs.target" "hanzo-pki-trust.service" "network-online.target" ];
       path = with pkgs; [
         conntrack-tools
         coreutils
@@ -330,6 +485,12 @@ in
       environment = {
         HANZO_CONFIG_DIR = cfg.configDir;
         HANZO_DATA_DIR = cfg.dataDir;
+        HANZO_PKI_DIR = cfg.pkiDir;
+        HANZO_CA_FILE = cfg.caCertFile;
+        HANZO_CA_BUNDLE = cfg.caBundleFile;
+        SSL_CERT_FILE = cfg.caBundleFile;
+        NIX_SSL_CERT_FILE = cfg.caBundleFile;
+        SSL_CERT_DIR = "/etc/ssl/certs:${cfg.pkiDir}";
         HANZO_VM_ZAP_ENDPOINT = cfg.vmZapEndpoint;
         KUBECONFIG = "${cfg.configDir}/kubeconfig.yaml";
       };
