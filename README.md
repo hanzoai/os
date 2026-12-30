@@ -2,6 +2,8 @@
 
 [![Open in Hanzo](https://hanzo.app/badges/open-in-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/hanzoai/os&ref=main&action=open) [![Edit with Hanzo](https://hanzo.app/badges/edit-with-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/hanzoai/os&ref=main&action=edit)
 
+**[Website](https://hanzo.ai/os)** · **[Documentation](https://docs.hanzo.ai/docs/os)** · **[Hanzo Platform](https://platform.hanzo.ai)**
+
 **One Sovereign OS, Multiple Foundations.**
 
 Hanzo OS is the declarative, agent-first operating system and desktop layer built on Nix, Hyprland, Quickshell, Home Manager, and `hanzod`. One unified desktop, theme system, shortcut map, and 99-app ecosystem runs identically across:
@@ -16,6 +18,15 @@ Hanzo OS is the declarative, agent-first operating system and desktop layer buil
 - **Native Stack (2026-12 Canonical)**: `hanzo-vm` (`/dev/kvm` single-binary VMM), `hanzoai/vfs` (S3-backed local disks), `hanzod` (`hanzo.service` / `hanzod.service`), `hanzo` CLI, `hanzo-os` CLI, `hanzo-engine`, and `hanzo-desktop`. All GPU/LLM workloads are scheduled and supervised via `hanzod` (zero out-of-band LLM daemons).
 - **IAM + Entitlement service + `hanzod` + Cloud ingress** own paid access, workspace boundaries (`personal` vs `business`), and licensing (aligned with the canonical 99-app catalog). Nix never bypasses or replaces entitlement gating.
 - **Strict License Firewall:** All first-party code and packaging in this repository is dual-licensed under `MIT OR Apache-2.0` (plus standard upstream Hyprland/Quickshell/Home Manager/Nix packages).
+
+## Pure-PQ ZAP & `.zt` Fabric
+
+Hanzo OS enforces post-quantum transport security and dark `.zt` internal service addressing from boot through every node service and microVM:
+
+- **Native Hanzo Root CA (`/etc/hanzo/pki/ca.crt`)**: System profiles and `modules/system/cluster-vm.nix` trust `/etc/hanzo/pki/ca.crt` natively and pre-seed control-plane PKI with FIPS 204 `ML-DSA-65` identities. Sovereign multi-arch distroless base images (`distroless/`) ship OpenSSL 3.5+ Pure-PQ (`MLKEM1024`, `ML-DSA-65`).
+- **Pure-PQ mTLS 1.3 (`zap+pq://`, `MLKEM1024` + `ML-DSA-65`)**: `hanzod` cluster coordination (`HANZO_HA_ADAPTER`) is locked to Pure-PQ binary ZAP (`zap+pq://`) and forbids plaintext `zap+tcp://` fail-closed across `hanzo-os.nix`, `cluster-vm.nix`, `node/grid.nix`, and `node/native-services.nix`.
+- **Local & MicroVM ZAP (`zap+unix://`, `zap+vsock://`)**: Desktop shell (`Quickshell`), `hanzod` MCP/ZAP daemons, and CI credential brokers (`zap+unix:///run/hanzo-broker/broker.sock`) communicate over host-private Unix sockets, while `hanzo-vm` guests communicate with host services over `zap+vsock://`.
+- **`.zt` Internal Service Identity (`os.zt`, `hanzod.zt`, `oci.zt`)**: Container image pulls mirror `oci.hanzo.ai` directly over native Hanzo ZT (`https://oci.zt`) with zero external hairpinning, and node services resolve internal cluster peers exclusively by `.zt` identity.
 
 ## Repository Layout
 
@@ -181,6 +192,12 @@ its generated `hardware-configuration.nix`:
   };
 }
 ```
+
+## Documentation & Platform
+
+- **Product**: [hanzo.ai/os](https://hanzo.ai/os)
+- **Docs**: [docs.hanzo.ai/docs/os](https://docs.hanzo.ai/docs/os)
+- **Console**: [platform.hanzo.ai](https://platform.hanzo.ai)
 
 ## License
 
