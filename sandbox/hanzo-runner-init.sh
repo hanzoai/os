@@ -33,18 +33,13 @@ reject_insecure_endpoint() {
   esac
 }
 
-# 1. Pure-PQ ZAP & TLS CA trust + bounded build defaults + /cache detection.
+# 1. Pure-PQ ZAP & TLS CA trust + bounded build defaults.
 export HANZO_VM_RUNTIME="${HANZO_VM_RUNTIME:-hanzo-vm}"
 export HANZO_OCI_REGISTRY="${HANZO_OCI_REGISTRY:-https://oci.zt}"
 export HANZO_PQ_CA_CERT="${HANZO_PQ_CA_CERT:-/etc/hanzo/pq-zap-tls/ca.crt}"
 export SSL_CERT_DIR="${SSL_CERT_DIR:-/etc/ssl/certs:/etc/hanzo/pq-zap-tls}"
 export GOFLAGS="${GOFLAGS:--p=2}"
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
-
-if [ -d "/cache" ]; then
-  export GOMODCACHE="${GOMODCACHE:-/cache/gomod}"
-  export PNPM_STORE_PATH="${PNPM_STORE_PATH:-/cache/pnpm}"
-fi
 
 base_ca="${SSL_CERT_FILE:-/etc/ssl/certs/ca-bundle.crt}"
 if [ -r "$HANZO_PQ_CA_CERT" ]; then
@@ -59,7 +54,6 @@ if [ -r "$HANZO_PQ_CA_CERT" ]; then
   export GIT_SSL_CAINFO="$merged_ca"
   export CURL_CA_BUNDLE="$merged_ca"
   export REQUESTS_CA_BUNDLE="$merged_ca"
-  export NODE_EXTRA_CA_CERTS="$HANZO_PQ_CA_CERT"
 elif [ -r "$base_ca" ]; then
   export SSL_CERT_FILE="$base_ca"
   export GIT_SSL_CAINFO="${GIT_SSL_CAINFO:-$base_ca}"
@@ -71,14 +65,9 @@ reject_insecure_endpoint "RUNNER_INSTANCE_URL" "${RUNNER_INSTANCE_URL:-}"
 reject_insecure_endpoint "RUNNER_URL" "${RUNNER_URL:-}"
 reject_insecure_endpoint "HANZO_RUNNER_BROKER" "${HANZO_RUNNER_BROKER:-}"
 
-# 3. Ensure writable workspace, state, temp directories, bounded guest linker
-#    parallelism, and shared read-only /cache mounts when present.
+# Keep writes inside the guest. The Cloud job supplies any private mount paths.
 export HOME="${HOME:-/home/sandbox}"
-export GOFLAGS="${GOFLAGS:--p=2}"
-export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
-[ -d /cache/gomod ] && export GOMODCACHE="${GOMODCACHE:-/cache/gomod}"
-[ -d /cache/cargo ] && export CARGO_HOME="${CARGO_HOME:-/cache/cargo}"
-[ -d /cache/pnpm ] && export PNPM_STORE_DIR="${PNPM_STORE_DIR:-/cache/pnpm}"
+export USER="${USER:-$(id -un)}"
 for d in \
   "${TMPDIR:-/tmp}" \
   "${HANZO_WORK_DIR:-/work}" \

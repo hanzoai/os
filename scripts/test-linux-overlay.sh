@@ -55,7 +55,7 @@ bash "${REPO_ROOT}/installers/linux/rollback.sh" --dry-run --host-overlay > "${T
 grep -q "apply-host-overlay.sh --rollback" "${TMP_DIR}/rollback.log"
 echo "ok: rollback.sh --dry-run --host-overlay"
 
-bash "${REPO_ROOT}/installers/linux/uninstall.sh" --dry-run --host-overlay > "${TMP_DIR}/uninstall.log"
+env -u USER bash "${REPO_ROOT}/installers/linux/uninstall.sh" --dry-run --host-overlay > "${TMP_DIR}/uninstall.log"
 grep -q "apply-host-overlay.sh --remove" "${TMP_DIR}/uninstall.log"
 echo "ok: uninstall.sh --dry-run --host-overlay"
 

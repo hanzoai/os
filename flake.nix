@@ -472,8 +472,10 @@
       checks = forLinux (system: pkgs:
         let
           hanzoPkgs = import ./apps/packages { inherit pkgs; };
+          tools = import ./sandbox/tools.nix { inherit pkgs; };
         in
         {
+          inherit (tools) compiler cache runnerBun tsgo;
           hanzo-os-cli = hanzoPkgs.hanzo-os;
           hanzo-app-launchers = hanzoPkgs.hanzo-app-launchers;
           hanzod = hanzoPkgs.hanzod;

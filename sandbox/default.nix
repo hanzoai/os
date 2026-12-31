@@ -11,7 +11,7 @@
 #     against Pure-PQ `https://oci.zt` (`/etc/hanzo/registries.yaml`), `git`,
 #     `openssh`, `jq`, `zstd`, and native `runner oci-push`.
 #   - Agentic Coding (`/v1/dev`, `/v1/agent`, `hanzo dev`): `go`, `rustc`,
-#     `cargo`, `nodejs_22`, `python3`, `uv`, `gcc`, `gnumake`, `pkg-config`,
+#     `cargo`, `bun`, `tsgo`, `python3`, `uv`, `gcc`, `gnumake`, `pkg-config`,
 #     `ripgrep`, `fd`, defaulting to idle `sleep infinity` when no CI env is set.
 { pkgs, runnerPkg ? null, hanzoCliPkg ? null }:
 
@@ -27,6 +27,8 @@ let
   home = "/home/${user}";
   work = "/work";
   dataDir = "/data";
+
+  inherit (import ./tools.nix { inherit pkgs; }) runnerBun tsgo compiler cache;
 
   # Shared across every class so `exec`, `dev`, `admin`, and `runner` share the
   # exact same base Nix store layers on disk and in the OCI registry.
@@ -55,16 +57,23 @@ let
     less
     procps
     tini
+    runnerBun
+    tsgo
   ];
 
   uvPackages = lib.optional (pkgs ? uv) pkgs.uv;
 
   devToolchain = (with pkgs; [
     python3
-    nodejs_22
-    go
+    compiler
+    cache
     gcc
     gnumake
+    bison
+    flex
+    zlib
+    zlib.dev
+    perl
     pkg-config
     rustc
     cargo
@@ -205,12 +214,12 @@ EOF
   '';
 
   toolchains = {
-    exec = (with pkgs; [ python3 nodejs_22 ]) ++ uvPackages;
+    exec = (with pkgs; [ python3 ]) ++ uvPackages;
     dev = devToolchain;
     desktop = with pkgs; [
       python3
-      nodejs_22
-      go
+      compiler
+      cache
       gcc
       gnumake
       (if xorg ? xvfb then xorg.xvfb else xorg.xorgserver)
@@ -265,6 +274,10 @@ EOF
         Env = [
           "PATH=${home}/.local/bin:/usr/local/bin:/bin"
           "HOME=${home}"
+          "USER=${user}"
+          "GOTOOLCHAIN=local"
+          "GOFLAGS=-p=2"
+          "CARGO_BUILD_JOBS=2"
           "HANZO_WORK_DIR=${work}"
           "HANZO_DATA_DIR=${dataDir}"
           "HANZO_VM_RUNTIME=hanzo-vm"
@@ -277,7 +290,7 @@ EOF
           "SSL_CERT_DIR=/etc/ssl/certs:/etc/hanzo/pq-zap-tls"
           "GIT_SSL_CAINFO=/etc/ssl/certs/ca-bundle.crt"
           "PIP_DISABLE_PIP_VERSION_CHECK=1"
-          "NPM_CONFIG_FUND=false"
+          "BUN_INSTALL_CACHE_DIR=${home}/.bun/install/cache"
         ];
         Labels = {
           "org.opencontainers.image.title" = "Hanzo OS (${class})";

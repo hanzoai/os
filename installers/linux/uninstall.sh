@@ -76,7 +76,7 @@ if [[ "$REMOVE_HOST_OVERLAY" -eq 1 ]]; then
 fi
 
 # 4. Restore GNOME default session in AccountsService if user was set to hanzo-desktop
-ACCOUNTS_FILE="/var/lib/AccountsService/users/${USER}"
+ACCOUNTS_FILE="/var/lib/AccountsService/users/$(id -un)"
 if [[ -r "$ACCOUNTS_FILE" ]] && grep -q 'hanzo-desktop' "$ACCOUNTS_FILE" 2>/dev/null; then
   log "Restoring default GNOME session in ${ACCOUNTS_FILE}"
   run sudo sed -i 's/hanzo-desktop/gnome/g' "$ACCOUNTS_FILE"

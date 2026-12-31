@@ -364,7 +364,8 @@ else
     "rustc" \
     "cargo" \
     "go" \
-    "nodejs_22" \
+    "runnerBun" \
+    "tsgo" \
     "python3"; do
     if grep -Fq "$required_token" "$sandbox_nix"; then
       echo "ok: sandbox/default.nix contains '$required_token'"
