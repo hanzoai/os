@@ -59,14 +59,14 @@ let
     tini
     runnerBun
     tsgo
+    compiler
+    cache
   ];
 
   uvPackages = lib.optional (pkgs ? uv) pkgs.uv;
 
   devToolchain = (with pkgs; [
     python3
-    compiler
-    cache
     gcc
     gnumake
     bison
@@ -218,8 +218,6 @@ EOF
     dev = devToolchain;
     desktop = with pkgs; [
       python3
-      compiler
-      cache
       gcc
       gnumake
       (if xorg ? xvfb then xorg.xvfb else xorg.xorgserver)

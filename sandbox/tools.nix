@@ -66,10 +66,10 @@ let
   # Fetch the fixed source at image build time, never in a job.
   cache = pkgs.stdenvNoCC.mkDerivation {
     pname = "hanzo-gocache";
-    version = "c74b0490c88e";
+    version = "c98de5eac28d";
     src = pkgs.fetchurl {
-      url = "https://factory.hanzo.ai/v1/repos/hanzoai/ci/archive/c74b0490c88e2cf74d7f62e7b7c5c83de8258c1c.tar.gz";
-      sha256 = "8055625ac8fbef07c2138ae07b480329e184ad7b535de49882211dee3afdd672";
+      url = "https://factory.hanzo.ai/v1/repos/hanzoai/ci/archive/c98de5eac28dd44c4eac27afe52971536830e134.tar.gz";
+      sha256 = "cb35a87b8c8a5f192aae8d2f73b1223804071b142da34dfa533be155e40277bd";
     };
     nativeBuildInputs = [ compiler ];
     env = {
