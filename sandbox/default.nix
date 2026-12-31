@@ -276,6 +276,7 @@ EOF
           "HOME=${home}"
           "USER=${user}"
           "GOTOOLCHAIN=local"
+          "GOCACHEPROG=/bin/gocache local"
           "GOFLAGS=-p=2"
           "CARGO_BUILD_JOBS=2"
           "HANZO_WORK_DIR=${work}"

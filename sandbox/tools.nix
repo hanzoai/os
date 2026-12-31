@@ -66,10 +66,10 @@ let
   # Fetch the fixed source at image build time, never in a job.
   cache = pkgs.stdenvNoCC.mkDerivation {
     pname = "hanzo-gocache";
-    version = "61eeb25d969e";
+    version = "c74b0490c88e";
     src = pkgs.fetchurl {
-      url = "https://factory.hanzo.ai/v1/repos/hanzoai/ci/archive/61eeb25d969e657d5c9e894d408d44d21f310a6d.tar.gz";
-      sha256 = "636e166f18961bfb6f152a955c022374089b480d466ee0c1ba6a29121c96140c";
+      url = "https://factory.hanzo.ai/v1/repos/hanzoai/ci/archive/c74b0490c88e2cf74d7f62e7b7c5c83de8258c1c.tar.gz";
+      sha256 = "8055625ac8fbef07c2138ae07b480329e184ad7b535de49882211dee3afdd672";
     };
     nativeBuildInputs = [ compiler ];
     env = {
@@ -79,10 +79,22 @@ let
       GOWORK = "off";
     };
     buildPhase = ''
-      GOCACHE="$TMPDIR/cache" go -C gocache build -p 2 -mod=readonly -trimpath -ldflags="-s -w" -o "$TMPDIR/gocache" .
+      GOCACHE="$TMPDIR/cache" go -C gocache build -p 2 -mod=readonly -trimpath -ldflags="-s -w -X main.imageDir=$out/share/hanzo/go" -o "$TMPDIR/gocache" .
     '';
     installPhase = ''
       install -Dm755 "$TMPDIR/gocache" "$out/bin/gocache"
+      # Seed only common standard packages, offline. Never capture a checkout.
+      GOCACHE="$TMPDIR/prime" GOCACHEPROG="$out/bin/gocache prime" \
+        go build -p 2 net/http/httptest testing archive/tar archive/zip
+      test -s "$out/share/hanzo/go/index"
+    '';
+    doInstallCheck = true;
+    installCheckPhase = ''
+      # An empty, distinct guest must read packages in place without compiling.
+      GOCACHE="$TMPDIR/empty" GOCACHEPROG="$out/bin/gocache local" \
+        go build -p 2 -x net/http/httptest testing archive/tar archive/zip 2>"$TMPDIR/trace"
+      if grep -F '/compile ' "$TMPDIR/trace"; then exit 1; fi
+      du -sh "$out/share/hanzo/go"
     '';
   };
 in
