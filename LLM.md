@@ -17,8 +17,7 @@ Edit `LLM.md` directly. `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md` are relative s
 - `.hanzo/workflows/os-overlay-ci.yml` — Factory Actions CI validating Hanzo OS system modules, Linux overlay lifecycle, shellcheck, and zero-legacy invariants
 - `sandbox/tools.nix` pins Go, the per-job Hanzo cache, Bun and native tsgo for both Linux architectures. Hanzo Factory and development guests import this one package set. Each job writes to its own workspace and home. The cache talks to the organization store only when IAM supplied access. `gocache prime` builds common standard packages into the immutable Nix output. Its install check rebuilds the targets using `gocache local` with an empty working cache and rejects any compile action.
 - `sandbox/default.nix` & `sandbox/hanzo-runner-init.sh` — unified Native Hanzo OS Runner (`packages.<system>.runner` / `hanzo-os-runner`) sharing reproducible Nix store layers with `exec`, `dev`, `desktop`, and `admin` across CI (`hanzo-ci` over `zap+unix:///run/hanzo-broker/broker.sock`), CD/GitOps (`kubectl` + `skopeo` over Pure-PQ `https://oci.zt`), and Agentic Coding (`/v1/dev`, `/v1/agent`) on `hanzo-vm`
-- `scripts/test-os-modules.sh`, `scripts/test-linux-overlay.sh`, `tests/verify-os.sh` — validation suites
-- `scripts/test-sandbox-build.sh` validates build stages and sources inside native VM jobs. Buildx lint needs a reachable daemon or a named builder. Keep the host Docker socket outside the guest.
+- Submit the current commit with `make test` or `make build`. Hanzo Factory runs `make check` on both native Linux architectures, including the installer dry runs, guest image checks and desktop registry. Nix builds use flake.lock. The Hanzo VM host supplies isolation.
 
 ## Canonical Native Stack Invariants (2026-12)
 

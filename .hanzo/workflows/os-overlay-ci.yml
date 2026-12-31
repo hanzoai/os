@@ -1,40 +1,32 @@
-name: Hanzo OS Overlay & Flake CI
-
+name: Hanzo OS
 on:
   push:
-    branches: [main]
+    branches: [main, fix/native-os]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  validate-overlay:
-    name: Validate Hanzo OS Linux Overlay, Flake & Security Hygiene
-    runs-on: linux-any
-    timeout-minutes: 15
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+    runs-on: linux-${{ matrix.arch }}
+    timeout-minutes: 35
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Validate declarative Hanzo OS & node modules
-        run: bash scripts/test-os-modules.sh
-
-      - name: Validate Hanzo OS Linux overlay, host drop-ins & zero-legacy invariants
-        run: bash scripts/test-linux-overlay.sh
-
-      - name: Validate Hanzo OS desktop, 99-app registry & non-destructive installers
-        run: bash tests/verify-os.sh
-
-      - name: Validate sovereign distroless base image invariants
-        run: bash tests/distroless_test.sh
-
-      - name: Validate sandbox build invariants
-        run: sh scripts/test-sandbox-build.sh
-
-      - name: Nix flake check (when Nix is available on runner)
-        run: |
-          export PATH="/nix/var/nix/profiles/default/bin:${HOME}/.nix-profile/bin:${PATH}"
-          if command -v nix >/dev/null 2>&1; then
-            nix --extra-experimental-features "nix-command flakes" flake check --no-write-lock-file
-          else
-            echo "note: nix not present on runner; static module & overlay checks already passed"
-          fi
+      - run: git init -q .
+      - run: git remote add origin https://factory.hanzo.ai/hanzoai/os.git
+      - name: Fetch the Hanzo Factory commit
+        env:
+          FACTORY_AUTH: 'Authorization: Bearer ${{ github.token }}'
+        run: git -c http.followRedirects=false --config-env=http.https://factory.hanzo.ai/hanzoai/os.git.extraHeader=FACTORY_AUTH fetch -q --no-tags --depth=1 origin "$GITHUB_SHA"
+      - run: git checkout -q --detach "$GITHUB_SHA"
+      - run: make check

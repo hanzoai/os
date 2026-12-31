@@ -7,7 +7,7 @@
 | Gate | Requirement | Verification Command / Evidence |
 | :--- | :--- | :--- |
 | **G1. Flake & Contracts** | 25.05 pins reconciled; `sandbox` (`exec`/`dev`/`desktop`/`admin`) and `nixosModules.grid` preserved | `nix flake check` |
-| **G2. Graphical Desktop (QEMU `x86_64`)** | `Hyprland` + `Quickshell` boot cleanly via `greetd`, render top bar & workspaces, capture Wayland screenshot, clean `poweroff` (`exit=0`) | `tests/verify-os.sh --vm` -> `tests/artifacts/vm-results-x86_64.json`, `tests/artifacts/hanzo-desktop-x86_64.png` |
+| **G2. Graphical desktop in Hanzo VM** | Hyprland and Quickshell are active in the isolated guest. Verify local chat and capture the Wayland desktop before shutdown. | `TestDesktopBoot` and a fresh PNG from the guest session |
 | **G3. Native `hanzod` + Fail-Closed Inference** | Native `hanzod` (`hanzoai/node` `v1.19.6`) + `hanzo-appd` (`127.0.0.1:3695`); no standby bridge substitute; HTTP `503 local_inference_unavailable` without engine; real streamed completion with local `llama-server` (`cloud_fallback: false`) | `tests/artifacts/local-inference-receipt.json`, `vm-results-x86_64.json` |
 | **G4. Local Bundle Serving & Entitlements** | `POST /v1/apps/install` + SHA-256 verification + `/apps/chat/` HTTP `200`; `hanzo-desktop-open` strict local-only by default (`--remote` opt-in); missing IAM entitlement fails closed (`exit 3`) | `vm-results-x86_64.json` (`open_chat_rc: 0`, `open_agents_rc: 3`) |
 | **G5. 99-App Qualification Matrix** | Honest accounting against `hanzo-inc/app#695` (`#589..#687`); no hosted URLs marked as local apps | `apps/registry/qualification-matrix.json` (`99 total`, `1 qualified_local`, `98 launcher_only_unbundled`) |

@@ -75,23 +75,12 @@ tests/          End-to-end validation suite + QEMU aarch64 boot verification
 
 ### Native Hanzo OS & Bootable ISO
 
-```bash
-# Evaluate all flake outputs (x86_64-linux & aarch64-linux)
-nix flake check
+Use `make test` for both native CPU architectures. `make build` submits the pushed commit to Hanzo Factory for the image build. The flake checks include the package closure and the static, C++ and base image profiles on a Nix guest.
 
-# Build & verify in QEMU (aarch64)
-./tests/verify-os.sh --vm
+Run the graphical check inside an isolated Hanzo VM after the desktop is ready. The test needs a fresh guest with loopback only and no configured model. It verifies local chat, entitlements and the standby response, then saves a Wayland screenshot.
 
-# Build bootable Hanzo OS ISO
-./installers/iso/build-iso.sh x86_64   # or aarch64
-
-# Switch or roll back a native Hanzo OS system profile
-hanzo-os switch github:hanzoai/os#hanzo-os
-hanzo-os rollback
-
-# Build & verify sovereign multi-arch Distroless base images (oci.hanzo.ai/hanzoai/os:{static,cc,base})
-nix build .#distroless-static .#distroless-cc .#distroless-base
-./tests/distroless_test.sh
+```console
+go test -run '^TestDesktopBoot$' -count=1 -args -desktop-output /tmp/hanzo-desktop.png
 ```
 
 ## SI @ Home
