@@ -4,7 +4,7 @@
 #
 # Usage:
 #   ./bench/os-bench.sh s1 --arm os1 --vm hanzo-vm --runs 30 [--out receipt.json]
-#   ./bench/os-bench.sh s4 --arm browser1_blink|browser1_firefox|browser2_ladybird \
+#   ./bench/os-bench.sh s4 --arm browser1|browser1_firefox|browser2 \
 #       --browser hanzo-browser --url http://127.0.0.1:18080/ --runs 10 [--out receipt.json]
 set -euo pipefail
 
@@ -66,9 +66,9 @@ case "$TRACK" in
     [ -n "$URL" ] || { echo "s4 requires --url <fixture-url>" >&2; exit 2; }
     command -v "$BROWSER_BIN" >/dev/null 2>&1 || { echo "missing browser binary: $BROWSER_BIN" >&2; exit 1; }
     case "$ARM" in
-      browser1_blink)    ENGINE="chrome" ;;
+      browser1|browser1_blink)    ENGINE="chrome" ;;
       browser1_firefox)  ENGINE="firefox" ;;
-      browser2_ladybird) ENGINE="ladybird" ;;
+      browser2) ENGINE="browser2" ;;
       *) echo "unsupported s4 arm: $ARM" >&2; exit 2 ;;
     esac
     i=1
