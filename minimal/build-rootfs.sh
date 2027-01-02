@@ -22,6 +22,7 @@ esac
 
 UBUNTU_VERSION="${UBUNTU_VERSION:-24.04.5}"
 HANZO_OS_INIT="${HANZO_OS_INIT:-minimal}"
+HANZO_OS_TRIM="${HANZO_OS_TRIM:-1}"
 ROOTFS_SIZE_MB="${ROOTFS_SIZE_MB:-512}"
 OUT_DIR="${OUT_DIR:-${SCRIPT_DIR}/out}"
 mkdir -p "$OUT_DIR"
@@ -53,12 +54,30 @@ tar -C "$ROOTFS" -xzf "${WORK}/${BASE_TAR}"
 DUMMY_DEB="$("${SCRIPT_DIR}/equivs/build-dummy-deb.sh" "${WORK}/hanzo-kernel-dummy_1.0.0_all.deb")"
 cp "$DUMMY_DEB" "${ROOTFS}/tmp/hanzo-kernel-dummy.deb"
 
-# Prevent apt from pulling recommended bloat (docs, stock kernels, manpages)
-mkdir -p "${ROOTFS}/etc/apt/apt.conf.d"
+# Prevent apt from pulling recommended bloat (docs, stock kernels, manpages, translations)
+mkdir -p "${ROOTFS}/etc/apt/apt.conf.d" "${ROOTFS}/etc/dpkg/dpkg.cfg.d"
 cat > "${ROOTFS}/etc/apt/apt.conf.d/99-hanzo-minimal" <<'EOF'
 APT::Install-Recommends "false";
 APT::Install-Suggests "false";
+Acquire::Languages "none";
 EOF
+
+if [ "$HANZO_OS_TRIM" = "1" ]; then
+  # Exclude docs, manpages, info, lintian, and non-English locales on all future dpkg unpacks
+  cat > "${ROOTFS}/etc/dpkg/dpkg.cfg.d/01-hanzo-nodoc" <<'EOF'
+path-exclude=/usr/share/doc/*
+path-include=/usr/share/doc/*/copyright
+path-exclude=/usr/share/man/*
+path-exclude=/usr/share/groff/*
+path-exclude=/usr/share/info/*
+path-exclude=/usr/share/lintian/*
+path-exclude=/usr/share/linda/*
+path-exclude=/usr/share/bug/*
+path-exclude=/usr/share/locale/*
+path-include=/usr/share/locale/locale.alias
+path-include=/usr/share/locale/en*
+EOF
+fi
 
 # Configure hostname + temporary host DNS for chroot apt downloads
 printf 'hanzo-os\n' > "${ROOTFS}/etc/hostname"
@@ -101,10 +120,42 @@ if [ "${HANZO_OS_INSTALL_CERTS:-1}" = "1" ]; then
   done
 fi
 
+if [ "$HANZO_OS_TRIM" = "1" ]; then
+  # Trim docs/man/info/locales/completions/caches while keeping apt, dpkg, CA certs & copyright files
+  find "${ROOTFS}/usr/share/doc" -mindepth 2 -maxdepth 2 ! -name copyright -exec rm -rf {} + 2>/dev/null || true
+  rm -rf \
+    "${ROOTFS}/usr/share/man"/* \
+    "${ROOTFS}/usr/share/info"/* \
+    "${ROOTFS}/usr/share/groff"/* \
+    "${ROOTFS}/usr/share/lintian"/* \
+    "${ROOTFS}/usr/share/linda"/* \
+    "${ROOTFS}/usr/share/bug"/* \
+    "${ROOTFS}/usr/share/bash-completion"/* \
+    "${ROOTFS}/usr/share/zsh"/* \
+    "${ROOTFS}/var/cache/apt/archives"/*.deb \
+    "${ROOTFS}/var/cache/apt/archives/partial"/* \
+    "${ROOTFS}/var/cache/apt"/*.bin \
+    "${ROOTFS}/var/cache/debconf"/*-old \
+    "${ROOTFS}/var/lib/apt/lists"/* \
+    "${ROOTFS}/var/log"/*.log \
+    "${ROOTFS}/var/log/apt"/* \
+    "${ROOTFS}/tmp"/* \
+    "${ROOTFS}/var/tmp"/* 2>/dev/null || true
+  if [ -d "${ROOTFS}/usr/share/locale" ]; then
+    find "${ROOTFS}/usr/share/locale" -mindepth 1 -maxdepth 1 \
+      ! -name locale.alias ! -name 'en*' -exec rm -rf {} + 2>/dev/null || true
+  fi
+fi
+
+# Reset machine-id so each booted microVM generates a unique identity
+if [ -f "${ROOTFS}/etc/machine-id" ]; then
+  : > "${ROOTFS}/etc/machine-id"
+fi
+
 printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > "${ROOTFS}/etc/resolv.conf"
 
 OUT_TAR="${OUT_DIR}/hanzo-os-minimal-${UBUNTU_VERSION}-${DEB_ARCH}-${HANZO_OS_INIT}.tar.gz"
-tar -C "$ROOTFS" -czf "$OUT_TAR" .
+tar -C "$ROOTFS" -cf - . | gzip -9 > "$OUT_TAR"
 
 OUT_EXT4="${OUT_DIR}/hanzo-os-minimal-${UBUNTU_VERSION}-${DEB_ARCH}-${HANZO_OS_INIT}.ext4"
 if command -v mkfs.ext4 >/dev/null 2>&1; then

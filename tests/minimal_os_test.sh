@@ -20,14 +20,17 @@ require_line() {
 for flag in \
   "# CONFIG_MODULES is not set" \
   "CONFIG_CC_OPTIMIZE_FOR_SIZE=y" \
+  "CONFIG_DEBUG_INFO_NONE=y" \
   "CONFIG_BINFMT_ELF=y" \
   "CONFIG_BINFMT_SCRIPT=y" \
+  "CONFIG_FUTEX=y" \
+  "CONFIG_POSIX_TIMERS=y" \
   "CONFIG_PROC_FS=y" \
   "CONFIG_SYSFS=y" \
   "CONFIG_DEVTMPFS=y" \
+  "CONFIG_SHMEM=y" \
   "CONFIG_TMPFS=y" \
   "CONFIG_UNIX98_PTYS=y" \
-  "CONFIG_DEVPTS_FS=y" \
   "CONFIG_FILE_LOCKING=y" \
   "CONFIG_MULTIUSER=y" \
   "CONFIG_NAMESPACES=y" \
@@ -51,13 +54,18 @@ for flag in \
   "CONFIG_VIRTIO_BLK=y" \
   "CONFIG_VIRTIO_NET=y" \
   "CONFIG_VIRTIO_FS=y" \
+  "CONFIG_VIRTIO_MMIO_CMDLINE_DEVICES=y" \
   "CONFIG_VIRTIO_VSOCKETS=y"; do
   require_line "$COMMON" "$flag"
 done
 
 require_line "$ARM64" "CONFIG_ARM64=y"
-require_line "$ARM64" "CONFIG_ARCH_VIRT=y"
+require_line "$ARM64" "CONFIG_OF=y"
+require_line "$ARM64" "CONFIG_ARM_AMBA=y"
+require_line "$ARM64" "CONFIG_PCI_HOST_GENERIC=y"
 require_line "$X86" "CONFIG_64BIT=y"
+require_line "$X86" "CONFIG_DMI=y"
+require_line "$X86" "CONFIG_DMIID=y"
 require_line "$X86" "CONFIG_KVM_GUEST=y"
 require_line "$X86" "CONFIG_PVH=y"
 

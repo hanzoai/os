@@ -7,9 +7,11 @@
 # CONFIG_MODULES is not set
 
 # Size optimization (~2-4 MB compressed Image/bzImage)
+# Note: tinyconfig enables EXPERT (which selects DEBUG_KERNEL) and SLUB_TINY;
+# DEBUG_INFO_NONE=y strips all DWARF debug info; disable SLUB_TINY to keep fast per-CPU slab caches.
 CONFIG_CC_OPTIMIZE_FOR_SIZE=y
-# CONFIG_DEBUG_KERNEL is not set
-# CONFIG_DEBUG_INFO is not set
+CONFIG_DEBUG_INFO_NONE=y
+# CONFIG_SLUB_TINY is not set
 # CONFIG_FTRACE is not set
 # CONFIG_KPROBES is not set
 # CONFIG_PROFILING is not set
@@ -21,12 +23,18 @@ CONFIG_BINFMT_ELF=y
 CONFIG_BINFMT_SCRIPT=y
 CONFIG_SYSVIPC=y
 CONFIG_POSIX_MQUEUE=y
+CONFIG_POSIX_TIMERS=y
+CONFIG_FUTEX=y
+CONFIG_FUTEX_PI=y
+CONFIG_ADVISE_SYSCALLS=y
+CONFIG_MEMBARRIER=y
 CONFIG_NO_HZ_IDLE=y
 CONFIG_HIGH_RES_TIMERS=y
 CONFIG_PREEMPT_VOLUNTARY=y
-CONFIG_HZ_100=y
+CONFIG_HZ_250=y
 CONFIG_SYSCTL=y
 CONFIG_PRINTK=y
+CONFIG_PRINTK_TIME=y
 
 # dpkg locking, _apt sandbox privilege drop & namespaces
 CONFIG_FILE_LOCKING=y
@@ -41,11 +49,10 @@ CONFIG_KEYS=y
 CONFIG_SECCOMP=y
 CONFIG_SECCOMP_FILTER=y
 
-# PTYs & console (mandatory for apt/dpkg terminal allocation)
+# PTYs & console (mandatory for apt/dpkg terminal allocation; devpts is unconditional in 6.12)
 CONFIG_TTY=y
 CONFIG_VT=y
 CONFIG_UNIX98_PTYS=y
-CONFIG_DEVPTS_FS=y
 CONFIG_HVC_DRIVER=y
 
 # systemd & .deb daemon hook syscalls
@@ -70,17 +77,22 @@ CONFIG_FHANDLE=y
 CONFIG_AIO=y
 CONFIG_IO_URING=y
 
-# Filesystems (ext4 rootfs, overlayfs, virtio-fs, pseudo-fs)
+# Filesystems (ext4 rootfs, overlayfs, virtio-fs, tmpfs, pseudo-fs)
+# SHMEM=y is required by TMPFS=y when starting from tinyconfig.
 CONFIG_BLOCK=y
 CONFIG_BLK_DEV=y
 CONFIG_BLK_DEV_INITRD=y
+CONFIG_RD_GZIP=y
 CONFIG_EXT4_FS=y
 CONFIG_EXT4_FS_POSIX_ACL=y
+CONFIG_EXT4_FS_SECURITY=y
 CONFIG_EXT4_USE_FOR_EXT2=y
 CONFIG_OVERLAY_FS=y
 CONFIG_FUSE_FS=y
+CONFIG_SHMEM=y
 CONFIG_TMPFS=y
 CONFIG_TMPFS_POSIX_ACL=y
+CONFIG_TMPFS_XATTR=y
 CONFIG_PROC_FS=y
 CONFIG_PROC_SYSCTL=y
 CONFIG_SYSFS=y
@@ -88,10 +100,9 @@ CONFIG_DEVTMPFS=y
 CONFIG_DEVTMPFS_MOUNT=y
 CONFIG_CONFIGFS_FS=y
 
-# Networking (apt downloads, DNS, Unix domain sockets for ZAP UDS)
+# Networking (apt downloads, DNS, Unix domain sockets for ZAP UDS; loopback is built-in with NET)
 CONFIG_NET=y
 CONFIG_NETDEVICES=y
-CONFIG_LOOPBACK=y
 CONFIG_PACKET=y
 CONFIG_UNIX=y
 CONFIG_INET=y
@@ -116,6 +127,7 @@ CONFIG_CRYPTO_GCM=y
 CONFIG_VIRTIO=y
 CONFIG_VIRTIO_PCI=y
 CONFIG_VIRTIO_MMIO=y
+CONFIG_VIRTIO_MMIO_CMDLINE_DEVICES=y
 CONFIG_VIRTIO_MENU=y
 CONFIG_VIRTIO_BLK=y
 CONFIG_VIRTIO_NET=y
@@ -133,6 +145,11 @@ CONFIG_VIRTIO_VSOCKETS_COMMON=y
 # CONFIG_VSOCKETS_LOOPBACK is not set
 
 # Strip unused desktop/legacy hardware subsystems
+# CONFIG_ETHERNET is not set
+# CONFIG_SERIO is not set
+# CONFIG_INPUT_KEYBOARD is not set
+# CONFIG_INPUT_MOUSE is not set
+# CONFIG_HID_SUPPORT is not set
 # CONFIG_SOUND is not set
 # CONFIG_USB_SUPPORT is not set
 # CONFIG_WLAN is not set
@@ -141,18 +158,13 @@ CONFIG_VIRTIO_VSOCKETS_COMMON=y
 # CONFIG_ATA is not set
 # CONFIG_DRM is not set
 # CONFIG_FB is not set
-# CONFIG_VGA_CONSOLE is not set
-# CONFIG_SELINUX is not set
 # CONFIG_AUDIT is not set
 # CONFIG_SWAP is not set
 # CONFIG_NFS_FS is not set
 # CONFIG_CIFS is not set
 # CONFIG_BTRFS_FS is not set
 # CONFIG_XFS_FS is not set
-# CONFIG_PCMCIA is not set
 # CONFIG_HWMON is not set
-# CONFIG_THERMAL is not set
 # CONFIG_WATCHDOG is not set
 # CONFIG_MEDIA_SUPPORT is not set
-# CONFIG_POWER_SUPPLY is not set
 # CONFIG_MD is not set

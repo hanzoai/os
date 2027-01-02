@@ -1,23 +1,43 @@
 #!/bin/sh
-# Minimal PID-1 init for Hanzo OS microVM (~170ms cold boot; HANZO_OS_INIT=minimal).
-# Mounts virtual filesystems required by apt, dpkg, and hanzod, then hands off.
+# Minimal PID-1 init for Hanzo OS microVM (HANZO_OS_INIT=minimal).
+# Mounts virtual filesystems required by apt, dpkg, and hanzod with minimal forks,
+# then execs hanzod (or the requested command / /bin/sh).
 set -eu
 
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 export HOME="/root"
 
-mountpoint -q /proc    || mount -t proc proc /proc
-mountpoint -q /sys     || mount -t sysfs sysfs /sys
-mountpoint -q /dev     || mount -t devtmpfs devtmpfs /dev
-mkdir -p /dev/pts /dev/shm /run /tmp /var/tmp
-mountpoint -q /dev/pts || mount -t devpts -o gid=5,mode=620 devpts /dev/pts
-mountpoint -q /dev/shm || mount -t tmpfs tmpfs /dev/shm
-mountpoint -q /run     || mount -t tmpfs -o mode=755 tmpfs /run
-mountpoint -q /tmp     || mount -t tmpfs tmpfs /tmp
+# Zero-fork sentinel checks before mounting core pseudo-filesystems
+[ -e /proc/self ]  || mount -t proc -o nodev,noexec,nosuid proc /proc
+[ -d /sys/kernel ] || mount -t sysfs -o nodev,noexec,nosuid sysfs /sys
+[ -c /dev/null ]   || mount -t devtmpfs -o mode=0755 devtmpfs /dev
 
-hostname hanzo-os 2>/dev/null || true
-if command -v ip >/dev/null 2>&1; then
+mkdir -p /dev/pts /dev/shm /run /tmp /var/tmp /sys/fs/cgroup
+mount -t devpts -o gid=5,mode=620,noexec,nosuid devpts /dev/pts 2>/dev/null || true
+mount -t tmpfs -o mode=1777,nosuid,nodev tmpfs /dev/shm 2>/dev/null || true
+mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run 2>/dev/null || true
+mount -t tmpfs -o mode=1777,nosuid,nodev tmpfs /tmp 2>/dev/null || true
+mount -t cgroup2 -o nsdelegate,memory_recursiveprot cgroup2 /sys/fs/cgroup 2>/dev/null \
+  || mount -t cgroup2 cgroup2 /sys/fs/cgroup 2>/dev/null || true
+chmod 1777 /var/tmp 2>/dev/null || true
+
+# Ensure rootfs is writable if kernel mounted ro
+mount -o remount,rw / 2>/dev/null || true
+
+# Set hostname without spawning external binary when /proc/sys/kernel/hostname exists
+if [ -r /etc/hostname ] && [ -w /proc/sys/kernel/hostname ]; then
+  read -r _hn < /etc/hostname || _hn="hanzo-os"
+  printf '%s\n' "${_hn:-hanzo-os}" > /proc/sys/kernel/hostname 2>/dev/null || true
+else
+  hostname hanzo-os 2>/dev/null || true
+fi
+
+if [ -x /sbin/ip ] || [ -x /usr/sbin/ip ]; then
   ip link set lo up 2>/dev/null || true
+fi
+
+if [ "$#" -gt 0 ]; then
+  exec "$@"
 fi
 
 if [ -x /usr/local/bin/hanzod ] && [ "${HANZO_INIT_SKIP_DAEMON:-0}" != "1" ]; then
