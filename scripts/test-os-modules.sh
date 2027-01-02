@@ -366,9 +366,9 @@ for needle in [
     '"oci.hanzo.ai"',
     'zap+unix:///run/hanzo-vm/zap.sock',
     'quasarZapEndpoint',
-    'zap+pq://127.0.0.1:9182',
+    'zap+pq://local.zt:9999',
     'HANZO_QUASAR_ZAP_ENDPOINT',
-    '9182',
+    '9999',
     '/etc/hanzo',
     '/var/lib/hanzo/k8s',
     'hanzo/registries.yaml',
@@ -382,8 +382,9 @@ for needle in [
     'quasarZapEndpoint must use Pure-PQ zap+pq://',
 ]:
     assert needle in cluster_vm_nix, f"missing {needle!r} in modules/system/cluster-vm.nix"
-assert "\n      2379\n" not in cluster_vm_nix, \
-    "legacy plaintext port 2379 must not be opened in modules/system/cluster-vm.nix"
+for retired_port in ("2379", "2380", "9181", "9182", "9651", "9998"):
+    assert f"\n      {retired_port}\n" not in cluster_vm_nix, \
+        f"retired port {retired_port} must not be opened in modules/system/cluster-vm.nix"
 assert "zap+tcp://" not in cluster_vm_nix, \
     "plaintext zap+tcp:// must not be permitted in modules/system/cluster-vm.nix"
 

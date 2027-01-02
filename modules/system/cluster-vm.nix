@@ -192,8 +192,8 @@ in
 
     quasarZapEndpoint = lib.mkOption {
       type = lib.types.str;
-      default = "zap+pq://127.0.0.1:9182";
-      description = "Pure-PQ Quasar ZAP consensus endpoint for hanzod.";
+      default = "zap+pq://local.zt:9999";
+      description = "Unified Pure-PQ ZAP consensus endpoint for hanzod (multiplexed over *.zt :9999).";
     };
 
     k8sPackage = lib.mkOption {
@@ -533,11 +533,10 @@ in
 
     networking.firewall.allowedTCPPorts = [
       22
-      2380
       2381
       3690
       6443
-      9182
+      9999
       10250
     ];
 

@@ -188,7 +188,6 @@ in
     enable = lib.mkDefault true;
     allowedTCPPorts = [
       22    # SSH
-      2380  # Quasar consensus ZAP transport
       2381  # Kine metrics/health
       3690  # hanzod
       5432  # PG18 local/replication
@@ -196,8 +195,7 @@ in
       6443  # hanzo-kube Kubernetes API
       8000  # Hanzo Cloud production
       8002  # Hanzo Cloud testnet
-      9182  # Pure-PQ Quasar ZAP
-      9653  # Hanzo Cloud ZAP
+      9999  # Unified Pure-PQ ZAP (multiplexed over *.zt)
       10250 # kubelet
     ];
   };
