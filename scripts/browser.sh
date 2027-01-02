@@ -12,7 +12,7 @@
 #
 # LOOPBACK ONLY. A remote debugging port controls every page the browser holds,
 # cookies included, so it is bound to 127.0.0.1 and reached only inside the
-# sandbox or through hanzod :9999 ZAP, never through the pod network.
+# sandbox or through hanzod host.zt:9999 Pure-PQ ZAP, never through the pod network.
 #
 # THE PERSON SEES A BROWSER AND CAN TAKE IT OVER. It runs as an ordinary window,
 # maximized, with its tabs and address bar so a person watching an agent can
