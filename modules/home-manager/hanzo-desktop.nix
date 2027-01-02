@@ -107,6 +107,12 @@ in
       default = 3690;
       description = "Localhost port for hanzod intelligence & app daemon.";
     };
+
+    enableBrowser = lib.mkOption {
+      type = lib.types.bool;
+      default = isLinux;
+      description = "Install Firefox as the default Hanzo OS browser with ai.hanzo.zap native messaging and hanzo-browser Firefox BiDi defaults.";
+    };
   };
 
   config = lib.mkIf cfg.enable (lib.mkMerge [
@@ -128,6 +134,9 @@ in
       ]
       ++ lib.optionals isLinux [
         hanzoPkgs.hanzo-build
+      ]
+      ++ lib.optionals (isLinux && cfg.enableBrowser) [
+        firefox
       ]
       ++ lib.optionals (isLinux && cfg.enableHyprland) ([
         hanzoPkgs.hanzo-session
@@ -174,10 +183,25 @@ in
         "quickshell/hanzo/AgentOverlay.qml".source = ../../desktop/quickshell/AgentOverlay.qml;
       };
 
+      home.file = lib.optionalAttrs (isLinux && cfg.enableBrowser) {
+        ".mozilla/native-messaging-hosts/ai.hanzo.zap.json".text = builtins.toJSON {
+          name = "ai.hanzo.zap";
+          description = "Hanzo ZAP native messaging bridge (hanzod :9999)";
+          path = "/usr/local/bin/hanzo-zap-host";
+          type = "stdio";
+          allowed_extensions = [ "hanzo-ai@hanzo.ai" ];
+        };
+      };
+
       home.sessionVariables = {
         HANZO_DESKTOP_THEME = cfg.theme;
         HANZO_WORKSPACE_PROFILE = cfg.workspaceProfile;
         HANZOD_URL = "http://127.0.0.1:${toString cfg.hanzodPort}";
+      }
+      // lib.optionalAttrs cfg.enableBrowser {
+        BROWSER = "firefox";
+        HANZO_BROWSER_ENGINE = "firefox";
+        HANZO_BROWSER_ZAP_URL = "zap://127.0.0.1:9999";
       }
       // lib.optionalAttrs cfg.preserveHostGpuDrivers {
         HANZO_PRESERVE_HOST_DRIVERS = "1";
