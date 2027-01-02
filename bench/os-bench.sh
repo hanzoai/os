@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # HIP-1656 Project Seijaku paired benchmark harness (os1/browser1 vs os2/browser2).
-# Zero Python; emits deterministic hanzo.seijaku.bench_receipt.v1 JSON receipts.
+# Zero Python; emits deterministic hanzo.os_bench.receipt.v1 JSON receipts.
 #
 # Usage:
-#   ./bench/seijaku-bench.sh s1 --arm os1 --vm hanzo-vm --runs 30 [--out receipt.json]
-#   ./bench/seijaku-bench.sh s4 --arm browser1_blink|browser1_firefox|browser2_ladybird \
+#   ./bench/os-bench.sh s1 --arm os1 --vm hanzo-vm --runs 30 [--out receipt.json]
+#   ./bench/os-bench.sh s4 --arm browser1_blink|browser1_firefox|browser2_ladybird \
 #       --browser hanzo-browser --url http://127.0.0.1:18080/ --runs 10 [--out receipt.json]
 set -euo pipefail
 
@@ -20,7 +20,7 @@ RUNS=10
 CPUS=2
 MEM_MB=512
 OUT_FILE=""
-REPO_SHA="${SEIJAKU_REPO_SHA:-unknown}"
+REPO_SHA="${OS_BENCH_REPO_SHA:-unknown}"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -73,7 +73,7 @@ case "$TRACK" in
     esac
     i=1
     while [ "$i" -le "$RUNS" ]; do
-      SESSION="seijaku-${ARM}-${i}-$$"
+      SESSION="os-bench-${ARM}-${i}-$$"
       t0="$(now_ns)"
       "$BROWSER_BIN" --session "$SESSION" --engine "$ENGINE" open "$URL" >/dev/null 2>&1
       "$BROWSER_BIN" --session "$SESSION" snapshot >/dev/null 2>&1
@@ -113,7 +113,7 @@ EOF
 SAMPLES_JSON="$(awk 'BEGIN{printf "["} NR>1{printf ","} {printf "%s",$1} END{printf "]"}' "$TMP_SAMPLES")"
 
 BODY="$(cat <<EOF
-{"schema":"hanzo.seijaku.bench_receipt.v1","hip":"HIP-1656","timestamp":"${TS}","track":"${TRACK_ID}","arm":"${ARM}","repo_sha":"${REPO_SHA}","arch":"${ARCH}","host_kernel":"${HOST_KERNEL}","cpus":${CPUS},"memory_mb":${MEM_MB},"host_load_1m":${HOST_LOAD},"n":${RUNS},"samples_ms":${SAMPLES_JSON},"min_ms":${MIN_MS},"median_ms":${MEDIAN_MS},"mean_ms":${MEAN_MS},"p95_ms":${P95_MS},"max_ms":${MAX_MS}}
+{"schema":"hanzo.os_bench.receipt.v1","hip":"HIP-1656","timestamp":"${TS}","track":"${TRACK_ID}","arm":"${ARM}","repo_sha":"${REPO_SHA}","arch":"${ARCH}","host_kernel":"${HOST_KERNEL}","cpus":${CPUS},"memory_mb":${MEM_MB},"host_load_1m":${HOST_LOAD},"n":${RUNS},"samples_ms":${SAMPLES_JSON},"min_ms":${MIN_MS},"median_ms":${MEDIAN_MS},"mean_ms":${MEAN_MS},"p95_ms":${P95_MS},"max_ms":${MAX_MS}}
 EOF
 )"
 
