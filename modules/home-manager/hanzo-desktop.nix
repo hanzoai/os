@@ -186,7 +186,7 @@ in
       home.file = lib.optionalAttrs (isLinux && cfg.enableBrowser) {
         ".mozilla/native-messaging-hosts/ai.hanzo.zap.json".text = builtins.toJSON {
           name = "ai.hanzo.zap";
-          description = "Hanzo Pure-PQ ZAP native messaging bridge (host.zt:9999)";
+          description = "Hanzo Pure-PQ ZAP native messaging bridge (local UDS / *.zt :9999)";
           path = "/usr/local/bin/hanzo-zap-host";
           type = "stdio";
           allowed_extensions = [ "hanzo-ai@hanzo.ai" ];
@@ -201,8 +201,7 @@ in
       // lib.optionalAttrs cfg.enableBrowser {
         BROWSER = "firefox";
         HANZO_BROWSER_ENGINE = "firefox";
-        HANZO_BROWSER_ZAP_URL = "zap://host.zt:9999";
-        HANZO_ZAP_ADDR = "host.zt:9999";
+        HANZO_BROWSER_ZAP_SOCKET = "${config.home.homeDirectory}/.hanzo/node/hanzod.zap.sock";
       }
       // lib.optionalAttrs cfg.preserveHostGpuDrivers {
         HANZO_PRESERVE_HOST_DRIVERS = "1";
