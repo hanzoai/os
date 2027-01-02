@@ -201,6 +201,7 @@ in
       // lib.optionalAttrs cfg.enableBrowser {
         BROWSER = "firefox";
         HANZO_BROWSER_ENGINE = "firefox";
+        HANZO_BROWSER_IDLE_TIMEOUT_MS = "0";
         HANZO_BROWSER_ZAP_SOCKET = "${config.home.homeDirectory}/.hanzo/node/hanzod.zap.sock";
       }
       // lib.optionalAttrs cfg.preserveHostGpuDrivers {
