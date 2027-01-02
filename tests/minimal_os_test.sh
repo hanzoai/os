@@ -65,6 +65,7 @@ require_line "$X86" "CONFIG_PVH=y"
 bash -n "$ROOT/minimal/build-kernel.sh"
 bash -n "$ROOT/minimal/build-rootfs.sh"
 bash -n "$ROOT/minimal/equivs/build-dummy-deb.sh"
+bash -n "$ROOT/bench/seijaku-bench.sh"
 sh -n "$ROOT/minimal/init/hanzo-init"
 
 # 3. Build and inspect hanzo-kernel-dummy .deb when dpkg-deb is available
