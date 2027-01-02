@@ -24,8 +24,7 @@ Hanzo OS is the declarative, agent-first operating system and desktop layer buil
 Hanzo OS enforces post-quantum transport security and dark `.zt` internal service addressing from boot through every node service and microVM:
 
 - **Native Hanzo Root CA (`/etc/hanzo/pki/ca.crt`)**: System profiles and `modules/system/cluster-vm.nix` trust `/etc/hanzo/pki/ca.crt` natively and pre-seed control-plane PKI with FIPS 204 `ML-DSA-65` identities. Sovereign multi-arch distroless base images (`distroless/`) ship OpenSSL 3.5+ Pure-PQ (`MLKEM1024`, `ML-DSA-65`).
-- **Pure-PQ mTLS 1.3 (`zap+pq://`, `MLKEM1024` + `ML-DSA-65`)**: `hanzod` cluster coordination (`HANZO_HA_ADAPTER`) is locked to Pure-PQ binary ZAP (`zap+pq://`) and forbids plaintext `zap+tcp://` fail-closed across `hanzo-os.nix`, `cluster-vm.nix`, `node/grid.nix`, and `node/native-services.nix`.
-- **Local & MicroVM ZAP (`zap+unix://`, `zap+vsock://`)**: Desktop shell (`Quickshell`), `hanzod` MCP/ZAP daemons, and CI credential brokers (`zap+unix:///run/hanzo-broker/broker.sock`) communicate over host-private Unix sockets, while `hanzo-vm` guests communicate with host services over `zap+vsock://`.
+- **Unified `zap://` (Pure-PQ mTLS 1.3 over `*.zt` :9999 & local UDS)**: `hanzod` cluster coordination (`HANZO_HA_ADAPTER`), desktop shell (`Quickshell`), `hanzo-vm` (`zap:///run/hanzo-vm/zap.sock`), and CI credential brokers (`zap:///run/hanzo-broker/broker.sock`) use one `zap://` scheme — path for local UDS, `*.zt` for Pure-PQ mTLS 1.3 (`MLKEM1024` + `ML-DSA-65`) on implicit `:9999` — forbidding plaintext `zap+tcp://` fail-closed.
 - **`.zt` Internal Service Identity (`os.zt`, `hanzod.zt`, `oci.zt`)**: Container image pulls mirror `oci.hanzo.ai` directly over native Hanzo ZT (`https://oci.zt`) with zero external hairpinning, and node services resolve internal cluster peers exclusively by `.zt` identity.
 
 ## Repository Layout

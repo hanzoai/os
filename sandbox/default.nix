@@ -5,7 +5,7 @@
 # `hanzo-os-runner`). Every workload runs natively inside `hanzo-vm` (`/dev/kvm`)
 # with zero Docker daemon, zero plain HTTP, and zero `.svc` DNS:
 #   - CI (`hanzo-ci`): `/bin/hanzo-runner-init` under `tini`, Pure-PQ ZAP broker
-#     (`zap+unix:///run/hanzo-broker/broker.sock`), `/etc/hanzo/pq-zap-tls/ca.crt`
+#     (`zap:///run/hanzo-broker/broker.sock`), `/etc/hanzo/pq-zap-tls/ca.crt`
 #     trust, and `:host` native VM execution via `runner` (`hanzo-runner`).
 #   - CD & GitOps (`hanzo-cd` / `hanzo-build`): `kubectl`, `skopeo` preconfigured
 #     against Pure-PQ `https://oci.zt` (`/etc/hanzo/registries.yaml`), `git`,

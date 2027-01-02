@@ -63,9 +63,9 @@
     HANZO_HA_ROLE = "witness";
     HANZO_CONFIG_DIR = "/etc/hanzo";
     HANZO_DATA_DIR = "/var/lib/hanzo/k8s";
-    HANZO_VM_ZAP_ENDPOINT = "zap+unix:///run/hanzo-vm/zap.sock";
+    HANZO_VM_ZAP_ENDPOINT = "zap:///run/hanzo-vm/zap.sock";
     HANZO_QUASAR_QUORUM = "5/5";
-    HANZO_QUASAR_ZAP_ENDPOINT = "zap+pq://local.zt:9999";
+    HANZO_QUASAR_ZAP_ENDPOINT = "zap://local.zt";
     KUBECONFIG = "/etc/hanzo/kubeconfig.yaml";
   };
 

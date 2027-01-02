@@ -1,7 +1,7 @@
 # modules/system/cluster-vm.nix — Native Hanzo OS (declarative NixOS) cluster-node VM guest image.
 # Runs inside hanzo-vm on dgx (aarch64) and evo/van (x86_64).
 # Wires canonical /etc/hanzo & /var/lib/hanzo paths, local oci.hanzo.ai mirror (zero Cloudflare hairpin),
-# native hanzo-vm ZAP runtime (zap+unix:///run/hanzo-vm/zap.sock), hanzod (Quasar 5/5 consensus),
+# native hanzo-vm ZAP runtime (zap:///run/hanzo-vm/zap.sock), hanzod (Quasar 5/5 consensus),
 # native Hanzo Kubernetes (hanzoai/k3s), and SOTA I/O + unified hanzo-vfs tuning (perf-io.nix).
 # License: MIT OR Apache-2.0
 { config, lib, pkgs, modulesPath, ... }:
@@ -168,7 +168,7 @@ in
 
     vmZapEndpoint = lib.mkOption {
       type = lib.types.str;
-      default = "zap+unix:///run/hanzo-vm/zap.sock";
+      default = "zap:///run/hanzo-vm/zap.sock";
       description = "Native ZAP socket endpoint for hanzo-vm CRI.";
     };
 
@@ -192,8 +192,8 @@ in
 
     quasarZapEndpoint = lib.mkOption {
       type = lib.types.str;
-      default = "zap+pq://local.zt:9999";
-      description = "Unified Pure-PQ ZAP consensus endpoint for hanzod (multiplexed over *.zt :9999).";
+      default = "zap://local.zt";
+      description = "Unified Pure-PQ ZAP consensus endpoint for hanzod (zap://*.zt, implicit :9999).";
     };
 
     k8sPackage = lib.mkOption {
@@ -226,14 +226,12 @@ in
         message = "Plaintext http:// IAM issuer is forbidden; use https://";
       }
       {
-        assertion =
-          lib.hasPrefix "zap+unix://" cfg.vmZapEndpoint
-          || lib.hasPrefix "zap+pq://" cfg.vmZapEndpoint;
-        message = "vmZapEndpoint must use native binary ZAP (zap+unix:// or Pure-PQ zap+pq://)";
+        assertion = lib.hasPrefix "zap://" cfg.vmZapEndpoint;
+        message = "vmZapEndpoint must use unified zap:// (zap:///path.sock for UDS or zap://*.zt)";
       }
       {
-        assertion = !cfg.quasarConsensus || lib.hasPrefix "zap+pq://" cfg.quasarZapEndpoint;
-        message = "quasarZapEndpoint must use Pure-PQ zap+pq://";
+        assertion = !cfg.quasarConsensus || lib.hasPrefix "zap://" cfg.quasarZapEndpoint;
+        message = "quasarZapEndpoint must use unified zap:// (zap://*.zt, implicit :9999)";
       }
       {
         assertion = lib.hasPrefix "/etc/" cfg.pkiDir;

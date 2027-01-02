@@ -307,7 +307,7 @@ required_perf_io = [
     '/run/hanzo-build',
     'fsType = "tmpfs"',
     'options.hanzo.vfs',
-    'default = "zap+pq://s3-ha.zt:18901"',
+    'default = "zap://s3-ha.zt"',
     'default = "/etc/hanzo/pki/ca.crt"',
     'default = "verify-full"',
     'default = "/var/cache/hanzo-vfs"',
@@ -445,8 +445,8 @@ if command -v nix >/dev/null 2>&1 && nix --extra-experimental-features "nix-comm
   ' "${REPO_ROOT}#nixosConfigurations.hanzo-os-cluster-vm-x86_64")"
   echo "$neg_asserts" | grep -Fq "Plaintext http:// OCI mirror endpoints are forbidden; use Pure-PQ TLS 1.3 https://"
   echo "$neg_asserts" | grep -Fq "Plaintext http:// IAM issuer is forbidden; use https://"
-  echo "$neg_asserts" | grep -Fq "vmZapEndpoint must use native binary ZAP (zap+unix:// or Pure-PQ zap+pq://)"
-  echo "$neg_asserts" | grep -Fq "quasarZapEndpoint must use Pure-PQ zap+pq://"
+  echo "$neg_asserts" | grep -Fq "vmZapEndpoint must use unified zap:// (zap:///path.sock for UDS or zap://*.zt)"
+  echo "$neg_asserts" | grep -Fq "quasarZapEndpoint must use unified zap:// (zap://*.zt, implicit :9999)"
   echo "$neg_asserts" | grep -Fq "hanzo.vfs.endpoint must use Pure-PQ ZAP over native Hanzo ZT"
   echo "$neg_asserts" | grep -Fq "hanzo.perfIo.build.sccacheEndpoint must use Pure-PQ TLS 1.3 over native Hanzo ZT"
   python3 -c '

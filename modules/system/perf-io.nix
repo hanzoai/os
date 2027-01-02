@@ -450,7 +450,7 @@ in
 
     endpoint = lib.mkOption {
       type = lib.types.str;
-      default = "zap+pq://s3-ha.zt:18901";
+      default = "zap://s3-ha.zt";
       description = "Pure-PQ ZAP storage endpoint over native Hanzo ZT (.zt).";
     };
 
@@ -665,11 +665,11 @@ in
       assertions = [
         {
           assertion =
-            lib.hasPrefix "zap+pq://" vfsCfg.endpoint
+            lib.hasPrefix "zap://" vfsCfg.endpoint
             && !(lib.hasInfix ".svc.cluster.local" vfsCfg.endpoint)
             && !(lib.hasInfix ".hanzo.svc" vfsCfg.endpoint)
-            && (builtins.match "^zap\\+pq://[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.zt(:[0-9]+)?(/.*)?$" vfsCfg.endpoint != null);
-          message = "hanzo.vfs.endpoint must use Pure-PQ ZAP over native Hanzo ZT (zap+pq://*.zt, default zap+pq://s3-ha.zt:18901).";
+            && (builtins.match "^zap://[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.zt(:9999)?(/.*)?$" vfsCfg.endpoint != null);
+          message = "hanzo.vfs.endpoint must use Pure-PQ ZAP over native Hanzo ZT (zap://*.zt, default zap://s3-ha.zt).";
         }
         {
           assertion = lib.hasPrefix "/" vfsCfg.caCert && vfsCfg.caCert != "/";

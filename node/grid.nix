@@ -55,12 +55,12 @@ in
     hanzoVm = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Use native binary ZAP hanzo-vm runtime (zap+unix:///run/hanzo-vm/zap.sock).";
+      description = "Use native binary ZAP hanzo-vm runtime (zap:///run/hanzo-vm/zap.sock).";
     };
 
     vmZapEndpoint = lib.mkOption {
       type = lib.types.str;
-      default = "zap+unix:///run/hanzo-vm/zap.sock";
+      default = "zap:///run/hanzo-vm/zap.sock";
       description = "Native ZAP socket endpoint for hanzo-vm CRI.";
     };
 
@@ -148,9 +148,8 @@ in
       }
       {
         assertion =
-          lib.hasPrefix "zap+unix://" cfg.vmZapEndpoint
-          || lib.hasPrefix "zap+pq://" cfg.vmZapEndpoint;
-        message = "vmZapEndpoint must use native binary ZAP (zap+unix:// or Pure-PQ zap+pq://)";
+          lib.hasPrefix "zap://" cfg.vmZapEndpoint;
+        message = "vmZapEndpoint must use unified zap:// (zap:///path.sock for UDS or zap://*.zt)";
       }
     ];
 

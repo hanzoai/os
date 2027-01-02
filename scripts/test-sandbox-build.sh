@@ -424,7 +424,7 @@ MOCK
     *) fail "hanzo-runner-init did not merge PQ CA bundle (got: $cd_ca)" ;;
   esac
 
-  # 2) Broker subcommand pass-through defaults to zap+unix:///run/hanzo-broker/broker.sock
+  # 2) Broker subcommand pass-through defaults to zap:///run/hanzo-broker/broker.sock
   MOCK_OUT="$rtmp/broker-run" HOME="$rtmp/home" TMPDIR="$rtmp/tmp" \
     HANZO_WORK_DIR="$rtmp/work" HANZO_DATA_DIR="$rtmp/data" HANZO_RUNNER_BIN="$rtmp/bin/runner" \
     sh "$runner_init" broker

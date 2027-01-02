@@ -331,7 +331,7 @@ for needle in [
 ]:
     assert needle in sandbox_nix, f"missing {needle!r} in sandbox/default.nix"
 for needle in [
-    "zap+unix:///run/hanzo-broker/broker.sock",
+    "zap:///run/hanzo-broker/broker.sock",
     "/etc/hanzo/pq-zap-tls/ca.crt",
     "https://oci.zt",
     ":host",
@@ -364,9 +364,9 @@ cluster_vm_nix = (root / "modules/system/cluster-vm.nix").read_text()
 for needle in [
     'default = "https://oci.zt";',
     '"oci.hanzo.ai"',
-    'zap+unix:///run/hanzo-vm/zap.sock',
+    'zap:///run/hanzo-vm/zap.sock',
     'quasarZapEndpoint',
-    'zap+pq://local.zt:9999',
+    'zap://local.zt',
     'HANZO_QUASAR_ZAP_ENDPOINT',
     '9999',
     '/etc/hanzo',
@@ -378,8 +378,8 @@ for needle in [
     'Plaintext http:// OCI mirror endpoints are forbidden; use Pure-PQ TLS 1.3 https://',
     'ociMirrorEndpoint must use native Hanzo ZT Pure-PQ TLS 1.3 (https://*.zt, default https://oci.zt); .svc.cluster.local and .hanzo.svc DNS are forbidden',
     'Plaintext http:// IAM issuer is forbidden; use https://',
-    'vmZapEndpoint must use native binary ZAP (zap+unix:// or Pure-PQ zap+pq://)',
-    'quasarZapEndpoint must use Pure-PQ zap+pq://',
+    'vmZapEndpoint must use unified zap:// (zap:///path.sock for UDS or zap://*.zt)',
+    'quasarZapEndpoint must use unified zap:// (zap://*.zt, implicit :9999)',
 ]:
     assert needle in cluster_vm_nix, f"missing {needle!r} in modules/system/cluster-vm.nix"
 for retired_port in ("2379", "2380", "9181", "9182", "9651", "9998"):
@@ -395,7 +395,7 @@ assert "zap+tcp://" not in hanzo_os_nix, \
     "plaintext zap+tcp:// must not be permitted in modules/system/hanzo-os.nix"
 for needle in [
     'default = "https://oci.zt";',
-    'zap+unix:///run/hanzo-vm/zap.sock',
+    'zap:///run/hanzo-vm/zap.sock',
     '/etc/hanzo',
     '/var/lib/hanzo/k8s',
     'hanzo/registries.yaml',

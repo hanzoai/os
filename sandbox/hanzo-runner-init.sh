@@ -4,7 +4,7 @@
 # Runs as PID 1's direct child under tini inside a native hanzo-vm microVM and
 # powers all execution workloads from one sovereign Hanzo OS closure:
 #   1. CI (hanzo-ci): detects Factory runner env or runner subcommands,
-#      wires Pure-PQ CA trust + zap+unix:///run/hanzo-broker/broker.sock,
+#      wires Pure-PQ CA trust + zap:///run/hanzo-broker/broker.sock,
 #      enforces :host native VM execution (zero Docker), and execs runner.
 #   2. CD, OCI Builds & GitOps (hanzo-cd / hanzo-build): runs runner oci-push,
 #      kubectl, skopeo against Pure-PQ https://oci.zt, git, openssh.
@@ -23,7 +23,7 @@ reject_insecure_endpoint() {
   [ -n "$var_val" ] || return 0
   case "$var_val" in
     http:*|HTTP:*)
-      fail "$var_name refuses plaintext HTTP ($var_val); use Pure-PQ TLS https:// or zap+unix://"
+      fail "$var_name refuses plaintext HTTP ($var_val); use Pure-PQ TLS https:// or zap://"
       ;;
   esac
   case "$var_val" in
@@ -153,7 +153,7 @@ if [ "$#" -gt 0 ]; then
       ;;
     broker|register|daemon|exec|oci-push|cache-server|generate-config)
       if [ "$1" = "broker" ]; then
-        export HANZO_RUNNER_BROKER_ADDR="${HANZO_RUNNER_BROKER_ADDR:-zap+unix:///run/hanzo-broker/broker.sock}"
+        export HANZO_RUNNER_BROKER_ADDR="${HANZO_RUNNER_BROKER_ADDR:-zap:///run/hanzo-broker/broker.sock}"
         reject_insecure_endpoint "HANZO_RUNNER_BROKER_ADDR" "$HANZO_RUNNER_BROKER_ADDR"
       fi
       runner_bin=$(resolve_runner)
@@ -178,7 +178,7 @@ if [ -n "${RUNNER_INSTANCE_URL:-}${RUNNER_URL:-}${HANZO_RUNNER_BROKER:-}${RUNNER
   reject_insecure_endpoint "RUNNER_INSTANCE_URL" "$RUNNER_INSTANCE_URL"
 
   if [ -z "${RUNNER_REGISTRATION_TOKEN:-}" ]; then
-    export HANZO_RUNNER_BROKER="${HANZO_RUNNER_BROKER:-zap+unix:///run/hanzo-broker/broker.sock}"
+    export HANZO_RUNNER_BROKER="${HANZO_RUNNER_BROKER:-zap:///run/hanzo-broker/broker.sock}"
   fi
   if [ -n "${HANZO_RUNNER_BROKER:-}" ]; then
     if [ -n "${RUNNER_REGISTRATION_TOKEN:-}" ]; then
@@ -186,9 +186,9 @@ if [ -n "${RUNNER_INSTANCE_URL:-}${RUNNER_URL:-}${HANZO_RUNNER_BROKER:-}${RUNNER
     fi
     reject_insecure_endpoint "HANZO_RUNNER_BROKER" "$HANZO_RUNNER_BROKER"
     case "$HANZO_RUNNER_BROKER" in
-      zap+unix:///*|unix:///*|https://*) ;;
+      zap:///*|https://*) ;;
       *)
-        fail "HANZO_RUNNER_BROKER ($HANZO_RUNNER_BROKER) must use zap+unix:///path or Pure-PQ https://"
+        fail "HANZO_RUNNER_BROKER ($HANZO_RUNNER_BROKER) must use zap:///path or Pure-PQ https://"
         ;;
     esac
   fi
@@ -200,8 +200,7 @@ if [ -n "${RUNNER_INSTANCE_URL:-}${RUNNER_URL:-}${HANZO_RUNNER_BROKER:-}${RUNNER
 
   sock_path=""
   case "${HANZO_RUNNER_BROKER:-}" in
-    zap+unix:///*) sock_path="${HANZO_RUNNER_BROKER#zap+unix://}" ;;
-    unix:///*)     sock_path="${HANZO_RUNNER_BROKER#unix://}" ;;
+    zap:///*) sock_path="${HANZO_RUNNER_BROKER#zap://}" ;;
   esac
   if [ -n "$sock_path" ]; then
     [ -S "$sock_path" ] || fail "broker ZAP unix socket $sock_path is not ready"
