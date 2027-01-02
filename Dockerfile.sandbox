@@ -325,10 +325,10 @@ RUN apt-get update \
 # read by everything: passwd says zsh, and tmux, `su -` and the fallback all
 # agree without a second setting anywhere.
 
-# ---- Browser ---------------------------------------------------------------
+# ---- Browser (Chromium + @hanzo/browser) -----------------------------------
 # A SANDBOX IS A COMPUTER, AND A COMPUTER HAS A BROWSER. This sits in `exec`,
-# the BOTTOM of the chain, so all three classes have one — not in `desktop`,
-# where it started out.
+# the BOTTOM of the chain, so all classes have one — not in `desktop`, where it
+# started out.
 #
 # The move is the file's own rule applied honestly. The class boundary is cut on
 # RUNTIME cost (see the header): `desktop` earns its tag because Xvfb, openbox,
@@ -337,65 +337,76 @@ RUN apt-get update \
 # is disk, and image layers are shared per node, so the node that pulled
 # `desktop` already had these bytes. Keeping the browser up in `desktop` did not
 # save `dev` anything; it just meant the DEFAULT class for an agent run could
-# not open a web page. Measured on the built images before this change: `dev`
-# had no browser at all and no way to install one without egress.
+# not open a web page.
 #
-# THE npm PACKAGE, NOT JUST THE BROWSER, AND THAT IS THE HALF THAT WAS MISSING.
-# `npx playwright install` downloads the chromium BUILD to
-# PLAYWRIGHT_BROWSERS_PATH and leaves the LIBRARY in an npx cache that the next
-# line deletes. That is what the desktop stage did, and the result was a real
-# chromium at /opt/playwright that nothing in the image could drive:
-# `require("playwright")` threw MODULE_NOT_FOUND. Installing the package
-# globally and putting the global root on NODE_PATH means `require("playwright")`
-# resolves from ANY cwd with the network turned all the way down — which is the
-# state a confined sandbox is supposed to run in.
-#
-# ONE browser for the whole fleet: this is the same pinned build our e2e suites
-# drive, so a computer-use run and a test run look at one chromium. Installed to
-# a system path so it is a shared read-only layer a mounted /work PVC cannot
-# shadow. Chromium is NOT available from apt on Ubuntu — `chromium` is absent
-# from the archive and `chromium-browser` is a transitional stub that installs a
-# snap, and there is no snapd in a container.
-ARG PLAYWRIGHT_VERSION=1.62.1
-ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright \
-    NODE_PATH=/usr/local/lib/node_modules
+# NATIVE CHROMIUM + @hanzo/browser (`hanzo-browser`), ZERO THIRD-PARTY DRIVERS.
+# Chromium is NOT available as a native deb from Ubuntu apt (`chromium` is
+# absent and `chromium-browser` is a snap stub, and there is no snapd in a
+# container), so we install the pinned Chrome for Testing archive directly with
+# SHA-256 verification for both amd64 and arm64, and install `@hanzo/browser`
+# (`hanzo-browser`, native CDP/WebMCP/ZAP automation) globally via `bun`.
+# Installing to a system path keeps the browser and SDK in a shared read-only
+# layer that a mounted /work PVC cannot shadow, resolvable offline from any cwd.
+ARG CHROMIUM_VERSION=159.0.8154.112
+ARG CHROMIUM_SHA256_AMD64=6b10f4a9d82f26bff4c2ad4884f3ff955245de7cd8c9ec0745eee485fdd2f4eb
+ARG CHROMIUM_SHA256_ARM64=e843c235a8544e90d5db31d8113d49b3cffc40e57e3701280791a455c2994b5d
+ARG HANZO_BROWSER_VERSION=0.1.0
+ENV HANZO_BROWSER_DIR=/opt/hanzo-browser \
+    NODE_PATH=/usr/local/install/global/node_modules:/usr/local/lib/node_modules
 RUN set -eux; \
-    npm install -g "playwright@${PLAYWRIGHT_VERSION}"; \
-    playwright install --with-deps chromium; \
-    chmod -R a+rX "${PLAYWRIGHT_BROWSERS_PATH}"; \
-    npm cache clean --force; \
-    rm -rf /root/.npm /var/lib/apt/lists/*; \
-    test -n "$(find "${PLAYWRIGHT_BROWSERS_PATH}" -type f -name chrome -print -quit)"; \
-    node -e 'require("playwright"); console.log("playwright " + require("playwright/package.json").version + " resolvable from " + process.cwd())'
-
-# THE BROWSER GETS A NAME. Playwright unpacks chromium to a build-numbered path
-# — /opt/playwright/chromium-1234/chrome-linux64/chrome — which a library resolves
-# and a human never types. So an agent that shells out to `chromium` got "command
-# not found" for a browser that was sitting right there, three directories deep,
-# on a machine whose whole job is to be a computer.
-#
-# ONE symlink is the single fact; the three env vars are just its other spellings.
-# `chromium` and `chromium-browser` are what a shell command reaches for,
-# `google-chrome` is what a handful of tools hardcode, and CHROME_BIN /
-# CHROME_PATH / PUPPETEER_EXECUTABLE_PATH are three real consumers (karma,
-# chrome-launcher and lighthouse, puppeteer) asking the same question with three
-# different names. All five point at /usr/local/bin/chromium and none of them
-# repeats the versioned path — so a playwright bump moves the target and nothing
-# downstream needs editing.
-#
-# A SYMLINK IS ENOUGH, and that is not luck: chromium locates its own resource
-# bundle from the realpath of /proc/self/exe, so it finds chrome-linux64 through
-# the link. The `--version` below is the proof, run at build time.
-RUN set -eux; \
-    chrome="$(find "${PLAYWRIGHT_BROWSERS_PATH}" -type f -name chrome -perm -u+x -print -quit)"; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+      fonts-liberation \
+      libasound2t64 \
+      libatk-bridge2.0-0t64 \
+      libatk1.0-0t64 \
+      libatspi2.0-0t64 \
+      libcairo2 \
+      libcups2t64 \
+      libdbus-1-3 \
+      libdrm2 \
+      libgbm1 \
+      libglib2.0-0t64 \
+      libnspr4 \
+      libnss3 \
+      libpango-1.0-0 \
+      libx11-6 \
+      libxcb1 \
+      libxcomposite1 \
+      libxdamage1 \
+      libxext6 \
+      libxfixes3 \
+      libxkbcommon0 \
+      libxrandr2 \
+      libxshmfence1 \
+      xdg-utils; \
+    rm -rf /var/lib/apt/lists/*; \
+    case "${TARGETARCH}" in \
+      amd64) cplat="linux64";     csha="${CHROMIUM_SHA256_AMD64}" ;; \
+      arm64) cplat="linux-arm64"; csha="${CHROMIUM_SHA256_ARM64}" ;; \
+      *) echo "unsupported arch: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSLo /tmp/chrome.zip \
+      "https://storage.googleapis.com/chrome-for-testing-public/${CHROMIUM_VERSION}/${cplat}/chrome-${cplat}.zip"; \
+    echo "${csha}  /tmp/chrome.zip" | sha256sum -c -; \
+    mkdir -p "${HANZO_BROWSER_DIR}"; \
+    unzip -q /tmp/chrome.zip -d "${HANZO_BROWSER_DIR}"; \
+    rm -f /tmp/chrome.zip; \
+    chmod -R a+rX "${HANZO_BROWSER_DIR}"; \
+    chrome="$(find "${HANZO_BROWSER_DIR}" -maxdepth 3 -type f -name chrome -perm -u+x -print -quit)"; \
     [ -n "$chrome" ]; \
     ln -sf "$chrome" /usr/local/bin/chromium; \
     ln -sf /usr/local/bin/chromium /usr/local/bin/chromium-browser; \
     ln -sf /usr/local/bin/chromium /usr/local/bin/google-chrome; \
-    chromium --version
-ENV CHROME_BIN=/usr/local/bin/chromium \
-    CHROME_PATH=/usr/local/bin/chromium \
-    PUPPETEER_EXECUTABLE_PATH=/usr/local/bin/chromium
+    chromium --version; \
+    BUN_INSTALL=/usr/local bun add -g "@hanzo/browser@${HANZO_BROWSER_VERSION}"; \
+    chmod -R a+rX /usr/local/install/global; \
+    rm -rf /usr/local/install/cache /root/.bun; \
+    hanzo-browser --help >/dev/null; \
+    bun -e 'const m = await import("@hanzo/browser"); console.log("@hanzo/browser " + Object.keys(m).length + " exports resolvable from " + process.cwd())'
+ENV HANZO_BROWSER_BIN=/usr/local/bin/chromium \
+    CHROME_BIN=/usr/local/bin/chromium \
+    CHROME_PATH=/usr/local/bin/chromium
 
 # uid/gid 1000, named `sandbox`. The pod runs runAsNonRoot with runAsUser 1000,
 # so the uid is fixed by the securityContext and only the NAME is a choice here.
@@ -756,7 +767,8 @@ RUN set -eux; \
     cargo --version; zig version; java --version; ruby --version; php --version | head -1; \
     git --version; rg --version | head -1; jq --version; gh --version | head -1; \
     chromium --version; \
-    node -e 'require("playwright")' && echo "playwright: resolvable as sandbox"; \
+    hanzo-browser --help >/dev/null && echo "hanzo-browser: executable as sandbox"; \
+    bun -e 'await import("@hanzo/browser"); console.log("@hanzo/browser: resolvable as sandbox")'; \
     [ "$(readlink -f "$(command -v hanzo)")" != "$(readlink -f "$(command -v dev)")" ] \
       || { echo "hanzo and dev are the same file again" >&2; exit 1; }; \
     hanzo-dev --version; \
@@ -1102,18 +1114,19 @@ WORKDIR /work
 CMD ["sandbox-desktop", "avd"]
 
 # ─────────────────────────────────────────────────────────────────────────────
-# browser — the desktop with Chromium as its program.
+# browser — the desktop with Chromium/Firefox + hanzo-browser as its program.
 #
-# Chromium full screen on the desktop's display, DevTools on 127.0.0.1:9222.
+# Browser full screen on the desktop's display, DevTools on 127.0.0.1:9222.
 # The person watches it through the screen; an agent drives the same browser
-# with Playwright's connectOverCDP through the sandbox's exec. Nothing is
-# installed here: the desktop already has Chromium (exec stage, playwright) and
-# the X stack. The stage is the program, the way android's is the phone.
+# via native `hanzo-browser` (`@hanzo/browser` over CDP/ZAP) through the
+# sandbox's exec. Nothing is installed here: the desktop already has Chromium,
+# `hanzo-browser` (exec stage), and the X stack. The stage is the program, the
+# way android's is the phone.
 FROM desktop AS browser
 
 USER root
 COPY scripts/browser.sh /usr/local/bin/browser
-RUN chmod 0755 /usr/local/bin/browser && command -v browser chromium
+RUN chmod 0755 /usr/local/bin/browser && command -v browser chromium hanzo-browser
 
 USER sandbox
 WORKDIR /work

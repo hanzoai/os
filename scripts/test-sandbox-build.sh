@@ -465,6 +465,20 @@ MOCK
   rm -rf "$rtmp"
 fi
 
+# --- zero competing browser-automation frameworks in sandbox images ---------
+# Sandbox images standardize on native Chromium + @hanzo/browser (`hanzo-browser`)
+# installed via `bun` — never Playwright, Puppeteer, Selenium, Cypress, or WebdriverIO.
+for check_f in "$root/Dockerfile.sandbox" "$root/Dockerfile.boundary" "$root/scripts/browser.sh"; do
+  [ -f "$check_f" ] || continue
+  if grep -iEq 'playwright|ms-playwright|puppeteer|selenium|cypress|webdriverio|chromedriver|geckodriver' "$check_f"; then
+    fail "$check_f contains forbidden third-party browser automation reference"
+  fi
+done
+if ! grep -Fq '@hanzo/browser' "$root/Dockerfile.sandbox" || ! grep -Fq 'hanzo-browser' "$root/Dockerfile.sandbox"; then
+  fail "Dockerfile.sandbox must install and verify @hanzo/browser (hanzo-browser)"
+fi
+echo "ok: zero competing browser automation frameworks; native @hanzo/browser wired"
+
 if [ "$failures" -ne 0 ]; then
   echo "FAILED: $failures check(s) failed" >&2
   exit 1
