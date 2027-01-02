@@ -1,0 +1,27 @@
+#!/bin/sh
+# Minimal PID-1 init for Hanzo OS microVM (~170ms cold boot; HANZO_OS_INIT=minimal).
+# Mounts virtual filesystems required by apt, dpkg, and hanzod, then hands off.
+set -eu
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+export HOME="/root"
+
+mountpoint -q /proc    || mount -t proc proc /proc
+mountpoint -q /sys     || mount -t sysfs sysfs /sys
+mountpoint -q /dev     || mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts /dev/shm /run /tmp /var/tmp
+mountpoint -q /dev/pts || mount -t devpts -o gid=5,mode=620 devpts /dev/pts
+mountpoint -q /dev/shm || mount -t tmpfs tmpfs /dev/shm
+mountpoint -q /run     || mount -t tmpfs -o mode=755 tmpfs /run
+mountpoint -q /tmp     || mount -t tmpfs tmpfs /tmp
+
+hostname hanzo-os 2>/dev/null || true
+if command -v ip >/dev/null 2>&1; then
+  ip link set lo up 2>/dev/null || true
+fi
+
+if [ -x /usr/local/bin/hanzod ] && [ "${HANZO_INIT_SKIP_DAEMON:-0}" != "1" ]; then
+  exec /usr/local/bin/hanzod
+fi
+
+exec /bin/sh

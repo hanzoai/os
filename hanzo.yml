@@ -199,3 +199,6 @@ test:
   - name: sovereign distroless base image invariants
     run: |
       bash tests/distroless_test.sh
+  - name: minimal ubuntu-base and tinyconfig kernel invariants
+    run: |
+      bash tests/minimal_os_test.sh
