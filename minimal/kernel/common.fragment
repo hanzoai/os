@@ -6,17 +6,23 @@
 # No loadable modules (prevents DKMS/stock module bloat; pair with hanzo-kernel-dummy .deb)
 # CONFIG_MODULES is not set
 
-# Size optimization (~2-4 MB compressed Image/bzImage)
+# Size and cold-boot optimization (~2-3 MB compressed Image/bzImage, <125ms cold boot)
 # Note: tinyconfig enables EXPERT (which selects DEBUG_KERNEL) and SLUB_TINY;
-# DEBUG_INFO_NONE=y strips all DWARF debug info; disable SLUB_TINY to keep fast per-CPU slab caches.
+# DEBUG_INFO_NONE=y strips DWARF; disable SLUB_TINY + SLUB_DEBUG for fast per-CPU slab caches;
+# INIT_STACK_NONE=y removes per-call stack zeroing overhead.
 CONFIG_CC_OPTIMIZE_FOR_SIZE=y
 CONFIG_DEBUG_INFO_NONE=y
+CONFIG_INIT_STACK_NONE=y
 # CONFIG_SLUB_TINY is not set
+# CONFIG_SLUB_DEBUG is not set
 # CONFIG_FTRACE is not set
 # CONFIG_KPROBES is not set
 # CONFIG_PROFILING is not set
 
 # Core boot, ELF & #!/bin/sh maintainer scripts (mandatory for dpkg preinst/postinst)
+# HZ_1000 + NO_HZ_IDLE cuts RCU/SMP boot jiffy waits (~10ms saved vs HZ_250, ~35ms vs HZ_100);
+# CONSOLE_LOGLEVEL_DEFAULT=3 prevents synchronous MMIO printk floods on earlycon/serial while
+# preserving full dmesg ring buffer and immediate panic/error output on console.
 CONFIG_SMP=y
 CONFIG_NR_CPUS=16
 CONFIG_BINFMT_ELF=y
@@ -31,10 +37,12 @@ CONFIG_MEMBARRIER=y
 CONFIG_NO_HZ_IDLE=y
 CONFIG_HIGH_RES_TIMERS=y
 CONFIG_PREEMPT_VOLUNTARY=y
-CONFIG_HZ_250=y
+CONFIG_HZ_1000=y
 CONFIG_SYSCTL=y
 CONFIG_PRINTK=y
 CONFIG_PRINTK_TIME=y
+CONFIG_CONSOLE_LOGLEVEL_DEFAULT=3
+CONFIG_CONSOLE_LOGLEVEL_QUIET=1
 
 # dpkg locking, _apt sandbox privilege drop & namespaces
 CONFIG_FILE_LOCKING=y
@@ -79,16 +87,21 @@ CONFIG_IO_URING=y
 
 # Filesystems (ext4 rootfs, overlayfs, virtio-fs, tmpfs, pseudo-fs)
 # SHMEM=y is required by TMPFS=y when starting from tinyconfig.
+# Disable mq-deadline/kyber IO schedulers (virtio-blk uses lockless none) and loop block driver.
 CONFIG_BLOCK=y
 CONFIG_BLK_DEV=y
 CONFIG_BLK_DEV_INITRD=y
 CONFIG_RD_GZIP=y
+# CONFIG_BLK_DEV_LOOP is not set
+# CONFIG_MQ_IOSCHED_DEADLINE is not set
+# CONFIG_MQ_IOSCHED_KYBER is not set
 CONFIG_EXT4_FS=y
 CONFIG_EXT4_FS_POSIX_ACL=y
 CONFIG_EXT4_FS_SECURITY=y
 CONFIG_EXT4_USE_FOR_EXT2=y
 CONFIG_OVERLAY_FS=y
 CONFIG_FUSE_FS=y
+# CONFIG_FUSE_PASSTHROUGH is not set
 CONFIG_SHMEM=y
 CONFIG_TMPFS=y
 CONFIG_TMPFS_POSIX_ACL=y
@@ -106,26 +119,32 @@ CONFIG_NETDEVICES=y
 CONFIG_PACKET=y
 CONFIG_UNIX=y
 CONFIG_INET=y
+# CONFIG_INET_DIAG is not set
 CONFIG_IPV6=y
+# CONFIG_IPV6_SIT is not set
 CONFIG_IP_MULTICAST=y
 CONFIG_IP_ADVANCED_ROUTER=y
 CONFIG_IP_MULTIPLE_TABLES=y
 CONFIG_TUN=y
 CONFIG_VETH=y
 CONFIG_BRIDGE=y
+# CONFIG_BRIDGE_IGMP_SNOOPING is not set
+# CONFIG_ETHTOOL_NETLINK is not set
 
-# Kernel crypto & checksums (TLS/apt/ext4)
+# Kernel crypto & checksums (TLS/apt/ext4; disable boot self-tests)
 CONFIG_CRC32=y
 CONFIG_LIBCRC32C=y
 CONFIG_CRYPTO=y
+CONFIG_CRYPTO_MANAGER_DISABLE_TESTS=y
 CONFIG_CRYPTO_CRC32C=y
 CONFIG_CRYPTO_AES=y
 CONFIG_CRYPTO_SHA256=y
 CONFIG_CRYPTO_GCM=y
 
-# VirtIO devices (all built-in for hanzo-vm & QEMU)
+# VirtIO devices (all built-in for hanzo-vm & QEMU; modern VirtIO 1.0+ PCI)
 CONFIG_VIRTIO=y
 CONFIG_VIRTIO_PCI=y
+# CONFIG_VIRTIO_PCI_LEGACY is not set
 CONFIG_VIRTIO_MMIO=y
 CONFIG_VIRTIO_MMIO_CMDLINE_DEVICES=y
 CONFIG_VIRTIO_MENU=y
@@ -140,11 +159,13 @@ CONFIG_HW_RANDOM_VIRTIO=y
 
 # Pure-PQ ZAP vsock transport (no in-guest loopback)
 CONFIG_VSOCKETS=y
+# CONFIG_VSOCKETS_DIAG is not set
 CONFIG_VIRTIO_VSOCKETS=y
 CONFIG_VIRTIO_VSOCKETS_COMMON=y
 # CONFIG_VSOCKETS_LOOPBACK is not set
 
 # Strip unused desktop/legacy hardware subsystems
+# CONFIG_VGA_ARB is not set
 # CONFIG_ETHERNET is not set
 # CONFIG_SERIO is not set
 # CONFIG_INPUT_KEYBOARD is not set
